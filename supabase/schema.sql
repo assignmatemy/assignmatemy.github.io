@@ -38,7 +38,7 @@ create table if not exists public.am_payments (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   receipt_path text not null,
-  amount numeric(10,2) not null default 9.90,
+  amount numeric(10,2) not null default 10.00,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at timestamptz not null default now(),
   reviewed_at timestamptz

@@ -154,10 +154,10 @@ function renderPay() {
       ${C.WHATSAPP ? `<a class="sbtn abig" href="https://wa.me/${esc(C.WHATSAPP)}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}`
     : `<h2>${T('Bayar sekali, guna selamanya')}</h2>
       ${rejected ? `<div class="amsg">${T('Bayaran sebelum ini tidak dapat disahkan. Sila semak resit dan muat naik semula.')}</div>` : ''}
-      <div class="aprice">${esc(C.PRICE || 'RM9.90')}<span>${T('sekali bayar')}</span></div>
+      <div class="aprice">${esc(C.PRICE || 'RM10')}<span>${T('sekali bayar')}</span></div>
       <ol class="asteps">
         <li>${T('Imbas QR di bawah dengan app bank atau e-wallet anda')}</li>
-        <li>${T('Bayar {p}', { p: esc(C.PRICE || 'RM9.90') })}${C.PAYEE ? ` ${T('kepada {n}', { n: esc(C.PAYEE) })}` : ''}</li>
+        <li>${T('Bayar {p}', { p: esc(C.PRICE || 'RM10') })}${C.PAYEE ? ` ${T('kepada {n}', { n: esc(C.PAYEE) })}` : ''}</li>
         <li>${T('Ambil screenshot resit, kemudian muat naik di bawah')}</li>
       </ol>
       <div class="aqr"><img id="payQr" src="${esc(C.QR_IMAGE || '')}" alt="${T('Kod QR DuitNow')}"></div>
@@ -205,7 +205,7 @@ async function renderAdmin() {
     ${list.length ? list.map(p => { const u = by[p.user_id] || {}; return `<div class="apay">
       <div class="row" style="justify-content:space-between"><b>${esc(u.full_name || '—')}</b>${chip(p.status)}</div>
       <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}${u.referral ? ' · ' + T('Rujukan') + ': ' + esc(u.referral) : ''}</div>
-      <div class="amuted small">${esc(fmtDate(p.created_at))} · RM${esc(Number(p.amount).toFixed(2))}</div>
+      <div class="amuted small">${esc(fmtDate(p.created_at))} · ${esc(C.PRICE || 'RM10')}</div>
       <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rc="${esc(p.receipt_path)}">${T('Lihat resit')}</button>
       ${p.status === 'pending' ? `<button class="sbtn sm pri" data-ok="${p.id}">${T('Sahkan')}</button><button class="sbtn sm" data-no="${p.id}">${T('Tolak')}</button>` : ''}</div>
     </div>` }).join('') : `<p class="amuted center">${state.adminFilter === 'pending' ? T('Tiada resit yang menunggu. 🎉') : T('Belum ada bayaran.')}</p>`}
