@@ -243,7 +243,7 @@ $('#bnDocs').onclick=()=>{closeDrawers();$('#side').classList.add('open');$('#db
 $('#bnTools').onclick=()=>{closeDrawers();$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')};
 $('#bnEd').onclick=()=>{const was=$('#side').classList.contains('open')||$('#panel').classList.contains('open');closeDrawers();if(was)return;
  ed.focus();const sel=getSelection();if(savedRange&&ed.contains(savedRange.startContainer)){sel.removeAllRanges();sel.addRange(savedRange)}else{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);(sel.focusNode&&sel.focusNode.parentElement||ed).scrollIntoView({block:'center',behavior:'smooth'})}
- toast(T('Sedia untuk menulis. Alat format ada di bar atas — leret ke kiri untuk lihat semua.'))};$('#dbg').onclick=closeDrawers;
+ toast(T('✍️ Tekan mana-mana ayat untuk mula menaip'))};$('#dbg').onclick=closeDrawers;
 
 /* ---------- export ---------- */
 $('#expBtn').onclick=e=>{e.stopPropagation();$('#expMenu').hidden=!$('#expMenu').hidden};
