@@ -112,6 +112,7 @@
   <input id="docTitle" aria-label="Tajuk dokumen">
   <span id="saved">Disimpan</span>
   <div class="row" style="margin-left:auto;flex-wrap:nowrap">
+    <button class="sbtn" id="helpBtn" aria-label="Panduan" title="Panduan" style="min-width:40px;padding:0 12px">?</button>
     <button class="langbtn lb-s" type="button" aria-label="Tukar bahasa / Switch language">EN</button>
     <button class="sbtn" id="focusBtn">Fokus</button>
     <div class="menu"><button class="sbtn sun" id="expBtn">Eksport ▾</button>
@@ -146,6 +147,7 @@
     <h4 style="margin-top:0">Dokumen</h4>
     <div class="doclist" id="docList"></div>
     <div class="row"><button class="sbtn sm pri" id="newDoc">+ Baharu</button><button class="sbtn sm" id="dupDoc">Salin</button><button class="sbtn sm" id="delDoc">Padam</button></div>
+    <div class="howto" style="margin-top:12px" data-en="&lt;b&gt;Start a new assignment&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;Use an outline template…&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Choose: assignment, report or 5-chapter thesis&lt;/li&gt;&lt;li&gt;The chapter structure is ready, just fill it in&lt;/li&gt;&lt;/ol&gt;"><b>Mula tugasan baharu</b><ol><li>Tekan <b>Guna templat outline…</b></li><li>Pilih jenis: tugasan, laporan atau tesis 5 bab</li><li>Struktur bab siap disediakan, anda cuma isi</li></ol></div>
     <button class="sbtn sm sun" id="tplBtn" style="margin-top:8px;width:100%">Guna templat outline…</button>
     <h4>Outline</h4>
     <ul class="ol" id="outline"></ul>
@@ -166,7 +168,7 @@
     </div>
     <div class="pbody" id="p-refs">
       <div class="f"><label for="citeStyle">Gaya sitasi</label><select id="citeStyle"><option value="apa">APA 7</option><option value="harvard">Harvard</option><option value="mla">MLA 9</option><option value="ieee">IEEE</option><option value="chicago">Chicago (pengarang-tarikh)</option></select></div>
-      <p class="pnote" data-en="Place the cursor in the text, then tap &lt;b&gt;Cite&lt;/b&gt;. The reference list at the end updates by itself.">Letak kursor dalam teks, kemudian tekan <b>Sitasi</b>. Senarai rujukan di hujung dokumen dikemas kini sendiri.</p>
+      <div class="howto" data-en="&lt;b&gt;How to add a citation&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;✍️ Write&lt;/b&gt;, then tap at the end of a sentence&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;🧰 Tools&lt;/b&gt; → &lt;b&gt;References&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Cite&lt;/b&gt; on the reference you want&lt;/li&gt;&lt;li&gt;The reference list at the end updates by itself&lt;/li&gt;&lt;/ol&gt;"><b>Cara masukkan sitasi</b><ol><li>Tekan <b>✍️ Tulis</b>, kemudian tekan di hujung ayat dalam dokumen</li><li>Tekan <b>🧰 Alat</b> → <b>Rujukan</b></li><li>Tekan <b>Sitasi</b> pada rujukan yang dipilih</li><li>Senarai rujukan di hujung dokumen dikemas kini sendiri</li></ol></div>
       <div id="refList"></div>
       <details id="refFormWrap" style="margin-top:10px"><summary class="sbtn" style="display:inline-flex;align-items:center" id="refFormSum">+ Tambah rujukan</summary>
         <form id="refForm" style="margin-top:12px">
@@ -183,6 +185,7 @@
       </details>
     </div>
     <div class="pbody" id="p-search" hidden>
+      <div class="howto" data-en="&lt;b&gt;How to find references&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Type a topic (e.g. &lt;i&gt;study habits&lt;/i&gt;)&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Search&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Add &amp;amp; cite&lt;/b&gt; to insert it straight into your document&lt;/li&gt;&lt;/ol&gt;"><b>Cara cari rujukan</b><ol><li>Taip topik, lebih baik dalam English (cth: <i>study habits</i>)</li><li>Tekan <b>Cari</b></li><li>Tekan <b>Tambah &amp; sitasi</b> untuk terus masukkan ke dokumen</li></ol></div>
       <form id="sForm" class="row" style="flex-wrap:nowrap"><input id="sQ" class="inp" style="flex:1" placeholder="cth: retrieval practice university students"><button class="sbtn pri">Cari</button></form>
       <div class="row" style="margin-top:10px;font-size:13px;font-weight:600;gap:14px"><label><input type="checkbox" id="sJ" checked> Jurnal</label><label><input type="checkbox" id="sB" checked> Buku</label></div>
       <p class="pnote">Sumber: Crossref (jurnal) dan Open Library (buku).</p>
@@ -190,6 +193,7 @@
       <div id="sRes"></div>
     </div>
     <div class="pbody" id="p-ai" hidden>
+      <div class="howto" data-en="&lt;b&gt;How to read the score&lt;/b&gt;&lt;ol&gt;&lt;li&gt;A &lt;b&gt;lower&lt;/b&gt; score = more natural writing&lt;/li&gt;&lt;li&gt;&lt;span style=&quot;background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px&quot;&gt;Yellow&lt;/span&gt; phrases in the document are clichés&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; on a paragraph to correct it&lt;/li&gt;&lt;/ol&gt;"><b>Cara baca skor</b><ol><li>Skor <b>rendah</b> = tulisan lebih semula jadi</li><li>Frasa <span style="background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px">kuning</span> dalam dokumen ialah frasa klise</li><li>Tekan <b>Baiki</b> pada perenggan untuk betulkan terus</li></ol></div>
       <div class="scorecard">
         <div class="row" style="justify-content:space-between"><div><span class="big" id="aiScore">–</span><span class="lvl" id="aiLvl"></span></div><button class="sbtn sm sun" id="aiRun">Semak semula</button></div>
         <div class="meter" id="aiMeter" style="--v:0%"><b></b></div>
@@ -206,12 +210,13 @@
       <p class="pnote">Skor ini anggaran gaya berdasarkan frasa klise, ritma ayat dan kepelbagaian kosa kata. Ia bukan keputusan mana-mana pengesan AI universiti.</p>
     </div>
     <div class="pbody" id="p-nat" hidden>
-      <p style="margin-top:0;font-size:14px">Natural Writing menukar frasa klise kepada bentuk yang lebih ringkas, tanpa internet. Sitasi, nombor dan kapsyen tidak disentuh.</p>
+      <div class="howto" data-en="&lt;b&gt;How to use Natural Writing&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;Fix whole document&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Clichés become simpler wording. Citations and numbers stay untouched&lt;/li&gt;&lt;li&gt;Don&#x27;t like it? Tap &lt;b&gt;Undo&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;"><b>Cara guna Natural Writing</b><ol><li>Tekan <b>Baiki semua dokumen</b></li><li>Frasa klise ditukar kepada ayat yang lebih ringkas. Sitasi dan nombor tidak disentuh</li><li>Tak suka hasilnya? Tekan <b>Buat asal</b></li></ol></div>
       <div class="kv"><div><b id="natBefore">–</b><span>Skor sekarang</span></div><div><b id="natAfter" style="color:var(--ok)">–</b><span>Selepas dibaiki</span></div></div>
       <div id="natList"></div>
       <div class="row"><button class="sbtn pri" id="natRun">Baiki semua dokumen</button><button class="sbtn" id="natSel">Baiki teks dipilih</button><button class="sbtn" id="natUndo" disabled>Buat asal</button></div>
     </div>
     <div class="pbody" id="p-reph" hidden>
+      <div class="howto" data-en="&lt;b&gt;How to rephrase (4 steps)&lt;/b&gt;&lt;ol&gt;&lt;li&gt;In the document, &lt;b&gt;press and hold&lt;/b&gt; to select a sentence. Then open &lt;b&gt;🧰 Tools&lt;/b&gt; → &lt;b&gt;Rephrase&lt;/b&gt; and tap &lt;b&gt;Grab selected text&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Copy prompt&lt;/b&gt;, then open ChatGPT, Claude, Gemini or Copilot and paste&lt;/li&gt;&lt;li&gt;Copy the AI answer and paste it in the bottom box&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Replace selected text&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;"><b>Cara rephrase (4 langkah)</b><ol><li>Dalam dokumen, <b>tekan dan tahan</b> ayat untuk memilihnya. Kemudian buka <b>🧰 Alat</b> → <b>Rephrase</b> dan tekan <b>Ambil teks dipilih</b></li><li>Tekan <b>Salin arahan</b>, kemudian buka ChatGPT, Claude, Gemini atau Copilot dan tampal</li><li>Salin jawapan AI dan tampal dalam kotak paling bawah</li><li>Tekan <b>Ganti teks dipilih</b></li></ol></div>
       <div class="f"><label for="rpIn">Ayat asal (pilih teks dalam dokumen, kemudian tekan Ambil)</label><textarea id="rpIn" rows="4"></textarea></div>
       <button class="sbtn sm" id="rpGrab">Ambil teks dipilih</button>
       <div class="f2" style="margin-top:10px"><div class="f"><label for="rpTone">Nada</label><select id="rpTone"><option value="akademik">Akademik</option><option value="ringkas">Lebih ringkas</option><option value="mudah">Lebih mudah difahami</option></select></div><div class="f"><label for="rpLang">Bahasa</label><select id="rpLang"><option value="sama">Sama seperti asal</option><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
@@ -223,6 +228,7 @@
       <button class="sbtn pri" id="rpApply">Ganti teks dipilih</button>
     </div>
     <div class="pbody" id="p-sug" hidden>
+      <div class="howto" data-en="&lt;b&gt;How to use suggestions&lt;/b&gt;&lt;ol&gt;&lt;li&gt;The list below shows issues in your writing&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;View&lt;/b&gt; to jump to that sentence&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; to correct it straight away&lt;/li&gt;&lt;/ol&gt;"><b>Cara guna cadangan</b><ol><li>Senarai di bawah menunjukkan masalah dalam tulisan anda</li><li>Tekan <b>Lihat</b> untuk pergi ke ayat itu</li><li>Tekan <b>Betulkan</b> untuk baiki terus</li></ol></div>
       <div class="row" style="justify-content:space-between"><b id="sugSum" style="font-size:18px">–</b><button class="sbtn sm" id="sugRun">Semak semula</button></div>
       <div class="kv" id="sugKv"></div>
       <div id="sugList"></div>
@@ -231,7 +237,7 @@
 </div>
 <div class="stat" id="stat"></div>
 <div class="drawerbg" id="dbg"></div>
-<div class="bnav"><button id="bnDocs">Dokumen</button><button id="bnEd" class="on">Editor</button><button id="bnTools">Alat</button></div>
+<div class="bnav"><button id="bnDocs">📁 Dokumen</button><button id="bnEd" class="on">✍️ Tulis</button><button id="bnTools">🧰 Alat</button></div>
 </div>
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>

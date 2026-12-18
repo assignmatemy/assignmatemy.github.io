@@ -256,8 +256,22 @@ $$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;
  if(k==='print'){try{window.print()}catch(e){toast(T('Cetakan disekat di paparan ini'))}}});
 const ps=document.createElement('style');ps.textContent='@media print{.top,.tbw,.side,.panel,.stat,.bnav,#demoNote,#landing{display:none!important}.grid{display:block;padding:0}.canvas{padding:0}.page{box-shadow:none;max-width:none;padding:0}.page::before{display:none}::highlight(ai){background:none}}';document.head.appendChild(ps);
 
+/* ---------- panduan (tour) ---------- */
+const TOUR=[
+['👋','Selamat datang ke AssignMate','Studio untuk menulis tugasan, laporan dan tesis. Semua kerja disimpan sendiri dalam peranti ini.'],
+['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
+['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
+['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu atau pilih templat: tugasan, laporan atau tesis 5 bab.'],
+['🧰','Alat','Tekan Alat untuk rujukan & sitasi, cari jurnal, semak gaya AI, baiki ayat, rephrase dan cadangan. Setiap alat ada kotak Cara guna.'],
+['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.doc) untuk muat turun. Tekan ? di atas untuk lihat panduan ini semula.']];
+function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
+ modal(`<div class="tour"><div class="tico">${ic}</div><div class="pnote">${i+1} / ${TOUR.length}</div><h3>${T(h)}</h3><p>${T(d)}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="sbtn" id="tBack">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri" id="tNext">${T(last?'Mula menulis ✍️':'Seterusnya →')}</button></div></div>`,b=>{
+  b.querySelector('#tBack').onclick=()=>{if(i)tour(i-1);else{closeModal();LS.set('am.tour',1)}};
+  b.querySelector('#tNext').onclick=()=>{if(last){closeModal();LS.set('am.tour',1)}else tour(i+1)}})}
+$('#helpBtn').onclick=()=>tour(0);
+
 /* ---------- routing ---------- */
-function route(){const st=location.hash==='#studio';$('#landing').hidden=st;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);if(st&&!started){started=true;load(doc)}scrollTo(0,0)}
+function route(){const st=location.hash==='#studio';$('#landing').hidden=st;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);if(st&&!started){started=true;load(doc);if(!LS.get('am.tour',0))setTimeout(()=>tour(0),350)}scrollTo(0,0)}
 addEventListener('hashchange',route);route();applyLang();
 addEventListener('beforeunload',()=>{if(started)save()});
 
