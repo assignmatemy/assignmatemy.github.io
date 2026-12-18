@@ -200,11 +200,11 @@ body.in-studio{background:var(--bg)}
  .side{left:10px;transform:translateX(-110%)}.panel{right:10px;transform:translateX(110%)}
  .side.open,.panel.open{transform:none}
  .drawerbg.open{display:block;position:fixed;inset:0;background:#0b0f2e88;z-index:39}
- .bnav{display:flex;gap:4px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;background:var(--deep);border-radius:99px;padding:6px;box-shadow:0 10px 30px #10143655}
+ .bnav{display:flex;gap:4px;position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;background:var(--deep);border-radius:99px;padding:6px;box-shadow:0 10px 30px #10143655}
  .bnav button{flex:1;min-height:46px;border:0;background:none;font-weight:800;font-size:14px;color:#fff;border-radius:99px}
  .bnav button.on{background:var(--sun);color:var(--deep)}
- .stat{bottom:84px}
- .canvas{padding:8px 0 150px}
+ .stat{bottom:calc(134px + env(safe-area-inset-bottom));gap:10px;font-size:11px;padding:6px 14px;flex-wrap:nowrap;white-space:nowrap}
+ .canvas{padding:8px 0 220px}
  .page{padding:30px 20px;min-height:600px}.page.thesis{padding:30px 20px 30px 34px}
 }
 @media(max-width:640px){.hide-sm,#focusBtn{display:none}.top{gap:8px;padding:0 10px}#saved{font-size:0}#saved::before{width:10px;height:10px}}
@@ -216,7 +216,7 @@ body.focus .grid{grid-template-columns:minmax(0,1fr)}
 .tpl{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;margin-bottom:8px}
 .tpl:hover{border-color:var(--blue)}
 .tpl b{display:block;font-size:16px}
-.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--sun);color:var(--deep);font-weight:700;padding:11px 18px;border-radius:14px;z-index:80;font-size:14px;max-width:90vw;border:2px solid var(--deep);box-shadow:4px 4px 0 var(--deep)}
+.toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:var(--sun);color:var(--deep);font-weight:700;padding:11px 18px;border-radius:14px;z-index:80;font-size:14px;max-width:90vw;border:2px solid var(--deep);box-shadow:4px 4px 0 var(--deep)}
 .menu{position:relative}
 .menu>div{position:absolute;right:0;top:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #10143640;padding:6px;min-width:230px;z-index:50}
 .menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:10px;font-weight:600}
