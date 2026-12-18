@@ -61,7 +61,14 @@ begin
      set status = case when p_approve then 'approved' else 'rejected' end, reviewed_at = now()
    where id = p_id returning user_id into uid;
   if uid is null then raise exception 'Bayaran tidak dijumpai'; end if;
-  update public.am_profiles set status = case when p_approve then 'active' else 'rejected' end where id = uid;
+  if p_approve then
+    update public.am_profiles set status = 'active' where id = uid;
+    -- tutup resit pendua yang masih menunggu
+    update public.am_payments set status = 'rejected', reviewed_at = now()
+     where user_id = uid and status = 'pending' and id <> p_id;
+  elsif not exists (select 1 from public.am_payments where user_id = uid and status = 'approved') then
+    update public.am_profiles set status = 'rejected' where id = uid;
+  end if;
 end $$;
 revoke all on function public.am_review_payment(bigint, boolean) from public, anon;
 grant execute on function public.am_review_payment(bigint, boolean) to authenticated;
