@@ -283,3 +283,9 @@ a.sbtn.pri{color:#fff}
 .aref b{font-size:26px;letter-spacing:.06em;font-family:ui-monospace,Menlo,Consolas,monospace;flex:1}
 .aref .sbtn{background:var(--deep);color:#fff;border-color:var(--deep)}
 .arefsm{display:inline-block;font:700 13px ui-monospace,Menlo,Consolas,monospace;background:var(--sun);color:var(--deep);border-radius:6px;padding:2px 8px;margin:4px 0}
+.ptitle{display:flex;flex-direction:column;gap:2px;padding:14px 16px 4px;background:var(--card)}
+.ptitle b{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.ptitle b::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--blue)}
+.ptitle span{font-size:12px;color:var(--mute)}
+.ptitle.side-t{padding:0 0 10px}
+.ptitle.side-t b::before{background:var(--sun)}
