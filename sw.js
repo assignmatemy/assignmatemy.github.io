@@ -1,6 +1,6 @@
 /* AssignMate service worker: simpan fail app supaya boleh dibuka tanpa internet.
    Tukar VERSION setiap kali anda kemas kini fail supaya pengguna dapat versi baharu. */
-const VERSION = 'assignmate-v9';
+const VERSION = 'assignmate-v10';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/i18n.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
