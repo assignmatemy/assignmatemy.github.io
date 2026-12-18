@@ -21,7 +21,7 @@
 <section class="hero"><div class="wrap">
   <header class="nav">
     <a class="brand" href="#"><span class="logo">A</span>AssignMate</a>
-    <nav><a class="hide" href="#ciri">Ciri</a><a class="hide" href="#harga">Harga</a><button class="langbtn lb-l" type="button" aria-label="Tukar bahasa / Switch language">EN</button><a class="btn dark" style="min-height:42px;padding:0 18px" href="#studio">Buka studio</a></nav>
+    <nav><a class="hide" href="#ciri">Ciri</a><a class="hide" href="#harga">Harga</a><a class="hide" href="#akaun">Log masuk</a><button class="langbtn lb-l" type="button" aria-label="Tukar bahasa / Switch language">EN</button><a class="btn dark" style="min-height:42px;padding:0 18px" href="#studio">Buka studio</a></nav>
   </header>
   <div class="heroin">
     <div>
@@ -97,11 +97,21 @@
   <div class="ticket">
     <div class="top"><div style="font-weight:700">Lesen seorang pengguna · contoh harga</div><div class="amt">RM9.90</div><div style="font-weight:600">sekali bayar, guna selamanya</div></div>
     <ul><li>Semua sembilan alat dibuka</li><li>Kemas kini percuma</li><li>Laptop dan telefon</li><li>Eksport Word tanpa had</li></ul>
-    <div class="go"><a class="btn" href="#studio">Cuba studio sekarang →</a></div>
+    <div class="go"><a class="btn" href="#akaun">Daftar &amp; beli →</a></div>
   </div>
 </div></section>
 
 <footer><div class="wrap"><a class="brand" href="#"><span class="logo">A</span>AssignMate</a><span>Gunakan untuk menulis dan memperhalusi karya anda sendiri.</span></div></footer>
+</div>
+
+<!-- ===================== AKAUN ===================== -->
+<div id="account" hidden>
+  <header class="acc-top"><div class="wrap acc-in">
+    <a class="brand" href="#"><span class="logo">A</span>AssignMate</a>
+    <div class="row" style="margin-left:auto;flex-wrap:nowrap"><button class="langbtn" type="button" aria-label="Tukar bahasa / Switch language">EN</button><button class="sbtn" id="accOut" data-logout hidden>Log keluar</button></div>
+  </div></header>
+  <main class="acc-main"><div id="accBody"></div></main>
+  <div class="modal" id="accModal" hidden></div>
 </div>
 
 <!-- ===================== STUDIO ===================== -->
@@ -149,6 +159,7 @@
     <div class="row"><button class="sbtn sm pri" id="newDoc">+ Baharu</button><button class="sbtn sm" id="dupDoc">Salin</button><button class="sbtn sm" id="delDoc">Padam</button></div>
     <div class="howto" style="margin-top:12px" data-en="&lt;b&gt;Start a new assignment&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;Use an outline template…&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Choose: assignment, report or 5-chapter thesis&lt;/li&gt;&lt;li&gt;The chapter structure is ready, just fill it in&lt;/li&gt;&lt;/ol&gt;"><b>Mula tugasan baharu</b><ol><li>Tekan <b>Guna templat outline…</b></li><li>Pilih jenis: tugasan, laporan atau tesis 5 bab</li><li>Struktur bab siap disediakan, anda cuma isi</li></ol></div>
     <button class="sbtn sm sun" id="tplBtn" style="margin-top:8px;width:100%">Guna templat outline…</button>
+    <div id="accBox"></div>
     <h4>Outline</h4>
     <ul class="ol" id="outline"></ul>
     <div class="row" style="margin-top:8px;flex-wrap:nowrap"><select id="newHL" class="inp" style="width:66px;padding:6px"><option value="h2">H1</option><option value="h3">H2</option></select><input id="newHT" class="inp" style="flex:1;padding:6px 8px;font-size:14px" placeholder="Tajuk baharu"><button class="sbtn sm" id="addH">Tambah</button></div>
@@ -243,6 +254,9 @@
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
 <script src="js/i18n.js"></script>
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase-2.119.2.js"></script>
+<script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ function applyLang(){document.documentElement.lang=lang==='en'?'en':'ms';
  $$('.langbtn').forEach(b=>b.textContent=lang==='en'?'BM':'EN');
  $('#saved').textContent=T('Disimpan');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus');
  if(!$('#rId').value)$('#refFormSum').textContent=T('+ Tambah rujukan');
- if(started){renderDocs();refresh();showTab(curTab)}}
+ if(started){renderDocs();refresh();showTab(curTab)}window.AM_ACC?.render?.()}
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn')){lang=lang==='en'?'ms':'en';LS.set('am.lang',lang);applyLang();toast(lang==='en'?'Language: English':'Bahasa: Melayu')}});
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
@@ -45,10 +45,20 @@ function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p 
 
 /* ---------- state ---------- */
 const ed=$('#ed');let started=false;
-let docs=LS.get('am.docs',null);if(!Array.isArray(docs)||!docs.length)docs=[sampleDoc()];
-let doc=docs.find(d=>d.id===LS.get('am.cur',''))||docs[0];
-function load(d){doc=d;ed.innerHTML=d.html;$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set('am.cur',d.id)}
-function save(){doc.html=ed.innerHTML;doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set('am.docs',docs);LS.set('am.cur',doc.id);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
+let DK='am.docs',docs=[],doc=null;
+function initDocs(){docs=LS.get(DK,null);if(!Array.isArray(docs)||!docs.length)docs=[sampleDoc()];doc=docs.find(d=>d.id===LS.get(DK+'.cur',''))||docs[0]}
+/* Antara muka untuk account.js */
+window.AM_APP={
+ setKey(k){DK=k},
+ merge(rows){let local=LS.get(DK,null);if(!Array.isArray(local))local=[];const by=Object.fromEntries(local.map(d=>[d.id,d]));
+  (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id)return;const l=by[d.id];if(!l||(d.updated||0)>(l.updated||0))by[d.id]=d});
+  LS.set(DK,Object.values(by))},
+ all(){return LS.get(DK,[])},
+ isStarted(){return started}
+};
+window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
+function load(d){doc=d;ed.innerHTML=d.html;$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
+function save(){doc.html=ed.innerHTML;doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
 ed.addEventListener('input',()=>{dirty();refresh()});
@@ -61,7 +71,7 @@ function renderDocs(){$('#docList').innerHTML=docs.slice().sort((a,b)=>b.updated
 function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
 $('#newDoc').onclick=()=>newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);
 $('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save()};
-$('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
+$('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{window.AM_ACC?.remove?.(doc.id);docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
 $('#tplBtn').onclick=()=>modal(`<h3>${T('Pilih templat')}</h3><p class="pnote">${T('Templat dibuka sebagai dokumen baharu.')}</p><div class="f"><label for="tTitle">${T('Tajuk')}</label><input id="tTitle" value="${esc(T('Tajuk tugasan'))}"></div>${Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-k="${k}"><b>${t.n[LI()]}</b><span class="pnote">${t.d[LI()]}</span></button>`).join('')}<button class="sbtn" id="tC">${T('Tutup')}</button>`,b=>{b.querySelectorAll('.tpl').forEach(x=>x.onclick=()=>{const ti=b.querySelector('#tTitle').value.trim()||T('Tajuk tugasan');closeModal();newDoc(ti,tplHtml(x.dataset.k,ti))});b.querySelector('#tC').onclick=closeModal});
 
 /* ---------- selection + toolbar ---------- */
@@ -271,8 +281,12 @@ function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
 $('#helpBtn').onclick=()=>tour(0);
 
 /* ---------- routing ---------- */
-function route(){const st=location.hash==='#studio';$('#landing').hidden=st;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);if(st&&!started){started=true;load(doc);if(!LS.get('am.tour',0))setTimeout(()=>tour(0),350)}scrollTo(0,0)}
-addEventListener('hashchange',route);route();applyLang();
+function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin'].includes(h);
+ if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
+ $('#landing').hidden=st||acc;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);
+ if(st&&!started){started=true;initDocs();load(doc);if(!LS.get('am.tour',0))setTimeout(()=>tour(0),350)}if(!acc)scrollTo(0,0)}
+window.AM_ROUTE=route;
+addEventListener('hashchange',route);applyLang();if(!window.AM_ACC)route();
 addEventListener('beforeunload',()=>{if(started)save()});
 
 /* ---------- PWA ---------- */

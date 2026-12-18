@@ -65,7 +65,15 @@ Semua teks antara muka ditulis dalam BM. Untuk menambah versi English, tambah pa
 "Teks dalam BM": "English text",
 ```
 
-## Langkah seterusnya (memerlukan backend)
+## Akaun & bayaran (Supabase)
+
+- `supabase/schema.sql`: jalankan sekali di Supabase → SQL Editor. Ia mencipta jadual `am_profiles`, `am_payments`, `am_documents`, `am_admins` dan storan resit `am-receipts`.
+- `js/config.js`: URL projek, kunci *publishable*, harga, gambar QR, no. WhatsApp admin.
+- Gambar QR DuitNow: letak di `images/duitnow-qr.png`.
+- Aliran: **Daftar** (`#akaun`) → **Bayar & muat naik resit** (`#bayar`) → admin sahkan di **`#admin`** → studio dibuka, dan dokumen disimpan ke akaun.
+- Tambah admin baharu: `insert into public.am_admins (email) values ('emel@contoh.com');`
+
+## Langkah seterusnya (asal)
 
 - Akaun pengguna dan log masuk melalui kod e-mel
 - Pembayaran (contoh DuitNow QR) dan pengesahan resit
