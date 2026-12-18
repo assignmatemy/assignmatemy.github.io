@@ -46,7 +46,11 @@ async function refreshState() {
       await sb.from('am_profiles').insert({ id: uid, email: state.user.email, full_name: m.full_name || '', phone: m.phone || '', referral: m.referral || '' });
       state.profile = (await sb.from('am_profiles').select('*').eq('id', uid).maybeSingle()).data;
     }
-    if (allowed()) await syncDown();
+    if (allowed()) {
+      const needReload = window.AM_APP?.isStarted() && window.AM_APP.key() !== 'am.docs:' + uid;
+      await syncDown();
+      if (needReload) { location.hash = '#studio'; location.reload(); return; }
+    }
   }
   state.ready = true;
 }
@@ -73,11 +77,16 @@ function push(doc, now) {
 function remove(id) { if (allowed()) sb.from('am_documents').delete().eq('user_id', state.user.id).eq('id', id); }
 
 /* ---------- pintu masuk studio ---------- */
-function gate() {
-  if (!state.ready) return false;
-  if (!state.user) return '#akaun';
-  if (!allowed()) return '#bayar';
-  return true;
+function gate() { return state.ready ? true : false; }   // studio terbuka untuk semua; yang belum bayar dalam mod cuba
+const isTrial = () => !allowed();
+function upsell() {
+  const box = $('#modalBox'), m = $('#modal'); if (!box || !m) return;
+  const pend = state.payment?.status === 'pending';
+  box.innerHTML = `<h3>${T('Eksport untuk pengguna berdaftar')}</h3>
+    <p class="amuted">${pend ? T('Resit anda sedang disemak. Eksport akan dibuka sebaik akaun diaktifkan.') : T('Anda sedang dalam mod cuba percuma. Daftar dan bayar {p} sekali sahaja untuk eksport ke Word, cetak dan simpan dokumen ke akaun.', { p: esc(C.PRICE || 'RM10') })}</p>
+    <div class="row" style="margin-top:14px"><a class="sbtn pri" href="${state.user ? '#bayar' : '#akaun'}" id="upGo">${pend ? T('Semak status') : state.user ? T('Bayar sekarang') : T('Daftar & beli')}</a><button class="sbtn" id="upNo">${T('Teruskan mencuba')}</button></div>`;
+  m.hidden = false;
+  $('#upNo').onclick = () => m.hidden = true; $('#upGo').onclick = () => { m.hidden = true; if (!state.user) state.tab = 'signup'; };
 }
 
 async function logout() { await sb.auth.signOut(); location.hash = ''; location.reload(); }
@@ -177,6 +186,7 @@ function renderPay() {
         ${state.payPreview ? `<img class="aprev" src="${state.payPreview}" alt="">` : ''}
         ${state.payFile ? `<small class="amuted">${T('Tekan kotak di atas untuk tukar gambar.')}</small>` : ''}</div>
       <button class="sbtn pri abig" id="paySend" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sedang memuat naik…') : T('Hantar resit')}</button>`}
+    <a class="sbtn abig" href="#studio">${T('Cuba studio dahulu →')}</a>
   </div>`);
   const qr = $('#payQr'); if (qr) { const ph = () => { const d = document.createElement('div'); d.className = 'aqrph'; d.textContent = T('Kod QR DuitNow akan dipaparkan di sini'); qr.replaceWith(d) }; qr.onerror = ph; if (qr.complete && !qr.naturalWidth) ph(); }
   $('#payCheck') && ($('#payCheck').onclick = async () => { setMsg(''); await refreshState(); if (!allowed()) setMsg(T('Belum disahkan lagi. Cuba semak semula nanti.')); render(); });
@@ -267,15 +277,29 @@ document.addEventListener('click', e => { if (e.target.id === 'accModal') e.targ
 
 /* ---------- kotak akaun dalam studio ---------- */
 function renderSide() {
+  const tb = $('#trialBar');
+  if (tb) {
+    tb.hidden = !state.ready || allowed();
+    if (!tb.hidden) {
+      const pend = state.payment?.status === 'pending';
+      tb.innerHTML = `<span>${pend ? T('⏳ Resit anda sedang disemak. Semua alat boleh digunakan; eksport dibuka selepas akaun aktif.') : T('🎁 Mod cuba percuma: cuba semua alat. Daftar & bayar {p} untuk eksport Word dan simpan ke akaun.', { p: esc(C.PRICE || 'RM10') })}</span>
+        <a class="sbtn sm" href="${state.user ? '#bayar' : '#akaun'}" data-tbgo>${pend ? T('Semak status') : state.user ? T('Bayar sekarang') : T('Daftar & beli')}</a>`;
+      const g = tb.querySelector('[data-tbgo]'); if (g) g.onclick = () => { if (!state.user) state.tab = 'signup'; };
+    }
+  }
   const el = $('#accBox'); if (!el) return;
-  if (!state.user) { el.innerHTML = ''; return; }
+  if (!state.user) { el.innerHTML = state.ready ? `<div class="howto"><b>${T('Mod cuba percuma')}</b><div class="small amuted">${T('Kerja disimpan dalam peranti ini sahaja.')}</div>
+    <div class="row" style="margin-top:8px"><a class="sbtn sm pri" href="#akaun" data-signup>${T('Daftar')}</a><a class="sbtn sm" href="#akaun" data-login>${T('Log masuk')}</a></div></div>` : '';
+    el.querySelector('[data-signup]') && (el.querySelector('[data-signup]').onclick = () => state.tab = 'signup');
+    el.querySelector('[data-login]') && (el.querySelector('[data-login]').onclick = () => state.tab = 'login');
+    return; }
   el.innerHTML = `<div class="howto"><b>${T('Akaun')}</b><div class="small" style="overflow-wrap:anywhere">${esc(state.user.email)}</div>
     <div class="small amuted">${T('Dokumen disimpan ke akaun anda secara automatik.')}</div>
     <div class="row" style="margin-top:8px">${state.admin ? `<a class="sbtn sm" href="#admin">${T('Admin')}</a>` : ''}<button class="sbtn sm" data-logout>${T('Log keluar')}</button></div></div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) logout(); });
 
-window.AM_ACC = { gate, push, remove, render, state };
+window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell };
 
 async function init() {
   render();

@@ -54,7 +54,8 @@ window.AM_APP={
   (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id)return;const l=by[d.id];if(!l||(d.updated||0)>(l.updated||0))by[d.id]=d});
   LS.set(DK,Object.values(by))},
  all(){return LS.get(DK,[])},
- isStarted(){return started}
+ isStarted(){return started},
+ key(){return DK}
 };
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
 function load(d){doc=d;ed.innerHTML=d.html;$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
@@ -258,10 +259,26 @@ $('#bnEd').onclick=()=>{const was=$('#side').classList.contains('open')||$('#pan
 /* ---------- export ---------- */
 $('#expBtn').onclick=e=>{e.stopPropagation();$('#expMenu').hidden=!$('#expMenu').hidden};
 document.addEventListener('click',()=>$('#expMenu').hidden=true);
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function exportDocx(){
+ const V='js/vendor/docx-9.16.0/';
+ if(!window.docx)await loadScript(V+'index.iife.js');
+ if(!window.docxMath)await loadScript(V+'math.iife.js');
+ if(!window.docxHtml)await loadScript(V+'html.iife.js');
+ const c=$('#page').cloneNode(true);c.querySelector('#demoNote')?.remove();c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
+ const lh=doc.thesis?2:1.5;
+ const css=`body{font-family:"Times New Roman";font-size:12pt}h1{font-size:18pt;font-weight:bold;text-align:center;color:#000}h2{font-size:14pt;font-weight:bold;color:#000}h3{font-size:12pt;font-weight:bold;font-style:italic;color:#000}p,li{text-align:justify;line-height:${lh};margin:0 0 8pt}h1{margin:0 0 4pt}h2{margin:16pt 0 6pt}h3{margin:12pt 0 4pt}.toc{margin:6pt 0 12pt}.sub,.cap{text-align:center}.capn{font-weight:bold}.cite{color:#000}#biblio p{text-align:left;margin-left:0.5in;text-indent:-0.5in}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}.toc{border:1px dashed #999;padding:6px}`;
+ const children=docxHtml.htmlToContent(c.innerHTML,{stylesheet:css,maxImageWidth:doc.thesis?560:600});
+ const D=docx,cm=v=>Math.round(v*567);
+ const d=new D.Document({creator:'AssignMate',title:doc.title,styles:{default:{document:{run:{font:'Times New Roman',size:24}}}},
+  sections:[{properties:{page:{margin:{top:cm(2.5),bottom:cm(2.5),right:cm(2.5),left:cm(doc.thesis?4:2.5)}}},children}]});
+ const blob=await D.Packer.toBlob(d);
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=((doc.title||T('tugasan')).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'AssignMate')+'.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ toast(T('Fail Word (.docx) dimuat turun ✓'))}
 function exportHtml(){const c=$('#page').cloneNode(true);c.querySelector('#demoNote')?.remove();c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const m=doc.thesis?'2.5cm 2.5cm 2.5cm 4cm':'2.5cm';
  return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(doc.title)}</title><style>@page{margin:${m}}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:${doc.thesis?2:1.5}}h1{font-size:18pt;text-align:center}h2{font-size:14pt}h3{font-size:12pt;font-style:italic}p{text-align:justify;margin:0 0 8pt}.cap{text-align:center}.sub{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt}img{max-width:100%}#biblio p{margin-left:2em;text-indent:-2em}.toc{border:1px dashed #bbb;padding:8pt}</style></head><body>${c.innerHTML}</body></html>`}
-$$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;
- if(k==='doc'){try{const blob=new Blob(['\ufeff',exportHtml()],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(doc.title||T('tugasan')).replace(/[^\p{L}\p{N} _-]/gu,'')+'.doc';document.body.appendChild(a);a.click();a.remove();toast(T('Fail Word sedang dimuat turun. Jika tiada apa berlaku, buka AssignMate di laman anda sendiri.'))}catch(e){toast(T('Muat turun disekat di paparan ini'))}}
+$$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;$('#expMenu').hidden=true;if(window.AM_ACC?.isTrial?.()){AM_ACC.upsell();return}
+ if(k==='doc'){try{toast(T('Menyediakan fail Word…'));await exportDocx()}catch(e){console.error(e);toast(T('Fail Word tidak dapat dibuat. Cuba lagi.'))}}
  if(k==='html'||k==='text'){try{await navigator.clipboard.writeText(k==='html'?exportHtml():docText()+'\n\n'+$('#biblio').innerText);toast(T('Disalin. Tampal ke Word atau Google Docs.'))}catch(e){toast(T('Tidak dapat menyalin di paparan ini'))}}
  if(k==='print'){try{window.print()}catch(e){toast(T('Cetakan disekat di paparan ini'))}}});
 const ps=document.createElement('style');ps.textContent='@media print{.top,.tbw,.side,.panel,.stat,.bnav,#demoNote,#landing{display:none!important}.grid{display:block;padding:0}.canvas{padding:0}.page{box-shadow:none;max-width:none;padding:0}.page::before{display:none}::highlight(ai){background:none}}';document.head.appendChild(ps);
