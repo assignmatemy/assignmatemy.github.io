@@ -12,6 +12,7 @@ const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSO
 const ACC = ['#akaun', '#bayar', '#admin'];
 
 const state = { form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
+const refCode = uid => 'AM-' + String(uid || '').replace(/-/g, '').slice(0, 6).toUpperCase();
 const allowed = () => !!state.user && (state.admin || state.profile?.status === 'active');
 const fmtDate = d => new Date(d).toLocaleString(window.AM_LANG?.() === 'en' ? 'en-GB' : 'ms-MY', { dateStyle: 'medium', timeStyle: 'short' });
 function errText(e) {
@@ -154,16 +155,18 @@ function renderPay() {
     <p class="amuted">${T('Hai, {n}', { n: esc(name) })}</p>
     ${pending ? `<div class="abadge wait">⏳</div><h2>${T('Resit diterima')}</h2>
       <p>${T('Kami sedang menyemak bayaran anda. Akaun akan diaktifkan selepas disahkan, biasanya dalam masa 24 jam.')}</p>
-      <p class="amuted small">${T('Dihantar pada {d}', { d: esc(fmtDate(p.created_at)) })}</p>
+      <p class="amuted small">${T('Dihantar pada {d}', { d: esc(fmtDate(p.created_at)) })} · ${T('No. rujukan')}: <b>${refCode(state.user.id)}</b></p>
       ${msgBox()}
       <button class="sbtn pri abig" id="payCheck">${T('Semak status')}</button>
-      ${C.WHATSAPP ? `<a class="sbtn abig" href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Assalamualaikum/Hai admin AssignMate. Saya {n} ({e}) sudah membuat bayaran {p} dan menghantar resit pada {d}. Mohon semak dan aktifkan akaun saya. Terima kasih.', { n: name, e: state.user.email, p: C.PRICE || 'RM10', d: fmtDate(p.created_at) }))}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}`
+      ${C.WHATSAPP ? `<a class="sbtn abig" href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Assalamualaikum/Hai admin AssignMate. Saya {n} ({e}), no. rujukan {r}, sudah membuat bayaran {p} dan menghantar resit pada {d}. Mohon semak dan aktifkan akaun saya. Terima kasih.', { n: name, e: state.user.email, r: refCode(state.user.id), p: C.PRICE || 'RM10', d: fmtDate(p.created_at) }))}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}`
     : `<h2>${T('Bayar sekali, guna selamanya')}</h2>
       ${rejected ? `<div class="amsg">${T('Bayaran sebelum ini tidak dapat disahkan. Sila semak resit dan muat naik semula.')}</div>` : ''}
       <div class="aprice">${esc(C.PRICE || 'RM10')}<span>${T('sekali bayar')}</span></div>
+      <div class="aref"><span>${T('No. rujukan anda')}</span><b id="refTxt">${refCode(state.user.id)}</b><button class="sbtn sm" id="refCopy" type="button">${T('Salin')}</button></div>
       <ol class="asteps">
         <li>${T('Imbas QR di bawah dengan app bank atau e-wallet anda')}</li>
         <li>${T('Bayar {p}', { p: esc(C.PRICE || 'RM10') })}${C.PAYEE ? ` ${T('kepada {n}', { n: esc(C.PAYEE) })}` : ''}</li>
+        <li>${T('Taip no. rujukan {r} di ruangan Rujukan / Reference semasa bayar', { r: `<b>${refCode(state.user.id)}</b>` })}</li>
         <li>${T('Ambil screenshot resit, kemudian muat naik di bawah')}</li>
       </ol>
       <div class="aqr"><img id="payQr" src="${esc(C.QR_IMAGE || '')}" alt="${T('Kod QR DuitNow')}"></div>
@@ -177,6 +180,7 @@ function renderPay() {
   </div>`);
   const qr = $('#payQr'); if (qr) { const ph = () => { const d = document.createElement('div'); d.className = 'aqrph'; d.textContent = T('Kod QR DuitNow akan dipaparkan di sini'); qr.replaceWith(d) }; qr.onerror = ph; if (qr.complete && !qr.naturalWidth) ph(); }
   $('#payCheck') && ($('#payCheck').onclick = async () => { setMsg(''); await refreshState(); if (!allowed()) setMsg(T('Belum disahkan lagi. Cuba semak semula nanti.')); render(); });
+  $('#refCopy') && ($('#refCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#refTxt').textContent); $('#refCopy').textContent = T('Disalin ✓') } catch (e) { const r = document.createRange(); r.selectNodeContents($('#refTxt')); getSelection().removeAllRanges(); getSelection().addRange(r) } });
   const pf = $('#payFile');
   if (pf) pf.onchange = () => { const f = pf.files[0]; if (!f) return; state.payFile = f; setMsg('');
     if (state.payPreview) URL.revokeObjectURL(state.payPreview); state.payPreview = /^image\//.test(f.type) ? URL.createObjectURL(f) : ''; renderPay(); };
@@ -208,15 +212,18 @@ async function renderAdmin() {
   if (!adminData) { shell(`<div class="acard wide"><p class="center">${T('Memuatkan…')}</p></div>`); await loadAdmin(); }
   const { pays, profs, err } = adminData, by = Object.fromEntries(profs.map(p => [p.id, p]));
   const cnt = s => profs.filter(p => p.status === s).length, pend = pays.filter(p => p.status === 'pending');
-  const list = state.adminFilter === 'pending' ? pend : pays;
+  const q = (state.adminQ || '').trim().toLowerCase();
+  const list = (state.adminFilter === 'pending' ? pend : pays).filter(p => { if (!q) return true; const u = by[p.user_id] || {}; return [refCode(p.user_id), u.full_name, u.email, u.phone].join(' ').toLowerCase().includes(q) });
   const chip = s => `<span class="chip ${s}">${T({ pending: 'Menunggu', approved: 'Disahkan', rejected: 'Ditolak' }[s] || s)}</span>`;
   shell(`<div class="acard wide">
     <div class="row" style="justify-content:space-between"><h2>${T('Admin')}</h2><button class="sbtn sm" id="admReload">${T('Muat semula')}</button></div>
     ${err ? `<div class="amsg">${esc(errText(err))}</div>` : ''}
     <div class="astats"><div><b>${profs.length}</b><span>${T('Pengguna')}</span></div><div><b>${cnt('active')}</b><span>${T('Aktif')}</span></div><div><b>${pend.length}</b><span>${T('Resit menunggu')}</span></div></div>
+    <div class="f"><input id="admQ" type="search" placeholder="${T('Cari no. rujukan, nama atau e-mel')}" value="${esc(state.adminQ || '')}"></div>
     <div class="atabs"><button data-f="pending" class="${state.adminFilter === 'pending' ? 'on' : ''}">${T('Menunggu')} (${pend.length})</button><button data-f="all" class="${state.adminFilter === 'all' ? 'on' : ''}">${T('Semua bayaran')} (${pays.length})</button></div>
     ${list.length ? list.map(p => { const u = by[p.user_id] || {}; return `<div class="apay">
       <div class="row" style="justify-content:space-between"><b>${esc(u.full_name || '—')}</b>${chip(p.status)}</div>
+      <div class="arefsm">${refCode(p.user_id)}</div>
       <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}${u.referral ? ' · ' + T('Rujukan') + ': ' + esc(u.referral) : ''}</div>
       <div class="amuted small">${esc(fmtDate(p.created_at))} · ${esc(C.PRICE || 'RM10')}</div>
       <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rc="${esc(p.receipt_path)}">${T('Lihat resit')}</button>
@@ -225,6 +232,7 @@ async function renderAdmin() {
     <p style="margin-top:16px"><a class="sbtn abig" href="#studio">${T('Buka studio →')}</a></p>
   </div>`);
   $('#admReload').onclick = async () => { adminData = null; renderAdmin(); };
+  const aq = $('#admQ'); if (aq) aq.oninput = () => { state.adminQ = aq.value; const pos = aq.selectionStart; renderAdmin().then(() => { const n = $('#admQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos) } }) };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { state.adminFilter = b.dataset.f; renderAdmin(); });
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => showReceipt(b.dataset.rc));
   const review = async (id, ok) => {
