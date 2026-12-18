@@ -6,6 +6,6 @@ window.AM_CONFIG = {
 
   PRICE: 'RM10',                   // harga yang dipaparkan di halaman bayaran
   QR_IMAGE: 'images/duitnow-qr.png', // gambar QR DuitNow anda
-  PAYEE: '',                       // nama penerima yang tertera pada QR (pilihan)
-  WHATSAPP: ''                     // no. WhatsApp admin untuk bantuan, cth '60123456789' (pilihan)
+  PAYEE: 'SITI FARIZUN BINTI NAIM',                       // nama penerima yang tertera pada QR (pilihan)
+  WHATSAPP: '60126502944'                     // no. WhatsApp admin untuk bantuan, cth '60123456789' (pilihan)
 };

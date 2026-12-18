@@ -272,3 +272,6 @@ body.focus .grid{grid-template-columns:minmax(0,1fr)}
 .chip.pending{background:var(--sun);color:var(--deep)}.chip.approved{background:var(--mint);color:var(--deep)}.chip.rejected{background:#ffd6d6;color:#9b1c1c}
 #accModal>div{background:var(--card);border-radius:20px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
 .rcbox img{width:100%;border-radius:12px;display:block}
+
+a.sbtn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+a.sbtn.pri{color:#fff}
