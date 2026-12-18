@@ -11,7 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
 const ACC = ['#akaun', '#bayar', '#admin'];
 
-const state = { ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
+const state = { form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
 const allowed = () => !!state.user && (state.admin || state.profile?.status === 'active');
 const fmtDate = d => new Date(d).toLocaleString(window.AM_LANG?.() === 'en' ? 'en-GB' : 'ms-MY', { dateStyle: 'medium', timeStyle: 'short' });
 function errText(e) {
@@ -116,23 +116,26 @@ function renderAuth() {
     </form>
     ${L ? `<p class="amuted small">${T('Lupa kata laluan? Hubungi admin untuk set semula.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</p>` : ''}
   </div>`);
+  const F = state.form, ids = { aName: 'full_name', aEmail: 'email', aPhone: 'phone', aPass: 'password', aRef: 'referral' };
+  Object.entries(ids).forEach(([id, k]) => { const el = $('#' + id); if (el && F[k]) el.value = F[k]; el && el.addEventListener('input', () => { F[k] = el.value }) });
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; setMsg(''); renderAuth(); });
   $('#authForm').onsubmit = async e => {
     e.preventDefault(); if (state.busy) return;
-    const email = $('#aEmail').value.trim(), password = $('#aPass').value;
+    const v = id => ($('#' + id)?.value || '');
+    Object.assign(state.form, { email: v('aEmail').trim(), password: v('aPass'), ...(L ? {} : { full_name: v('aName').trim(), phone: v('aPhone').trim(), referral: v('aRef').trim() }) });
+    const { email, password, full_name = '', phone = '', referral = '' } = state.form;
+    if (!L && !full_name) { setMsg(T('Sila isi nama penuh.')); return renderAuth(); }
     if (!email || !password) { setMsg(T('Sila isi e-mel dan kata laluan.')); return renderAuth(); }
     state.busy = true; setMsg(''); renderAuth();
     try {
       if (L) {
         const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
       } else {
-        const full_name = $('#aName')?.value.trim() || '', phone = $('#aPhone')?.value.trim() || '', referral = $('#aRef')?.value.trim() || '';
-        if (!full_name) throw new Error(T('Sila isi nama penuh.'));
         const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name, phone, referral } } }); if (error) throw error;
         if (!data.session) { state.busy = false; state.tab = 'login'; setMsg(T('Akaun dibuat. Sila semak e-mel anda untuk sahkan, kemudian log masuk.'), true); return renderAuth(); }
         await sb.from('am_profiles').insert({ id: data.user.id, email, full_name, phone, referral });
       }
-      await refreshState(); state.busy = false;
+      state.form = {}; await refreshState(); state.busy = false;
       location.hash = allowed() ? '#studio' : '#bayar'; render();
     } catch (err) { state.busy = false; setMsg(errText(err)); renderAuth(); }
   };
