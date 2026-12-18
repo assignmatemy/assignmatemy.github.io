@@ -117,7 +117,7 @@ function renderAuth() {
       ${L ? '' : `<div class="f"><label for="aRef">${T('Kod rujukan (pilihan)')}</label><input id="aRef" autocomplete="off"></div>`}
       <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : (L ? T('Log masuk') : T('Daftar & teruskan ke bayaran'))}</button>
     </form>
-    ${L ? `<p class="amuted small">${T('Lupa kata laluan? Hubungi admin untuk set semula.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</p>` : ''}
+    ${L ? `<p class="amuted small">${T('Lupa kata laluan? Hubungi admin untuk set semula.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya terlupa kata laluan akaun saya. E-mel saya: '))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</p>` : ''}
   </div>`);
   const F = state.form, ids = { aName: 'full_name', aEmail: 'email', aPhone: 'phone', aPass: 'password', aRef: 'referral' };
   Object.entries(ids).forEach(([id, k]) => { const el = $('#' + id); if (el && F[k]) el.value = F[k]; el && el.addEventListener('input', () => { F[k] = el.value }) });
@@ -157,7 +157,7 @@ function renderPay() {
       <p class="amuted small">${T('Dihantar pada {d}', { d: esc(fmtDate(p.created_at)) })}</p>
       ${msgBox()}
       <button class="sbtn pri abig" id="payCheck">${T('Semak status')}</button>
-      ${C.WHATSAPP ? `<a class="sbtn abig" href="https://wa.me/${esc(C.WHATSAPP)}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}`
+      ${C.WHATSAPP ? `<a class="sbtn abig" href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Assalamualaikum/Hai admin AssignMate. Saya {n} ({e}) sudah membuat bayaran {p} dan menghantar resit pada {d}. Mohon semak dan aktifkan akaun saya. Terima kasih.', { n: name, e: state.user.email, p: C.PRICE || 'RM10', d: fmtDate(p.created_at) }))}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}`
     : `<h2>${T('Bayar sekali, guna selamanya')}</h2>
       ${rejected ? `<div class="amsg">${T('Bayaran sebelum ini tidak dapat disahkan. Sila semak resit dan muat naik semula.')}</div>` : ''}
       <div class="aprice">${esc(C.PRICE || 'RM10')}<span>${T('sekali bayar')}</span></div>
