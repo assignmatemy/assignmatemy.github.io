@@ -1,0 +1,265 @@
+/* AssignMate — studio penulisan tugasan (BM/EN). Tiada build step: fail ini dimuat terus oleh index.html. */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+
+/* ---------- i18n (BM → EN) ---------- */
+const D=window.AM_DICT||{};
+let lang=LS.get('am.lang','ms');
+const T=(s,v)=>{let r=lang==='en'&&D[s]!=null?D[s]:s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]);return r};
+const SKIP='#ed,#biblio,#refList,#sRes,#aiParas,#aiKv,#natList,#sugList,#sugKv,#docList,#outline,#stat,#modal,script,style,textarea,.langbtn,[data-en]';
+function applyLang(){document.documentElement.lang=lang==='en'?'en':'ms';
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+ while(n=w.nextNode()){if(n._ms==null)n._ms=n.data;const k=n._ms.trim();if(k&&D[k]!=null)n.data=lang==='en'?n._ms.replace(k,D[k]):n._ms}
+ $$('[data-en]').forEach(e=>{if(e.dataset.ms==null)e.dataset.ms=e.innerHTML;e.innerHTML=lang==='en'?e.dataset.en:e.dataset.ms});
+ $$('[placeholder],[title],[aria-label]').forEach(e=>{if(e.closest('#ed'))return;e._at=e._at||{};['placeholder','title','aria-label'].forEach(a=>{if(!e.hasAttribute(a))return;if(e._at[a]==null)e._at[a]=e.getAttribute(a);const k=e._at[a];if(D[k]!=null)e.setAttribute(a,lang==='en'?D[k]:k)})});
+ $$('.langbtn').forEach(b=>b.textContent=lang==='en'?'BM':'EN');
+ $('#saved').textContent=T('Disimpan');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus');
+ if(!$('#rId').value)$('#refFormSum').textContent=T('+ Tambah rujukan');
+ if(started){renderDocs();refresh();showTab(curTab)}}
+document.addEventListener('click',e=>{if(e.target.closest('.langbtn')){lang=lang==='en'?'ms':'en';LS.set('am.lang',lang);applyLang();toast(lang==='en'?'Language: English':'Bahasa: Melayu')}});
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function modal(html,bind){$('#modalBox').innerHTML=html;$('#modal').hidden=false;bind&&bind($('#modalBox'))}
+function closeModal(){$('#modal').hidden=true}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function confirmBox(msg,yes,ok){modal(`<h3>${esc(msg)}</h3><div class="row" style="margin-top:16px"><button class="sbtn pri" id="cY">${esc(yes||T('Ya'))}</button><button class="sbtn" id="cN">${T('Batal')}</button></div>`,b=>{b.querySelector('#cY').onclick=()=>{closeModal();ok()};b.querySelector('#cN').onclick=closeModal})}
+
+/* ---------- sample + templates ---------- */
+function sampleDoc(){return{id:uid(),title:'Teknik belajar berkesan',style:'apa',updated:Date.now(),demo:true,thesis:false,
+refs:[
+{id:'r1',type:'jurnal',authors:'Roediger, Henry L.; Karpicke, Jeffrey D.',year:'2006',title:'Test-enhanced learning: Taking memory tests improves long-term retention',source:'Psychological Science',vol:'17',iss:'3',pages:'249–255',doi:'10.1111/j.1467-9280.2006.01693.x'},
+{id:'r2',type:'jurnal',authors:'Dunlosky, John; Rawson, Katherine A.; Marsh, Elizabeth J.; Nathan, Mitchell J.; Willingham, Daniel T.',year:'2013',title:"Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology",source:'Psychological Science in the Public Interest',vol:'14',iss:'1',pages:'4–58',doi:'10.1177/1529100612453266'}],
+html:`<h1>Teknik Belajar Berkesan dalam Kalangan Pelajar Universiti</h1><p class="sub">Draf tugasan individu</p><div class="toc" contenteditable="false"></div><h2>1 Pengenalan</h2><p>Ramai pelajar universiti menghabiskan masa yang lama untuk membaca semula nota, tetapi hasilnya tidak selalu sepadan dengan usaha yang diberikan. Kajian psikologi kognitif menunjukkan bahawa cara belajar lebih penting daripada tempoh belajar. Pelajar yang menguji diri sendiri mengingati bahan lebih lama berbanding pelajar yang hanya membaca semula <span class="cite" contenteditable="false" data-ids="r1"></span>.</p><p>Dalam era globalisasi ini, teknik belajar memainkan peranan yang penting dalam kejayaan akademik pelajar. Tambahan pula, tidak dapat dinafikan bahawa pelajar perlu menguasai kemahiran belajar yang berkesan. Di samping itu, kemahiran ini bukan sahaja meningkatkan pencapaian malah membentuk disiplin diri yang holistik.</p><h2>2 Teknik yang disokong kajian</h2><p>Satu ulasan besar menilai sepuluh teknik belajar dan mendapati latihan menguji diri serta latihan berjarak mempunyai kegunaan yang tinggi, manakala menggariskan teks dan membaca semula mempunyai kegunaan yang rendah <span class="cite" contenteditable="false" data-ids="r2"></span>.</p><table><tr><th>Teknik</th><th>Kegunaan</th></tr><tr><td>Latihan menguji diri</td><td>Tinggi</td></tr><tr><td>Latihan berjarak</td><td>Tinggi</td></tr><tr><td>Membaca semula</td><td>Rendah</td></tr></table><p class="cap" data-k="Jadual"><span class="capn" contenteditable="false">Jadual 1:</span> Ringkasan kegunaan teknik belajar</p><h2>3 Kesimpulan</h2><p>Teruskan hujah anda di sini.</p>`}}
+const TPL={
+tugasan:{n:['Tugasan pendek','Short assignment'],d:['Pengenalan, isi, kesimpulan','Introduction, body, conclusion'],h:[['Pengenalan','Isi utama','Perbincangan','Kesimpulan'],['Introduction','Main points','Discussion','Conclusion']]},
+laporan:{n:['Laporan','Report'],d:['Abstrak hingga cadangan','Abstract to recommendations'],h:[['Abstrak','Pengenalan','Metodologi','Dapatan','Perbincangan','Kesimpulan dan cadangan'],['Abstract','Introduction','Methodology','Findings','Discussion','Conclusion and recommendations']]},
+tesis:{n:['Tesis 5 bab','5-chapter thesis'],d:['Bab 1 hingga Bab 5','Chapter 1 to Chapter 5'],h:[['Bab 1: Pengenalan','Bab 2: Kajian literatur','Bab 3: Metodologi kajian','Bab 4: Dapatan kajian','Bab 5: Perbincangan, cadangan dan kesimpulan'],['Chapter 1: Introduction','Chapter 2: Literature review','Chapter 3: Research methodology','Chapter 4: Findings','Chapter 5: Discussion, recommendations and conclusion']],
+ sub:[{0:['Latar belakang kajian','Pernyataan masalah','Objektif kajian','Persoalan kajian','Kepentingan kajian','Skop dan batasan kajian'],2:['Reka bentuk kajian','Populasi dan sampel','Instrumen kajian','Kaedah analisis data']},{0:['Background of the study','Problem statement','Research objectives','Research questions','Significance of the study','Scope and limitations'],2:['Research design','Population and sample','Research instrument','Data analysis']}]}};
+const LI=()=>lang==='en'?1:0;
+function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p class="sub">${T('Nama · No. matrik · Kursus')}</p><div class="toc" contenteditable="false"></div>`;
+ t.h[L].forEach((x,i)=>{h+=`<h2>${i+1} ${esc(x)}</h2><p><br></p>`;(t.sub?.[L]?.[i]||[]).forEach((s,j)=>{h+=`<h3>${i+1}.${j+1} ${esc(s)}</h3><p><br></p>`})});return h}
+
+/* ---------- state ---------- */
+const ed=$('#ed');let started=false;
+let docs=LS.get('am.docs',null);if(!Array.isArray(docs)||!docs.length)docs=[sampleDoc()];
+let doc=docs.find(d=>d.id===LS.get('am.cur',''))||docs[0];
+function load(d){doc=d;ed.innerHTML=d.html;$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set('am.cur',d.id)}
+function save(){doc.html=ed.innerHTML;doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set('am.docs',docs);LS.set('am.cur',doc.id);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
+let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
+let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
+ed.addEventListener('input',()=>{dirty();refresh()});
+$('#docTitle').addEventListener('input',dirty);
+
+/* ---------- docs list ---------- */
+function words(t){return t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu)||[]}
+function renderDocs(){$('#docList').innerHTML=docs.slice().sort((a,b)=>b.updated-a.updated).map(d=>`<button data-id="${esc(d.id)}" class="${d.id===doc.id?'on':''}">${esc(d.title)}<small>${new Date(d.updated).toLocaleDateString(lang==='en'?'en-GB':'ms-MY')} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button>`).join('');
+ $$('#docList button').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers()})}
+function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
+$('#newDoc').onclick=()=>newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);
+$('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save()};
+$('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
+$('#tplBtn').onclick=()=>modal(`<h3>${T('Pilih templat')}</h3><p class="pnote">${T('Templat dibuka sebagai dokumen baharu.')}</p><div class="f"><label for="tTitle">${T('Tajuk')}</label><input id="tTitle" value="${esc(T('Tajuk tugasan'))}"></div>${Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-k="${k}"><b>${t.n[LI()]}</b><span class="pnote">${t.d[LI()]}</span></button>`).join('')}<button class="sbtn" id="tC">${T('Tutup')}</button>`,b=>{b.querySelectorAll('.tpl').forEach(x=>x.onclick=()=>{const ti=b.querySelector('#tTitle').value.trim()||T('Tajuk tugasan');closeModal();newDoc(ti,tplHtml(x.dataset.k,ti))});b.querySelector('#tC').onclick=closeModal});
+
+/* ---------- selection + toolbar ---------- */
+let savedRange=null;
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange()});
+function restore(){ed.focus();if(savedRange&&ed.contains(savedRange.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(savedRange)}}
+function changed(){ed.dispatchEvent(new Event('input'))}
+function insertNode(node){restore();const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode)){ed.appendChild(node)}else{const r=s.getRangeAt(0);r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);s.removeAllRanges();s.addRange(r)}changed()}
+function curBlock(){let n=savedRange?.startContainer;while(n&&n.parentNode!==ed)n=n.parentNode;return n}
+$$('#tb button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+$$('[data-cmd]').forEach(b=>b.onclick=()=>{restore();document.execCommand(b.dataset.cmd,false,null);changed()});
+$('#fmtBlock').onchange=e=>{restore();document.execCommand('formatBlock',false,e.target.value);e.target.value='p';changed()};
+$('#fontName').onchange=e=>{restore();document.execCommand('fontName',false,e.target.value);changed()};
+$('#fontSize').onchange=e=>{restore();document.execCommand('fontSize',false,e.target.value);changed()};
+$('#fore').oninput=e=>{restore();document.execCommand('foreColor',false,e.target.value);changed()};
+$('#back').oninput=e=>{restore();document.execCommand('hiliteColor',false,e.target.value);changed()};
+$('#insTable').onclick=()=>{const t=document.createElement('table'),c=T('Lajur');t.innerHTML=`<tr><th>${c} 1</th><th>${c} 2</th><th>${c} 3</th></tr>`+'<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(2);insertNode(t)};
+$('#insImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=document.createElement('img');im.src=r.result;im.alt=f.name;insertNode(im);addCaption(T('Rajah'))};r.readAsDataURL(f);e.target.value=''};
+function addCaption(k){const p=document.createElement('p');p.className='cap';p.dataset.k=k;p.innerHTML=`<span class="capn" contenteditable="false">${esc(k)}:</span> ${T('Tulis kapsyen di sini')}`;const b=curBlock();if(b&&b.nextSibling)ed.insertBefore(p,b.nextSibling);else ed.appendChild(p);changed()}
+$('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
+$('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertNode(d)};
+$('#thesisBtn').onclick=()=>{doc.thesis=!doc.thesis;$('#page').classList.toggle('thesis',doc.thesis);toast(T(doc.thesis?'Margin tesis: kiri 4 cm, langkau baris 2.0':'Margin biasa'));dirty()};
+$('#focusBtn').onclick=()=>{document.body.classList.toggle('focus');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus')};
+function renumber(){const c={};ed.querySelectorAll('.cap').forEach(p=>{const k=p.dataset.k||T('Rajah');c[k]=(c[k]||0)+1;let s=p.querySelector('.capn');if(!s){s=document.createElement('span');s.className='capn';s.contentEditable='false';p.prepend(s)}const t=`${k} ${c[k]}:`;if(s.textContent!==t)s.textContent=t})}
+function updateTOC(){const t=ed.querySelector('.toc');if(!t)return;const h=[...ed.querySelectorAll('h2,h3')].map(x=>`<div style="padding-left:${x.tagName==='H3'?18:0}px">${esc(x.textContent)}</div>`).join('');const html=`<b>${T('Kandungan')}</b>`+(h||`<div>${T('Tambah tajuk untuk isi kandungan')}</div>`);if(t.innerHTML!==html)t.innerHTML=html}
+
+/* ---------- outline ---------- */
+const isH=n=>n&&/^H[1-3]$/.test(n.tagName),lv=n=>+n.tagName[1];
+function section(h){const out=[h];let n=h.nextSibling;while(n&&!(isH(n)&&lv(n)<=lv(h))){out.push(n);n=n.nextSibling}return out}
+function moveH(h,dir){const hs=[...ed.children].filter(x=>isH(x)&&lv(x)<=lv(h));const i=hs.indexOf(h),sec=section(h);
+ if(dir<0){const p=hs[i-1];if(!p||lv(p)<lv(h))return toast(T('Tidak boleh dialih lagi'));sec.forEach(n=>ed.insertBefore(n,p))}
+ else{const nx=hs[i+1];if(!nx||lv(nx)<lv(h))return toast(T('Tidak boleh dialih lagi'));const ns=section(nx),after=ns[ns.length-1].nextSibling;sec.forEach(n=>ed.insertBefore(n,after))}changed()}
+function renderOutline(){const hs=[...ed.children].filter(isH);const ol=$('#outline');if(ol.contains(document.activeElement))return;
+ ol.innerHTML=hs.length?hs.map((h,i)=>`<li style="padding-left:${(lv(h)-1)*10}px"><button data-go="${i}" title="${T('Pergi')}">›</button><input data-i="${i}" value="${esc(h.textContent)}" aria-label="${T('Nama tajuk')}"><button data-up="${i}" title="${T('Naik')}">↑</button><button data-dn="${i}" title="${T('Turun')}">↓</button></li>`).join(''):`<li class="pnote">${T('Tiada tajuk lagi.')}</li>`;
+ ol.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{hs[b.dataset.go].scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+ ol.querySelectorAll('input').forEach(x=>x.onchange=()=>{hs[x.dataset.i].textContent=x.value;changed()});
+ ol.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>moveH(hs[b.dataset.up],-1));
+ ol.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>moveH(hs[b.dataset.dn],1))}
+$('#addH').onclick=()=>{const t=$('#newHT').value.trim();if(!t)return;const h=document.createElement($('#newHL').value);h.textContent=t;const p=document.createElement('p');p.innerHTML='<br>';ed.append(h,p);$('#newHT').value='';changed();h.scrollIntoView({block:'center'})};
+
+/* ---------- stats ---------- */
+function docText(root=ed){const out=[];root.querySelectorAll('h1,h2,h3,p,li,td,th').forEach(n=>{if(!n.closest('.toc')&&!n.querySelector('p,li'))out.push(n.textContent)});return out.join('\n')}
+function renderStats(){const t=docText(),w=words(t).length;$('#stat').innerHTML=`<span><b>${w}</b> ${T('perkataan')}</span><span><b>${t.replace(/\s/g,'').length}</b> ${T('aksara')}</span><span>≈ <b>${Math.max(1,Math.ceil(w/300))}</b> ${T('halaman')}</span><span><b>${Math.max(1,Math.round(w/200))}</b> ${T('min bacaan')}</span>`}
+
+/* ---------- citations ---------- */
+function parseA(s){return String(s||'').split(';').map(a=>a.trim()).filter(Boolean).map(a=>{const i=a.indexOf(',');return i<0?{last:a,first:''}:{last:a.slice(0,i).trim(),first:a.slice(i+1).trim()}})}
+const ini=f=>f.split(/[\s.]+/).filter(Boolean).map(p=>p.split('-').map(q=>q[0].toUpperCase()+'.').join('-')).join(' ');
+const J=(a,two,many)=>a.length<2?(a[0]||''):a.length===2?a[0]+two+a[1]:a.slice(0,-1).join(', ')+many+a[a.length-1];
+const dot=s=>/[.?!]$/.test(s)?s:s+'.';
+const link=r=>r.doi?(/^https?:/.test(r.doi)?r.doi:'https://doi.org/'+r.doi.replace(/^doi:\s*/i,'')):'';
+function fmtRef(r,st,n){const A=parseA(r.authors),y=esc(r.year||T('t.t.')),t=esc(r.title||T('Tanpa tajuk')),src=esc(r.source||''),v=esc(r.vol||''),is=esc(r.iss||''),pg=esc(r.pages||''),L=esc(link(r)),J1=r.type==='jurnal',B=r.type==='buku';
+ const fn=a=>esc((a.first?a.first+' ':'')+a.last),inv=a=>esc(a.last+(a.first?', '+a.first:''));
+ if(st==='apa'){const au=J(A.map(a=>esc(a.last+(a.first?', '+ini(a.first):''))),', & ',', & ');let s=`${au?dot(au)+' ':''}(${y}). `;
+  if(J1)s+=`${dot(t)} <i>${src}</i>${v?`, <i>${v}</i>`:''}${is?`(${is})`:''}${pg?`, ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?dot(src):''}`;else s+=`<i>${t}</i>. ${src?dot(src):''}`;return s+(L?' '+L:'')}
+ if(st==='harvard'){const au=J(A.map(a=>esc(a.last+(a.first?', '+ini(a.first):''))),' and ',' and ');let s=`${au} (${y}) `;
+  if(J1)s+=`‘${t}’, <i>${src}</i>${v?`, ${v}`:''}${is?`(${is})`:''}${pg?`, pp. ${pg}`:''}.${L?` doi: ${L}`:''}`;else if(B)s+=`<i>${t}</i>. ${src?dot(src):''}`;else s+=`<i>${t}</i>. ${src?dot(src):''}${L?` ${T('Tersedia di:')} ${L}`:''}`;return s}
+ if(st==='mla'){const au=A.length===0?'':A.length===1?inv(A[0]):A.length===2?`${inv(A[0])}, and ${fn(A[1])}`:`${inv(A[0])}, et al`;let s=au?dot(au)+' ':'';
+  if(J1)s+=`“${dot(t)}” <i>${src}</i>${v?`, vol. ${v}`:''}${is?`, no. ${is}`:''}, ${y}${pg?`, pp. ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?src+', ':''}${y}.`;else s+=`“${dot(t)}” <i>${src}</i>, ${y}.`;return s+(L?' '+L+'.':'')}
+ if(st==='ieee'){const au=J(A.map(a=>esc((a.first?ini(a.first)+' ':'')+a.last)),' and ',', and ');let s=`[${n}] ${au?au+', ':''}`;
+  if(J1)s+=`“${t},” <i>${src}</i>${v?`, vol. ${v}`:''}${is?`, no. ${is}`:''}${pg?`, pp. ${pg}`:''}, ${y}${L?`, doi: ${esc((r.doi||'').replace(/^https?:\/\/doi.org\//,''))}`:''}.`;else if(B)s+=`<i>${t}</i>. ${src?src+', ':''}${y}.`;else s+=`“${t},” <i>${src}</i>, ${y}. ${T('[Dalam talian]. Tersedia:')} ${L||esc(r.doi||'')}`;return s}
+ const names=A.map((a,i)=>i?fn(a):inv(a));const au=J(names,', and ',', and ');let s=`${au?dot(au)+' ':''}${y}. `;
+ if(J1)s+=`“${dot(t)}” <i>${src}</i>${v?' '+v:''}${is?` (${is})`:''}${pg?`: ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?dot(src):''}`;else s+=`“${dot(t)}” ${src?dot(src):''}`;return s+(L?' '+L+'.':'')}
+function shortName(r,st){const A=parseA(r.authors);if(!A.length)return esc(r.title||T('Tanpa nama')).split(' ').slice(0,3).join(' ');const amp=st==='apa'?' &amp; ':' and ';return A.length===1?esc(A[0].last):A.length===2?esc(A[0].last)+amp+esc(A[1].last):esc(A[0].last)+' et al.'}
+function ieeeOrder(){const o=[];ed.querySelectorAll('.cite').forEach(c=>(c.dataset.ids||'').split(',').forEach(id=>{if(id&&!o.includes(id))o.push(id)}));doc.refs.forEach(r=>{if(!o.includes(r.id))o.push(r.id)});return o}
+function renderCites(){const st=doc.style||'apa',o=ieeeOrder(),by=Object.fromEntries(doc.refs.map(r=>[r.id,r]));
+ ed.querySelectorAll('.cite').forEach(c=>{const ids=(c.dataset.ids||'').split(',').filter(id=>by[id]);if(!ids.length){c.remove();return}let h;
+  if(st==='ieee')h='['+ids.map(id=>o.indexOf(id)+1).sort((a,b)=>a-b).join(', ')+']';
+  else h='('+ids.map(id=>{const r=by[id],n=shortName(r,st),y=esc(r.year||T('t.t.'));return st==='mla'?n:st==='chicago'?`${n} ${y}`:`${n}, ${y}`}).join('; ')+')';
+  if(c.innerHTML!==h)c.innerHTML=h});
+ const list=st==='ieee'?o.map(id=>by[id]).filter(Boolean):doc.refs.slice().sort((a,b)=>(parseA(a.authors)[0]?.last||a.title||'').localeCompare(parseA(b.authors)[0]?.last||b.title||''));
+ $('#biblio').innerHTML=list.length?`<h2>${T(st==='mla'?'Karya yang dipetik':'Rujukan')}</h2>`+list.map(r=>`<p>${fmtRef(r,st,o.indexOf(r.id)+1)}</p>`).join(''):'';
+ $('#refList').innerHTML=doc.refs.length?doc.refs.map(r=>`<div class="ref"><div class="t">${fmtRef(r,st,o.indexOf(r.id)+1)}</div><div class="row"><button class="sbtn sm pri" data-cite="${esc(r.id)}">${T('Sitasi')}</button><button class="sbtn sm" data-edit="${esc(r.id)}">Edit</button><button class="sbtn sm" data-del="${esc(r.id)}">${T('Buang')}</button></div></div>`).join(''):`<p class="pnote">${T('Belum ada rujukan. Tambah sendiri atau guna tab Cari.')}</p>`;
+ $$('[data-cite]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>cite(b.dataset.cite)});
+ $$('[data-edit]').forEach(b=>b.onclick=()=>editRef(b.dataset.edit));
+ $$('[data-del]').forEach(b=>b.onclick=()=>confirmBox(T('Buang rujukan ini? Sitasinya dalam teks juga dibuang.'),T('Buang'),()=>{doc.refs=doc.refs.filter(r=>r.id!==b.dataset.del);ed.querySelectorAll('.cite').forEach(c=>{c.dataset.ids=(c.dataset.ids||'').split(',').filter(x=>x!==b.dataset.del).join(',')});changed()}))}
+function cite(id){const s=savedRange;let n=s&&s.startContainer;while(n&&n!==ed){if(n.classList&&n.classList.contains('cite')){const ids=n.dataset.ids.split(',');if(!ids.includes(id)){ids.push(id);n.dataset.ids=ids.join(',')}changed();return}n=n.parentNode}
+ const sp=document.createElement('span');sp.className='cite';sp.contentEditable='false';sp.dataset.ids=id;restore();insertNode(sp);sp.after(document.createTextNode('\u00a0'));changed();toast(T('Sitasi dimasukkan'));closeDrawers()}
+$('#citeStyle').onchange=e=>{doc.style=e.target.value;changed()};
+const RF=['rType:type','rAu:authors','rYr:year','rTi:title','rSrc:source','rVol:vol','rIss:iss','rPg:pages','rDoi:doi'].map(x=>x.split(':'));
+function editRef(id){const r=doc.refs.find(x=>x.id===id);$('#rId').value=id;RF.forEach(([f,k])=>$('#'+f).value=r[k]||'');$('#refFormWrap').open=true;$('#refFormSum').textContent=T('Edit rujukan');$('#refForm').scrollIntoView({block:'start'})}
+$('#refForm').addEventListener('submit',e=>{e.preventDefault();const r={};RF.forEach(([f,k])=>r[k]=$('#'+f).value.trim());if(!r.title){toast(T('Isi tajuk dahulu'));return}
+ const id=$('#rId').value;if(id){Object.assign(doc.refs.find(x=>x.id===id),r)}else{r.id='r'+uid();doc.refs.push(r)}
+ $('#refForm').reset();$('#rId').value='';$('#refFormWrap').open=false;$('#refFormSum').textContent=T('+ Tambah rujukan');changed();toast(T('Rujukan disimpan'))});
+function fromCrossref(it){return{type:/book/.test(it.type)?'buku':'jurnal',authors:(it.author||[]).map(a=>(a.family||a.name||'')+(a.given?', '+a.given:'')).join('; '),year:String(it.issued?.['date-parts']?.[0]?.[0]||it.published?.['date-parts']?.[0]?.[0]||''),title:(it.title||[''])[0],source:(it['container-title']||[])[0]||it.publisher||'',vol:it.volume||'',iss:it.issue||'',pages:(it.page||'').replace('-','–'),doi:it.DOI||''}}
+$('#rDoiFill').onclick=async()=>{const d=$('#rDoi').value.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//,'');if(!d){toast(T('Masukkan DOI dahulu'));return}
+ try{const j=await (await fetch('https://api.crossref.org/works/'+encodeURIComponent(d))).json();const r=fromCrossref(j.message);RF.forEach(([f,k])=>$('#'+f).value=r[k]||'');toast(T('Maklumat diisi dari DOI'))}catch(err){toast(T('Tidak dapat menghubungi Crossref di sini. Isi secara manual.'))}};
+
+/* ---------- search ---------- */
+let sResults=[];
+$('#sForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#sQ').value.trim();if(!q)return;$('#scholar').href='https://scholar.google.com/scholar?q='+encodeURIComponent(q);$('#sRes').innerHTML=`<p class="pnote">${T('Mencari…')}</p>`;sResults=[];const jobs=[];
+ if($('#sJ').checked)jobs.push(fetch('https://api.crossref.org/works?rows=8&select=DOI,title,author,issued,container-title,volume,issue,page,type,publisher&query='+encodeURIComponent(q)).then(r=>r.json()).then(j=>j.message.items.map(fromCrossref)));
+ if($('#sB').checked)jobs.push(fetch('https://openlibrary.org/search.json?limit=6&fields=title,author_name,first_publish_year,publisher&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>j.docs.map(d=>({type:'buku',authors:(d.author_name||[]).slice(0,3).map(n=>{const p=n.trim().split(' ');const l=p.pop();return l+(p.length?', '+p.join(' '):'')}).join('; '),year:String(d.first_publish_year||''),title:d.title||'',source:(d.publisher||[])[0]||'',vol:'',iss:'',pages:'',doi:''}))));
+ const res=await Promise.allSettled(jobs);res.forEach(r=>{if(r.status==='fulfilled')sResults.push(...r.value)});
+ if(!sResults.length){$('#sRes').innerHTML=`<p class="pnote">${T(res.every(r=>r.status==='rejected')?'Carian tidak dapat dihubungi dari paparan ini. Ia berfungsi apabila AssignMate dibuka di laman anda sendiri. Sementara itu, guna pautan Google Scholar di atas.':'Tiada hasil. Cuba kata kunci lain.')}</p>`;return}
+ $('#sRes').innerHTML=sResults.map((r,i)=>`<div class="ref"><div class="t">${fmtRef(r,'apa',i+1)}</div><div class="row"><button class="sbtn sm pri" data-add="${i}" data-c="1">${T('Tambah & sitasi')}</button><button class="sbtn sm" data-add="${i}">${T('Tambah')}</button></div></div>`).join('');
+ $$('[data-add]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const r={...sResults[b.dataset.add],id:'r'+uid()};doc.refs.push(r);changed();if(b.dataset.c)cite(r.id);else toast(T('Ditambah ke senarai rujukan'))}})});
+
+/* ---------- AI style ---------- */
+const PH=[
+["in today's fast-paced world","today"],["in today's world","today"],["in today's digital age","today"],["plays a pivotal role","is central"],["play a pivotal role","are central"],["plays a crucial role","matters"],["play a crucial role","matter"],["plays a vital role","matters"],["it is important to note that",""],["it is worth noting that",""],["moreover,","also,"],["furthermore,","also,"],["additionally,","also,"],["delve into","examine"],["delves into","examines"],["a testament to","evidence of"],["underscoring","showing"],["underscores","shows"],["fosters","builds"],["foster","build"],["navigate the complexities of","handle"],["ever-evolving","changing"],["seamlessly","smoothly"],["leverage","use"],["utilize","use"],["utilizes","uses"],["in the realm of","in"],["a myriad of","many"],["plethora of","range of"],["multifaceted","complex"],["transformative","major"],["ultimately,","in the end,"],["in conclusion,","overall,"],["not only","not only"],["holistic","whole"],["robust","strong"],["paramount","essential"],["tapestry","mix"],
+["dalam era globalisasi ini","kini"],["dalam dunia yang serba moden ini","kini"],["dalam era yang serba mencabar ini","kini"],["memainkan peranan yang penting","penting"],["memainkan peranan penting","penting"],["memainkan peranan yang amat penting","sangat penting"],["tidak dapat dinafikan bahawa",""],["tidak dapat dinafikan lagi bahawa",""],["tambahan pula,","juga,"],["di samping itu,","selain itu,"],["oleh hal yang demikian,","oleh itu,"],["secara keseluruhannya,","ringkasnya,"],["konklusinya,","kesimpulannya,"],["sesungguhnya,",""],["bukan sahaja","bukan sahaja"],["holistik","menyeluruh"],["aspek yang amat penting","aspek penting"],["merupakan satu","ialah"],["adalah merupakan","ialah"],["dalam usaha untuk","untuk"],["seiring dengan arus pemodenan","kini"],["bagai aur dengan tebing","saling bergantung"],["mutakhir ini","kini"],["ibarat","seperti"]];
+function phraseList(){const extra=($('#aiCustom').value||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>[s,null]);return PH.concat(extra)}
+const reFor=p=>new RegExp('(?<![\\p{L}])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]")+'(?![\\p{L}])','giu');
+function analyze(text){const w=words(text),n=w.length;const sens=+$('#aiSens').value||1;let hits=0;const found={};
+ phraseList().forEach(([p])=>{const m=text.match(reFor(p));if(m){hits+=m.length;found[p.toLowerCase()]=(found[p.toLowerCase()]||0)+m.length}});
+ const sents=text.split(/(?<=[.!?])\s+|\n+/).map(s=>words(s).length).filter(x=>x>2);
+ const mean=sents.reduce((a,b)=>a+b,0)/(sents.length||1),sd=Math.sqrt(sents.reduce((a,b)=>a+(b-mean)**2,0)/(sents.length||1)),cv=mean?sd/mean:0;
+ const sample=w.slice(0,300).map(x=>x.toLowerCase()),ttr=sample.length?new Set(sample).size/sample.length:0;
+ const per100=n?hits/n*100:0;const ph=clamp(per100*14*sens),rh=sents.length>2?clamp((0.6-cv)/0.45*100):40,vo=clamp((0.78-ttr)/0.35*100);
+ return{n,hits,per100,mean,cv,ttr,found,score:n<25?null:Math.round(clamp(0.6*ph+0.25*rh+0.15*vo)),parts:{ph:Math.round(ph),rh:Math.round(rh),vo:Math.round(vo)}}}
+const level=s=>T(s==null?'Teks terlalu pendek':s<25?'Rendah':s<50?'Sederhana':s<75?'Tinggi':'Sangat tinggi');
+function textNodes(root){const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.cite,.toc,.capn')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode())out.push(n);return out}
+function highlight(on){if(!window.CSS||!CSS.highlights)return;CSS.highlights.delete('ai');if(!on)return;const rs=[];
+ textNodes(ed).forEach(t=>phraseList().forEach(([p])=>{for(const m of t.data.matchAll(reFor(p))){const g=new Range();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);rs.push(g)}}));
+ CSS.highlights.set('ai',new Highlight(...rs))}
+function paras(){return[...ed.querySelectorAll('p,li')].filter(p=>!p.closest('.toc')&&!p.classList.contains('cap')&&words(p.textContent).length>=12)}
+function runAI(){const a=analyze(docText());$('#aiScore').textContent=a.score??'–';$('#aiLvl').textContent=level(a.score);$('#aiMeter').style.setProperty('--v',(a.score||0)+'%');
+ $('#aiKv').innerHTML=`<div><b>${a.n}</b><span>${T('perkataan disemak')}</span></div><div><b>${a.hits} · ${a.per100.toFixed(1)}</b><span>${T('frasa klise (per 100 perkataan)')}</span></div><div><b>${a.mean.toFixed(1)}</b><span>${T('purata perkataan setiap ayat')}</span></div><div><b>${T(a.cv<.35?'Rata':a.cv<.55?'Sederhana':'Pelbagai')} · ${a.cv.toFixed(2)}</b><span>${T('ritma ayat (variasi)')}</span></div><div><b>${(a.ttr*100).toFixed(0)}%</b><span>${T('kepelbagaian kosa kata')}</span></div><div><b>${a.parts.ph}/${a.parts.rh}/${a.parts.vo}</b><span>${T('skor frasa / ritma / kosa kata')}</span></div>`;
+ highlight($('#aiHi').checked);
+ const ps=paras().map(p=>({p,a:analyze(p.textContent)})).filter(x=>x.a.score!=null).sort((x,y)=>y.a.score-x.a.score).slice(0,5);
+ $('#aiParas').innerHTML=ps.length?ps.map((x,i)=>`<div class="item"><span class="tag">${T('{n}% gaya AI',{n:x.a.score})}</span><q>${esc(x.p.textContent.slice(0,160))}${x.p.textContent.length>160?'…':''}</q><div class="row"><button class="sbtn sm" data-pg="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-pf="${i}">${T('Baiki')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada perenggan yang cukup panjang.')}</p>`;
+ $$('[data-pg]').forEach(b=>b.onclick=()=>{ps[b.dataset.pg].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+ $$('[data-pf]').forEach(b=>b.onclick=()=>{natPrev=ed.innerHTML;$('#natUndo').disabled=false;const c=naturalize(ps[b.dataset.pf].p);toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa klise untuk dibaiki'));changed()})}
+$('#aiRun').onclick=runAI;$('#aiHi').onchange=()=>highlight($('#aiHi').checked);$('#aiSens').oninput=runAI;$('#aiCustom').oninput=runAI;
+
+/* ---------- natural ---------- */
+let natPrev=null;
+function naturalize(root){let count=0;const pairs=PH.filter(([p,r])=>r.toLowerCase()!==p.toLowerCase());
+ textNodes(root).forEach(t=>{let s=t.data;pairs.forEach(([p,r])=>{s=s.replace(reFor(p),m=>{count++;const cap=m[0]!==m[0].toLowerCase();if(!r)return cap?'\u0001':'';return cap?r[0].toUpperCase()+r.slice(1):r})});
+  s=s.replace(/\u0001\s*(\p{L})/gu,(m,c)=>c.toUpperCase()).replace(/\u0001/g,'').replace(/ {2,}/g,' ').replace(/ ([,.])/g,'$1');if(s!==t.data)t.data=s});return count}
+function natPreview(){const before=analyze(docText());$('#natBefore').textContent=before.score??'–';const clone=ed.cloneNode(true);naturalize(clone);const after=analyze(docText(clone));$('#natAfter').textContent=after.score??'–';
+ const f=Object.entries(before.found).filter(([p])=>{const x=PH.find(y=>y[0].toLowerCase()===p);return x&&x[1].toLowerCase()!==p});
+ $('#natList').innerHTML=f.length?`<h4>${T('Akan ditukar')}</h4>`+f.map(([p,c])=>{const r=PH.find(y=>y[0].toLowerCase()===p)[1];return`<div class="item">“${esc(p)}” → ${r?`“${esc(r)}”`:`<i>${T('dibuang')}</i>`} <span class="pnote">×${c}</span></div>`}).join(''):`<p class="pnote">${T('Tiada frasa klise ditemui.')}</p>`}
+$('#natRun').onclick=()=>{natPrev=ed.innerHTML;const c=naturalize(ed);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa untuk dibaiki'));changed();natPreview()};
+$('#natSel').onmousedown=e=>e.preventDefault();
+$('#natSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}let n=savedRange.commonAncestorContainer;if(n.nodeType===3)n=n.parentNode;natPrev=ed.innerHTML;const c=naturalize(n);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa dalam pilihan'));changed()};
+$('#natUndo').onclick=()=>{if(natPrev==null)return;ed.innerHTML=natPrev;natPrev=null;$('#natUndo').disabled=true;changed();toast(T('Dibuat asal'))};
+
+/* ---------- rephrase ---------- */
+let rpRange=null;
+function buildPrompt(){const t=$('#rpIn').value.trim(),tn=$('#rpTone').value,lg=$('#rpLang').value;if(!t){$('#rpPrompt').value='';return}
+ if(lang==='en'){const tone={akademik:'a formal academic tone',ringkas:'a more concise version',mudah:'simpler, easier-to-understand language'}[tn],ln={sama:', in the same language as the original',ms:', in Malay',en:', in English'}[lg];
+  $('#rpPrompt').value=`Rewrite the following text in ${tone}${ln}. Keep the original meaning, all numbers, technical terms and in-text citations in brackets unchanged. Avoid clichés such as "in today's fast-paced world" or "plays a pivotal role". Return only the rewritten text.\n\nText:\n${t}`}
+ else{const tone={akademik:'nada akademik yang formal',ringkas:'versi yang lebih ringkas dan padat',mudah:'bahasa yang lebih mudah difahami'}[tn],ln={sama:', dalam bahasa yang sama dengan teks asal',ms:', dalam Bahasa Melayu',en:', dalam bahasa Inggeris'}[lg];
+  $('#rpPrompt').value=`Tulis semula teks berikut dengan ${tone}${ln}. Kekalkan maksud asal, semua nombor, istilah teknikal dan sitasi dalam kurungan tanpa perubahan. Elakkan frasa klise seperti "dalam era globalisasi ini" atau "memainkan peranan penting". Beri hanya teks yang telah ditulis semula.\n\nTeks:\n${t}`}}
+['rpIn','rpTone','rpLang'].forEach(i=>$('#'+i).addEventListener('input',buildPrompt));$('#rpTone').onchange=buildPrompt;$('#rpLang').onchange=buildPrompt;
+$('#rpGrab').onmousedown=e=>e.preventDefault();
+$('#rpGrab').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}rpRange=savedRange.cloneRange();$('#rpIn').value=rpRange.toString();buildPrompt()};
+$('#rpCopy').onclick=async()=>{buildPrompt();try{await navigator.clipboard.writeText($('#rpPrompt').value);toast(T('Arahan disalin. Tampal di ChatGPT, Claude, Gemini atau Copilot.'))}catch(e){$('#rpPrompt').select();toast(T('Pilih dan salin arahan secara manual'))}};
+$('#rpOut').addEventListener('input',()=>{const a=$('#rpIn').value,b=$('#rpOut').value;if(!b){$('#rpCheck').textContent='';return}const nums=s=>(s.match(/\d+(?:[.,]\d+)?/g)||[]).sort().join(','),cits=s=>(s.match(/\([^()]*\d{4}[^()]*\)|\[\d+(?:,\s*\d+)*\]/g)||[]).sort().join('|');const msg=[];if(nums(a)!==nums(b))msg.push(T('Nombor berbeza daripada teks asal.'));if(cits(a)!==cits(b))msg.push(T('Sitasi berbeza daripada teks asal.'));$('#rpCheck').innerHTML=msg.length?`<b style="color:var(--acc)">${T('Semak:')} </b>`+msg.join(' '):`<b style="color:var(--ok)">${T('Nombor dan sitasi kekal.')}</b>`});
+$('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b||!rpRange){toast(T('Ambil teks dan tampal hasil dahulu'));return}const s=getSelection();ed.focus();s.removeAllRanges();s.addRange(rpRange);document.execCommand('insertText',false,b);rpRange=null;$('#rpOut').value='';$('#rpCheck').textContent='';changed();toast(T('Teks diganti'))};
+
+/* ---------- suggestions ---------- */
+const WORDY=[["in order to","to"],["due to the fact that","because"],["a large number of","many"],["at this point in time","now"],["in spite of the fact that","although"],["has the ability to","can"],["for the purpose of","for"],["pada masa kini","kini"],["bagi tujuan untuk","untuk"],["adalah merupakan","ialah"],["dalam usaha untuk","untuk"],["oleh sebab yang demikian","oleh itu"],["walaupun bagaimanapun","walau bagaimanapun"],["di antara satu sama lain","antara satu sama lain"],["sangat penting sekali","sangat penting"]];
+const INF=[["a lot of","many"],["gonna","going to"],["kinda","somewhat"],["stuff","materials"],["guys","people"],["tak","tidak"],["nak","hendak"],["je","sahaja"],["dah","sudah"],["takde","tiada"],["camne","bagaimana"],["sbb","sebab"],["dgn","dengan"],["utk","untuk"]];
+let sugItems=[];
+function runSug(){sugItems=[];const all=docText();paras().concat([...ed.querySelectorAll('td')]).forEach(p=>{const t=p.textContent;
+ t.split(/(?<=[.!?])\s+/).forEach(s=>{const n=words(s).length;if(n>30)sugItems.push({k:'Ayat panjang',p,s,msg:T('{n} perkataan. Cuba pecahkan kepada dua ayat.',{n})})});
+ WORDY.forEach(([a,b])=>{if(reFor(a).test(t))sugItems.push({k:'Frasa berjela',p,s:a,fix:[a,b],msg:T('Guna “{b}”.',{b})})});
+ INF.forEach(([a,b])=>{if(reFor(a).test(t))sugItems.push({k:'Tidak formal',p,s:a,fix:[a,b],msg:T('Guna “{b}” dalam penulisan akademik.',{b})})});
+ const pv=t.match(/\b(is|are|was|were|be|been|being)\s+\w+ed\b/gi)||[];pv.slice(0,2).forEach(m=>sugItems.push({k:'Ayat pasif',p,s:m,msg:T('Pertimbangkan ayat aktif jika pelaku penting.')}));
+ const pm=t.match(/(?<![\p{L}])di\p{L}{3,}\s+oleh(?![\p{L}])/giu)||[];pm.slice(0,2).forEach(m=>sugItems.push({k:'Ayat pasif',p,s:m,msg:T('Pertimbangkan ayat aktif jika pelaku penting.')}))});
+ const w=words(all),sl=all.split(/(?<=[.!?])\s+|\n+/).filter(s=>words(s).length>2),avg=w.length/(sl.length||1),lng=w.filter(x=>x.length>=12).length/(w.length||1)*100;
+ const read=T(avg<=16&&lng<12?'Mudah dibaca':avg<=22?'Sederhana':'Sukar dibaca');
+ $('#sugSum').textContent=T('{n} cadangan',{n:sugItems.length});
+ $('#sugKv').innerHTML=`<div><b>${read}</b><span>${T('tahap kebolehbacaan')}</span></div><div><b>${avg.toFixed(1)}</b><span>${T('purata perkataan setiap ayat')}</span></div><div><b>${lng.toFixed(0)}%</b><span>${T('perkataan panjang (12+ huruf)')}</span></div><div><b>${sugItems.filter(x=>x.k==='Ayat panjang').length}</b><span>${T('ayat lebih 30 perkataan')}</span></div>`;
+ $('#sugList').innerHTML=sugItems.length?sugItems.map((x,i)=>`<div class="item"><span class="tag">${T(x.k)}</span><q>${esc(x.s.slice(0,140))}${x.s.length>140?'…':''}</q><div>${esc(x.msg)}</div><div class="row" style="margin-top:8px"><button class="sbtn sm" data-sg="${i}">${T('Lihat')}</button>${x.fix?`<button class="sbtn sm pri" data-sf="${i}">${T('Betulkan')}</button>`:''}</div></div>`).join(''):`<p class="pnote">${T('Tiada cadangan. Bagus!')}</p>`;
+ $$('[data-sg]').forEach(b=>b.onclick=()=>{sugItems[b.dataset.sg].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+ $$('[data-sf]').forEach(b=>b.onclick=()=>{const x=sugItems[b.dataset.sf],[a,r]=x.fix;let done=false;textNodes(x.p).forEach(t=>{if(done)return;const m=reFor(a).exec(t.data);if(m){const cap=m[0][0]!==m[0][0].toLowerCase();t.data=t.data.slice(0,m.index)+(cap?r[0].toUpperCase()+r.slice(1):r)+t.data.slice(m.index+m[0].length);done=true}});changed();runSug();toast(T('Dibetulkan'))})}
+$('#sugRun').onclick=runSug;
+
+/* ---------- tabs + drawers ---------- */
+let curTab='refs';
+function showTab(t){curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='sug')runSug();if(t==='nat')natPreview();if(t==='reph')buildPrompt()}
+$$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function navOn(id){$$('.bnav button').forEach(b=>b.classList.toggle('on',b.id===id))}
+function closeDrawers(){$('#side').classList.remove('open');$('#panel').classList.remove('open');$('#dbg').classList.remove('open');navOn('bnEd')}
+$('#bnDocs').onclick=()=>{closeDrawers();$('#side').classList.add('open');$('#dbg').classList.add('open');navOn('bnDocs')};
+$('#bnTools').onclick=()=>{closeDrawers();$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')};
+$('#bnEd').onclick=closeDrawers;$('#dbg').onclick=closeDrawers;
+
+/* ---------- export ---------- */
+$('#expBtn').onclick=e=>{e.stopPropagation();$('#expMenu').hidden=!$('#expMenu').hidden};
+document.addEventListener('click',()=>$('#expMenu').hidden=true);
+function exportHtml(){const c=$('#page').cloneNode(true);c.querySelector('#demoNote')?.remove();c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const m=doc.thesis?'2.5cm 2.5cm 2.5cm 4cm':'2.5cm';
+ return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(doc.title)}</title></head><body>${c.innerHTML}</body></html>`}
+$$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;
+ if(k==='doc'){try{const blob=new Blob(['\ufeff',exportHtml()],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(doc.title||T('tugasan')).replace(/[^\p{L}\p{N} _-]/gu,'')+'.doc';document.body.appendChild(a);a.click();a.remove();toast(T('Fail Word sedang dimuat turun. Jika tiada apa berlaku, buka AssignMate di laman anda sendiri.'))}catch(e){toast(T('Muat turun disekat di paparan ini'))}}
+ if(k==='html'||k==='text'){try{await navigator.clipboard.writeText(k==='html'?exportHtml():docText()+'\n\n'+$('#biblio').innerText);toast(T('Disalin. Tampal ke Word atau Google Docs.'))}catch(e){toast(T('Tidak dapat menyalin di paparan ini'))}}
+ if(k==='print'){try{window.print()}catch(e){toast(T('Cetakan disekat di paparan ini'))}}});
+const ps=document.createElement('style');ps.textContent='@media print{.top,.tbw,.side,.panel,.stat,.bnav,#demoNote,#landing{display:none!important}.grid{display:block;padding:0}.canvas{padding:0}.page{box-shadow:none;max-width:none;padding:0}.page::before{display:none}::highlight(ai){background:none}}';document.head.appendChild(ps);
+
+/* ---------- routing ---------- */
+function route(){const st=location.hash==='#studio';$('#landing').hidden=st;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);if(st&&!started){started=true;load(doc)}scrollTo(0,0)}
+addEventListener('hashchange',route);route();applyLang();
+addEventListener('beforeunload',()=>{if(started)save()});
+
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+
