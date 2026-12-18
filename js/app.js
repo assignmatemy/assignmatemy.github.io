@@ -241,7 +241,9 @@ function navOn(id){$$('.bnav button').forEach(b=>b.classList.toggle('on',b.id===
 function closeDrawers(){$('#side').classList.remove('open');$('#panel').classList.remove('open');$('#dbg').classList.remove('open');navOn('bnEd')}
 $('#bnDocs').onclick=()=>{closeDrawers();$('#side').classList.add('open');$('#dbg').classList.add('open');navOn('bnDocs')};
 $('#bnTools').onclick=()=>{closeDrawers();$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')};
-$('#bnEd').onclick=closeDrawers;$('#dbg').onclick=closeDrawers;
+$('#bnEd').onclick=()=>{const was=$('#side').classList.contains('open')||$('#panel').classList.contains('open');closeDrawers();if(was)return;
+ ed.focus();const sel=getSelection();if(savedRange&&ed.contains(savedRange.startContainer)){sel.removeAllRanges();sel.addRange(savedRange)}else{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);(sel.focusNode&&sel.focusNode.parentElement||ed).scrollIntoView({block:'center',behavior:'smooth'})}
+ toast(T('Sedia untuk menulis. Alat format ada di bar atas — leret ke kiri untuk lihat semua.'))};$('#dbg').onclick=closeDrawers;
 
 /* ---------- export ---------- */
 $('#expBtn').onclick=e=>{e.stopPropagation();$('#expMenu').hidden=!$('#expMenu').hidden};
