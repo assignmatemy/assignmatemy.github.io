@@ -77,7 +77,12 @@ function push(doc, now) {
 function remove(id) { if (allowed()) sb.from('am_documents').delete().eq('user_id', state.user.id).eq('id', id); }
 
 /* ---------- pintu masuk studio ---------- */
-function gate() { return state.ready ? true : false; }   // studio terbuka untuk semua; yang belum bayar dalam mod cuba
+function gate() {
+  if (!state.ready) return false;
+  if (!state.user) return '#akaun';
+  if (!allowed()) return '#bayar';
+  return true;
+}
 const isTrial = () => !allowed();
 function upsell() {
   const box = $('#modalBox'), m = $('#modal'); if (!box || !m) return;
@@ -186,7 +191,6 @@ function renderPay() {
         ${state.payPreview ? `<img class="aprev" src="${state.payPreview}" alt="">` : ''}
         ${state.payFile ? `<small class="amuted">${T('Tekan kotak di atas untuk tukar gambar.')}</small>` : ''}</div>
       <button class="sbtn pri abig" id="paySend" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sedang memuat naik…') : T('Hantar resit')}</button>`}
-    <a class="sbtn abig" href="#studio">${T('Cuba studio dahulu →')}</a>
   </div>`);
   const qr = $('#payQr'); if (qr) { const ph = () => { const d = document.createElement('div'); d.className = 'aqrph'; d.textContent = T('Kod QR DuitNow akan dipaparkan di sini'); qr.replaceWith(d) }; qr.onerror = ph; if (qr.complete && !qr.naturalWidth) ph(); }
   $('#payCheck') && ($('#payCheck').onclick = async () => { setMsg(''); await refreshState(); if (!allowed()) setMsg(T('Belum disahkan lagi. Cuba semak semula nanti.')); render(); });
@@ -279,7 +283,7 @@ document.addEventListener('click', e => { if (e.target.id === 'accModal') e.targ
 function renderSide() {
   const tb = $('#trialBar');
   if (tb) {
-    tb.hidden = !state.ready || allowed();
+    tb.hidden = true;
     if (!tb.hidden) {
       const pend = state.payment?.status === 'pending';
       tb.innerHTML = `<span>${pend ? T('⏳ Resit anda sedang disemak. Semua alat boleh digunakan; eksport dibuka selepas akaun aktif.') : T('🎁 Mod cuba percuma: cuba semua alat. Daftar & bayar {p} untuk eksport Word dan simpan ke akaun.', { p: esc(C.PRICE || 'RM10') })}</span>
@@ -288,7 +292,8 @@ function renderSide() {
     }
   }
   const el = $('#accBox'); if (!el) return;
-  if (!state.user) { el.innerHTML = state.ready ? `<div class="howto"><b>${T('Mod cuba percuma')}</b><div class="small amuted">${T('Kerja disimpan dalam peranti ini sahaja.')}</div>
+  if (!state.user) { el.innerHTML = ''; return; }
+  if (false) { el.innerHTML = state.ready ? `<div class="howto"><b>${T('Mod cuba percuma')}</b><div class="small amuted">${T('Kerja disimpan dalam peranti ini sahaja.')}</div>
     <div class="row" style="margin-top:8px"><a class="sbtn sm pri" href="#akaun" data-signup>${T('Daftar')}</a><a class="sbtn sm" href="#akaun" data-login>${T('Log masuk')}</a></div></div>` : '';
     el.querySelector('[data-signup]') && (el.querySelector('[data-signup]').onclick = () => state.tab = 'signup');
     el.querySelector('[data-login]') && (el.querySelector('[data-login]').onclick = () => state.tab = 'login');
