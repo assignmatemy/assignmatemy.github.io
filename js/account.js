@@ -36,6 +36,7 @@ async function refreshState() {
       sb.rpc('am_is_admin'),
       sb.from('am_payments').select('id,status,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1)
     ]);
+    if (p.error || pay.error) console.warn('AssignMate:', p.error || pay.error);
     state.profile = p.data || null; state.admin = !!a.data; state.payment = pay.data?.[0] || null;
     const mn = state.user.user_metadata?.full_name;
     if (state.profile && !state.profile.full_name && mn) { await sb.from('am_profiles').update({ full_name: mn }).eq('id', uid); state.profile.full_name = mn; }

@@ -89,3 +89,8 @@ create policy "am receipts upload" on storage.objects for insert to authenticate
   with check (bucket_id = 'am-receipts' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "am receipts read" on storage.objects for select to authenticated
   using (bucket_id = 'am-receipts' and ((storage.foldername(name))[1] = auth.uid()::text or public.am_is_admin()));
+
+-- 6. Kebenaran Data API (projek Supabase baharu tidak memberi kebenaran secara automatik)
+grant select on public.am_profiles to authenticated;
+grant select on public.am_payments to authenticated;
+grant select, insert, update, delete on public.am_documents to authenticated;
