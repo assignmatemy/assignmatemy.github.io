@@ -222,4 +222,3 @@ body.focus .grid{grid-template-columns:minmax(0,1fr)}
 .menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:10px;font-weight:600}
 .menu>div button:hover{background:var(--bg2)}
 
-@page{margin:${m}}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:${doc.thesis?2:1.5}}h1{font-size:18pt;text-align:center}h2{font-size:14pt}h3{font-size:12pt;font-style:italic}p{text-align:justify;margin:0 0 8pt}.cap{text-align:center}.sub{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt}img{max-width:100%}#biblio p{margin-left:2em;text-indent:-2em}.toc{border:1px dashed #bbb;padding:8pt}
