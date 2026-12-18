@@ -37,6 +37,8 @@ async function refreshState() {
       sb.from('am_payments').select('id,status,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1)
     ]);
     state.profile = p.data || null; state.admin = !!a.data; state.payment = pay.data?.[0] || null;
+    const mn = state.user.user_metadata?.full_name;
+    if (state.profile && !state.profile.full_name && mn) { await sb.from('am_profiles').update({ full_name: mn }).eq('id', uid); state.profile.full_name = mn; }
     if (!state.profile) {
       const m = state.user.user_metadata || {};
       await sb.from('am_profiles').insert({ id: uid, email: state.user.email, full_name: m.full_name || '', phone: m.phone || '', referral: m.referral || '' });
@@ -146,7 +148,7 @@ function renderPay() {
     return shell(`<div class="acard center"><div class="abadge ok">✓</div><h2>${T('Akaun anda aktif')}</h2><p class="amuted">${T('Semua alat sudah dibuka. Selamat menulis!')}</p><a class="sbtn pri abig" href="#studio">${T('Buka studio →')}</a>${state.admin ? `<a class="sbtn abig" href="#admin">${T('Halaman admin')}</a>` : ''}</div>`);
   }
   const p = state.payment, pending = p?.status === 'pending', rejected = p?.status === 'rejected';
-  const name = state.profile?.full_name || state.user.email;
+  const name = state.profile?.full_name || state.user.user_metadata?.full_name || state.user.email;
   shell(`<div class="acard">
     <p class="amuted">${T('Hai, {n}', { n: esc(name) })}</p>
     ${pending ? `<div class="abadge wait">⏳</div><h2>${T('Resit diterima')}</h2>
@@ -165,13 +167,20 @@ function renderPay() {
       </ol>
       <div class="aqr"><img id="payQr" src="${esc(C.QR_IMAGE || '')}" alt="${T('Kod QR DuitNow')}"></div>
       ${msgBox()}
-      <div class="f"><label for="payFile">${T('Resit bayaran (gambar atau PDF, maks 5 MB)')}</label><input id="payFile" type="file" accept="image/*,application/pdf"></div>
+      <div class="f"><span>${T('Resit bayaran (gambar atau PDF, maks 5 MB)')}</span>
+        <label class="apick" for="payFile">${state.payFile ? `✓ ${esc(state.payFile.name)}` : T('📎 Pilih gambar resit')}</label>
+        <input id="payFile" type="file" accept="image/*,application/pdf" hidden>
+        ${state.payPreview ? `<img class="aprev" src="${state.payPreview}" alt="">` : ''}
+        ${state.payFile ? `<small class="amuted">${T('Tekan kotak di atas untuk tukar gambar.')}</small>` : ''}</div>
       <button class="sbtn pri abig" id="paySend" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sedang memuat naik…') : T('Hantar resit')}</button>`}
   </div>`);
   const qr = $('#payQr'); if (qr) { const ph = () => { const d = document.createElement('div'); d.className = 'aqrph'; d.textContent = T('Kod QR DuitNow akan dipaparkan di sini'); qr.replaceWith(d) }; qr.onerror = ph; if (qr.complete && !qr.naturalWidth) ph(); }
   $('#payCheck') && ($('#payCheck').onclick = async () => { setMsg(''); await refreshState(); if (!allowed()) setMsg(T('Belum disahkan lagi. Cuba semak semula nanti.')); render(); });
+  const pf = $('#payFile');
+  if (pf) pf.onchange = () => { const f = pf.files[0]; if (!f) return; state.payFile = f; setMsg('');
+    if (state.payPreview) URL.revokeObjectURL(state.payPreview); state.payPreview = /^image\//.test(f.type) ? URL.createObjectURL(f) : ''; renderPay(); };
   $('#paySend') && ($('#paySend').onclick = async () => {
-    const f = $('#payFile').files[0];
+    const f = state.payFile || $('#payFile')?.files[0];
     if (!f) { setMsg(T('Sila pilih gambar resit dahulu.')); return renderPay(); }
     if (!/^image\/|application\/pdf/.test(f.type)) { setMsg(T('Hanya gambar atau PDF dibenarkan.')); return renderPay(); }
     if (f.size > 5 * 1024 * 1024) { setMsg(T('Fail terlalu besar. Maksimum 5 MB.')); return renderPay(); }
@@ -181,7 +190,7 @@ function renderPay() {
       const path = `${state.user.id}/${Date.now()}.${ext}`;
       const up = await sb.storage.from('am-receipts').upload(path, f, { contentType: f.type, upsert: false }); if (up.error) throw up.error;
       const ins = await sb.from('am_payments').insert({ receipt_path: path }); if (ins.error) throw ins.error;
-      await refreshState(); state.busy = false; setMsg(''); renderPay();
+      state.payFile = null; state.payPreview = ''; await refreshState(); state.busy = false; setMsg(''); renderPay();
     } catch (err) { state.busy = false; setMsg(errText(err)); renderPay(); }
   });
 }
