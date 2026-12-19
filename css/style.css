@@ -298,3 +298,6 @@ a.sbtn.pri{color:#fff}
 .mc input{width:18px;height:18px;margin:0}
 .aibtns .sbtn{flex:1 1 40%}
 #sugAll:disabled{opacity:.5}
+.adev{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:13px}
+.adev span{background:var(--bg);border-radius:8px;padding:5px 8px}
+.atabs{flex-wrap:wrap}

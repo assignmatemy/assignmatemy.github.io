@@ -331,7 +331,7 @@ function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
 $('#helpBtn').onclick=()=>tour(0);
 
 /* ---------- routing ---------- */
-function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin'].includes(h);
+function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
  $('#landing').hidden=st||acc;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);
  if(st&&!started){started=true;initDocs();load(doc);if(!LS.get('am.tour',0))setTimeout(()=>tour(0),350)}if(!acc)scrollTo(0,0)}

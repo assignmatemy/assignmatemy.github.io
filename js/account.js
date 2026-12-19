@@ -9,11 +9,21 @@ const $ = s => document.querySelector(s);
 const T = (s, v) => (window.AM_T ? AM_T(s, v) : s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
-const ACC = ['#akaun', '#bayar', '#admin'];
+const ACC = ['#akaun', '#bayar', '#admin', '#peranti'];
 
 const state = { form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
 const refCode = uid => 'AM-' + String(uid || '').replace(/-/g, '').slice(0, 6).toUpperCase();
-const allowed = () => !!state.user && (state.admin || state.profile?.status === 'active');
+const allowed = () => !!state.user && !state.blocked && (state.admin || state.profile?.status === 'active');
+/* ---------- peranti ---------- */
+function deviceInfo() {
+  let id = LS.get('am.device', ''); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now() + Math.random().toString(36).slice(2)); LS.set('am.device', id); }
+  const ua = navigator.userAgent, ipad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  const kind = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) || ipad ? 'telefon' : 'komputer';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || ipad ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux|CrOS/.test(ua) ? 'Linux' : '';
+  const br = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+  return { id, kind, label: `${br} · ${os}`.trim() };
+}
+const kindName = k => T(k === 'telefon' ? 'telefon' : 'komputer');
 const fmtDate = d => new Date(d).toLocaleString(window.AM_LANG?.() === 'en' ? 'en-GB' : 'ms-MY', { dateStyle: 'medium', timeStyle: 'short' });
 function errText(e) {
   const m = String(e?.message || e || '');
@@ -45,6 +55,12 @@ async function refreshState() {
       const m = state.user.user_metadata || {};
       await sb.from('am_profiles').insert({ id: uid, email: state.user.email, full_name: m.full_name || '', phone: m.phone || '', referral: m.referral || '' });
       state.profile = (await sb.from('am_profiles').select('*').eq('id', uid).maybeSingle()).data;
+    }
+    state.blocked = false;
+    if (!state.admin) {
+      const d = deviceInfo();
+      const r = await sb.rpc('am_register_device', { p_device: d.id, p_kind: d.kind, p_label: d.label });
+      if (!r.error && r.data === 'limit') { state.blocked = true; state.blockedKind = d.kind; }
     }
     if (allowed()) {
       const needReload = window.AM_APP?.isStarted() && window.AM_APP.key() !== 'am.docs:' + uid;
@@ -80,6 +96,7 @@ function remove(id) { if (allowed()) sb.from('am_documents').delete().eq('user_i
 function gate() {
   if (!state.ready) return false;
   if (!state.user) return '#akaun';
+  if (state.blocked) return '#peranti';
   if (!allowed()) return '#bayar';
   return true;
 }
@@ -111,6 +128,8 @@ function render() {
   if (!show) return;
   if (!state.ready) return shell(`<div class="acard"><p class="center">${T('Memuatkan…')}</p></div>`);
   if (h === '#admin') return state.admin ? renderAdmin() : (location.hash = state.user ? '#bayar' : '#akaun');
+  if (h === '#peranti') return state.user && state.blocked ? renderBlocked() : (location.hash = state.user ? '#bayar' : '#akaun');
+  if (state.user && state.blocked) return (location.hash = '#peranti');
   if (h === '#bayar') return state.user ? renderPay() : (location.hash = '#akaun');
   if (state.user) return (location.hash = allowed() ? '#studio' : '#bayar');
   renderAuth();
@@ -130,6 +149,7 @@ function renderAuth() {
       <div class="f"><label for="aPass">${T('Kata laluan')}</label><input id="aPass" type="password" autocomplete="${L ? 'current-password' : 'new-password'}" minlength="6" required>
         ${L ? '' : `<small class="amuted">${T('Sekurang-kurangnya 6 aksara.')}</small>`}</div>
       ${L ? '' : `<div class="f"><label for="aRef">${T('Kod rujukan (pilihan)')}</label><input id="aRef" autocomplete="off"></div>`}
+      ${L ? '' : `<p class="amuted small">${T('Lesen untuk seorang pengguna: 1 komputer dan 1 telefon. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>`}
       <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : (L ? T('Log masuk') : T('Daftar & teruskan ke bayaran'))}</button>
     </form>
     ${L ? `<p class="amuted small">${T('Lupa kata laluan? Hubungi admin untuk set semula.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya terlupa kata laluan akaun saya. E-mel saya: '))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</p>` : ''}
@@ -176,6 +196,7 @@ function renderPay() {
     : `<h2>${T('Bayar sekali, guna selamanya')}</h2>
       ${rejected ? `<div class="amsg">${T('Bayaran sebelum ini tidak dapat disahkan. Sila semak resit dan muat naik semula.')}</div>` : ''}
       <div class="aprice">${esc(C.PRICE || 'RM10')}<span>${T('sekali bayar')}</span></div>
+      <p class="amuted small">${T('Lesen untuk seorang pengguna: 1 komputer dan 1 telefon. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>
       <div class="aref"><span>${T('No. rujukan anda')}</span><b id="refTxt">${refCode(state.user.id)}</b><button class="sbtn sm" id="refCopy" type="button">${T('Salin')}</button></div>
       <ol class="asteps">
         <li>${T('Imbas QR di bawah dengan app bank atau e-wallet anda')}</li>
@@ -214,17 +235,40 @@ function renderPay() {
   });
 }
 
+function renderBlocked() {
+  const k = kindName(state.blockedKind), wa = C.WHATSAPP ? `https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya {e} (no. rujukan {r}). Saya tukar {k} baharu dan perlukan reset peranti. Terima kasih.', { e: state.user.email, r: refCode(state.user.id), k }))}` : '';
+  shell(`<div class="acard center"><div class="abadge wait">📱</div><h2>${T('Had peranti dicapai')}</h2>
+    <p>${T('Akaun ini sudah digunakan pada {k} lain. Setiap lesen AssignMate boleh digunakan pada 1 komputer dan 1 telefon.', { k })}</p>
+    <p class="amuted small">${T('Tukar {k} baharu? Hubungi admin untuk reset peranti.', { k })}</p>
+    ${wa ? `<a class="sbtn pri abig" href="${wa}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}
+    <button class="sbtn abig" data-logout>${T('Log keluar')}</button></div>`);
+}
+
 let adminData = null;
 async function loadAdmin() {
-  const [pays, profs] = await Promise.all([
+  const [pays, profs, devs] = await Promise.all([
     sb.from('am_payments').select('id,user_id,receipt_path,amount,status,created_at,reviewed_at').order('created_at', { ascending: false }).limit(300),
-    sb.from('am_profiles').select('id,email,full_name,phone,referral,status,created_at').order('created_at', { ascending: false }).limit(1000)
+    sb.from('am_profiles').select('id,email,full_name,phone,referral,status,created_at').order('created_at', { ascending: false }).limit(1000),
+    sb.from('am_devices').select('user_id,kind,label,last_seen').order('last_seen', { ascending: false }).limit(3000)
   ]);
-  adminData = { pays: pays.data || [], profs: profs.data || [], err: pays.error || profs.error };
+  adminData = { pays: pays.data || [], profs: profs.data || [], devs: devs.data || [], err: pays.error || profs.error };
+}
+function usersHtml(profs, devs, q) {
+  const dv = {}; devs.forEach(d => (dv[d.user_id] = dv[d.user_id] || []).push(d));
+  const L = profs.filter(u => !q || [refCode(u.id), u.full_name, u.email, u.phone].join(' ').toLowerCase().includes(q));
+  if (!L.length) return `<p class="amuted center">${T('Tiada pengguna.')}</p>`;
+  const st = s => `<span class="chip ${s === 'active' ? 'approved' : s}">${T({ active: 'Aktif', pending: 'Menunggu', rejected: 'Ditolak' }[s] || s)}</span>`;
+  return L.map(u => { const d = dv[u.id] || []; return `<div class="apay">
+    <div class="row" style="justify-content:space-between"><b>${esc(u.full_name || '—')}</b>${st(u.status)}</div>
+    <div class="arefsm">${refCode(u.id)}</div>
+    <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}</div>
+    <div class="adev">${d.length ? d.map(x => `<span>${x.kind === 'telefon' ? '📱' : '💻'} ${esc(x.label || kindName(x.kind))} · ${esc(fmtDate(x.last_seen))}</span>`).join('') : `<span class="amuted">${T('Belum ada peranti')}</span>`}</div>
+    ${d.length ? `<div class="row" style="margin-top:8px"><button class="sbtn sm" data-rst="${esc(u.id)}">${T('Reset peranti')}</button></div>` : ''}
+  </div>` }).join('');
 }
 async function renderAdmin() {
   if (!adminData) { shell(`<div class="acard wide"><p class="center">${T('Memuatkan…')}</p></div>`); await loadAdmin(); }
-  const { pays, profs, err } = adminData, by = Object.fromEntries(profs.map(p => [p.id, p]));
+  const { pays, profs, devs = [], err } = adminData, by = Object.fromEntries(profs.map(p => [p.id, p]));
   const cnt = s => profs.filter(p => p.status === s).length, pend = pays.filter(p => p.status === 'pending');
   const q = (state.adminQ || '').trim().toLowerCase();
   const list = (state.adminFilter === 'pending' ? pend : pays).filter(p => { if (!q) return true; const u = by[p.user_id] || {}; return [refCode(p.user_id), u.full_name, u.email, u.phone].join(' ').toLowerCase().includes(q) });
@@ -234,8 +278,8 @@ async function renderAdmin() {
     ${err ? `<div class="amsg">${esc(errText(err))}</div>` : ''}
     <div class="astats"><div><b>${profs.length}</b><span>${T('Pengguna')}</span></div><div><b>${cnt('active')}</b><span>${T('Aktif')}</span></div><div><b>${pend.length}</b><span>${T('Resit menunggu')}</span></div></div>
     <div class="f"><input id="admQ" type="search" placeholder="${T('Cari no. rujukan, nama atau e-mel')}" value="${esc(state.adminQ || '')}"></div>
-    <div class="atabs"><button data-f="pending" class="${state.adminFilter === 'pending' ? 'on' : ''}">${T('Menunggu')} (${pend.length})</button><button data-f="all" class="${state.adminFilter === 'all' ? 'on' : ''}">${T('Semua bayaran')} (${pays.length})</button></div>
-    ${list.length ? list.map(p => { const u = by[p.user_id] || {}; return `<div class="apay">
+    <div class="atabs"><button data-f="pending" class="${state.adminFilter === 'pending' ? 'on' : ''}">${T('Menunggu')} (${pend.length})</button><button data-f="all" class="${state.adminFilter === 'all' ? 'on' : ''}">${T('Semua bayaran')} (${pays.length})</button><button data-f="users" class="${state.adminFilter === 'users' ? 'on' : ''}">${T('Pengguna & peranti')}</button></div>
+    ${state.adminFilter === 'users' ? usersHtml(profs, devs, q) : list.length ? list.map(p => { const u = by[p.user_id] || {}; return `<div class="apay">
       <div class="row" style="justify-content:space-between"><b>${esc(u.full_name || '—')}</b>${chip(p.status)}</div>
       <div class="arefsm">${refCode(p.user_id)}</div>
       <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}${u.referral ? ' · ' + T('Rujukan') + ': ' + esc(u.referral) : ''}</div>
@@ -248,6 +292,12 @@ async function renderAdmin() {
   $('#admReload').onclick = async () => { adminData = null; renderAdmin(); };
   const aq = $('#admQ'); if (aq) aq.oninput = () => { state.adminQ = aq.value; const pos = aq.selectionStart; renderAdmin().then(() => { const n = $('#admQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos) } }) };
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { state.adminFilter = b.dataset.f; renderAdmin(); });
+  document.querySelectorAll('[data-rst]').forEach(b => b.onclick = () => {
+    const box = $('#accModal'); box.hidden = false;
+    box.innerHTML = `<div><h3>${T('Reset semua peranti pengguna ini?')}</h3><p class="amuted">${T('Pengguna boleh log masuk semula pada 1 komputer dan 1 telefon baharu.')}</p><div class="row" style="margin-top:14px"><button class="sbtn pri" id="rsY">${T('Reset peranti')}</button><button class="sbtn" id="rsN">${T('Batal')}</button></div></div>`;
+    $('#rsN').onclick = () => box.hidden = true;
+    $('#rsY').onclick = async () => { $('#rsY').disabled = true; const { error } = await sb.rpc('am_reset_devices', { p_user: b.dataset.rst }); box.hidden = true; if (error) adminData.err = error; else adminData = null; renderAdmin(); };
+  });
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => showReceipt(b.dataset.rc));
   const review = async (id, ok) => {
     {
