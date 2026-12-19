@@ -634,6 +634,7 @@ function openTool(t){exitFocus();showTab(t);if(innerWidth<900){$('#side').classL
 const _st=showTab;showTab=function(t){_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
+ ['📂','Buka assignment saya (Word)','Muat naik fail .docx dan baiki di sini',()=>openWord()],
  ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();toast(T('Sorot ayat dalam dokumen, kemudian tekan 📌 Sitasi pada bar yang keluar.'))}],
  ['🔎','Cari jurnal atau buku','Cari sumber untuk topik anda',()=>{openTool('search');setTimeout(()=>$('#sQ').focus(),200)}],
  ['✏️','Tulis semula ayat','Rephrase dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Sorot ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
@@ -644,7 +645,6 @@ const HUB=[
  ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
  ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
  ['🔤','Semak tatabahasa English','Cari kesalahan grammar',()=>{openTool('sug');setTimeout(()=>$('#gBtn').scrollIntoView({behavior:'smooth',block:'center'}),250)}],
- ['📂','Buka fail Word saya','Sambung assignment yang dah ditulis',()=>$('#openFile').click()],
  ['🗂️','Mula assignment baharu','Templat tugasan, laporan, tesis 5 bab',()=>$('#tplBtn').click()],
  ['📤','Muat turun Word','Siap? Eksport untuk dihantar',()=>{$('#expMenu').hidden=false;$('#expBtn').scrollIntoView({block:'nearest'})}]];
 function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">${T('Pilih satu. AssignMate akan bawa anda ke tempat yang betul.')}</p><div class="hub">${HUB.map(([ic,t,d],i)=>`<button type="button" class="hubi" data-h="${i}"><span class="hic">${ic}</span><span><b>${T(t)}</b><small>${T(d)}</small></span></button>`).join('')}</div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="hubTour">${T('Lawatan ringkas')}</button><button class="sbtn" id="hubX">${T('Tutup')}</button></div>`,b=>{
@@ -775,6 +775,25 @@ $('#addRefBtn').onclick=addRefMenu;
 /* kotak Cara guna mengecil selepas tab dibuka 2 kali */
 const _st2=showTab;showTab=function(t){_st2(t);const v=LS.get('am.tabv',{});v[t]=(v[t]||0)+1;LS.set('am.tabv',v);const hw=$('#p-'+t+' .howto');if(hw&&v[t]>=2&&!hw.dataset.kept)hw.classList.add('mini')};
 document.addEventListener('click',e=>{const hw=e.target.closest('.howto.mini');if(hw){hw.classList.toggle('open')}});
+
+/* ---------- buka assignment sendiri: mudah ditemui ---------- */
+function openWord(){exitFocus();$('#openFile').click()}
+$('#demoOpen').onclick=openWord;$('#demoTpl').onclick=()=>{exitFocus();$('#tplBtn').click()};
+function startChooser(){modal(`<h3>${T('Macam mana nak mula?')}</h3><p class="pnote">${T('Pilih satu. Anda boleh tukar bila-bila masa.')}</p><div class="hub" style="grid-template-columns:1fr">
+ <button type="button" class="hubi big" id="scOpen"><span class="hic">📂</span><span><b>${T('Buka assignment saya')}</b><small>${T('Muat naik fail Word (.docx) yang dah ditulis, kemudian semak, sitasi dan baiki di sini')}</small></span></button>
+ <button type="button" class="hubi big" id="scTpl"><span class="hic">🗂️</span><span><b>${T('Mula assignment baharu')}</b><small>${T('Pilih templat: tugasan, laporan atau tesis 5 bab')}</small></span></button>
+ <button type="button" class="hubi big" id="scDemo"><span class="hic">✍️</span><span><b>${T('Cuba dokumen contoh dahulu')}</b><small>${T('Main-main dengan setiap alat tanpa risiko')}</small></span></button></div>
+ <p class="pnote" style="margin-top:10px">${T('Tip: anda juga boleh seret fail Word terus ke atas kertas.')}</p>`,b=>{
+ b.querySelector('#scOpen').onclick=()=>{closeModal();openWord()};b.querySelector('#scTpl').onclick=()=>{closeModal();$('#tplBtn').click()};b.querySelector('#scDemo').onclick=closeModal})}
+{const _te=tourEnd;tourEnd=function(){const first=tov&&!LS.get('am.start',0);_te();if(first){LS.set('am.start',1);setTimeout(startChooser,250)}}}
+/* seret & lepas fail Word */
+let dragN=0;const ov=$('#dropOv');const isFile=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!isFile(e)||$('#studio').hidden)return;e.preventDefault();dragN++;ov.hidden=false});
+addEventListener('dragover',e=>{if(isFile(e)&&!$('#studio').hidden)e.preventDefault()});
+addEventListener('dragleave',e=>{if(!isFile(e))return;dragN=Math.max(0,dragN-1);if(!dragN)ov.hidden=true});
+addEventListener('drop',e=>{if(!isFile(e)||$('#studio').hidden)return;e.preventDefault();dragN=0;ov.hidden=true;const f=e.dataTransfer.files[0];if(!f)return;
+ if(!/\.(docx|txt|md)$/i.test(f.name)){toast(T('Hanya fail Word (.docx) atau teks (.txt) boleh dibuka.'));return}
+ const dt=new DataTransfer();dt.items.add(f);$('#openFile').files=dt.files;$('#openFile').dispatchEvent(new Event('change'))});
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}

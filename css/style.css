@@ -408,3 +408,10 @@ details.advopt[open]>summary{margin-bottom:8px}
 .howto.mini>b::before{content:"▸ ";color:var(--blue)}.howto.mini.open>b::before{content:"▾ "}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(51,70,255,.5)}50%{box-shadow:0 0 0 8px rgba(51,70,255,0)}}
 #rpPaste.pulse{animation:pulse 1.2s ease 4}
+
+.dropov{position:fixed;inset:0;z-index:96;background:rgba(51,70,255,.88);display:grid;place-items:center;pointer-events:none}
+.dropov[hidden]{display:none}
+.dropov>div{border:3px dashed #fff;border-radius:24px;padding:40px 48px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:8px}
+.dropov b{font-size:26px}.dropov span{font-size:15px;opacity:.9}
+.hubi.big{min-height:72px}.hubi.big b{font-size:16px}
+#demoNote .row{gap:8px;flex-wrap:wrap}
