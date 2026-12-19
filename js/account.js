@@ -259,7 +259,7 @@ async function loadAdmin() {
     sb.from('am_profiles').select('id,email,full_name,phone,referral,status,created_at').order('created_at', { ascending: false }).limit(1000),
     sb.from('am_devices').select('user_id,kind,label,last_seen').order('last_seen', { ascending: false }).limit(3000)
   ]);
-  adminData = { pays: pays.data || [], profs: profs.data || [], devs: devs.data || [], err: pays.error || profs.error };
+  adminData = { pays: pays.data || [], profs: profs.data || [], devs: devs.data || [], err: pays.error || profs.error || devs.error };
 }
 function usersHtml(profs, devs, q) {
   const dv = {}; devs.forEach(d => (dv[d.user_id] = dv[d.user_id] || []).push(d));
@@ -271,7 +271,7 @@ function usersHtml(profs, devs, q) {
     <div class="arefsm">${refCode(u.id)}</div>
     <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}</div>
     <div class="adev">${d.length ? d.map(x => `<span>${x.kind === 'telefon' ? '📱' : '💻'} ${esc(x.label || kindName(x.kind))} · ${esc(fmtDate(x.last_seen))}</span>`).join('') : `<span class="amuted">${T('Belum ada peranti')}</span>`}</div>
-    ${d.length ? `<div class="row" style="margin-top:8px"><button class="sbtn sm" data-rst="${esc(u.id)}">${T('Reset peranti')}</button></div>` : ''}
+    <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rst="${esc(u.id)}">${T('Reset peranti')}</button></div>
   </div>` }).join('');
 }
 async function renderAdmin() {
