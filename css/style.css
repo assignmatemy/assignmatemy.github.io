@@ -357,3 +357,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .selbar button:hover,.selbar button:focus-visible{background:var(--blue)}
 .selbar.mob{left:8px;right:8px;bottom:150px;top:auto;overflow-x:auto;justify-content:flex-start}
 .selbar.mob .sbl{display:none}
+
+@keyframes citeflash{0%,100%{background:transparent;box-shadow:none}15%,45%,75%{background:#ffcf3d;box-shadow:0 0 0 4px #ffcf3d}30%,60%{background:#fff3c2;box-shadow:0 0 0 4px #fff3c2}}
+#ed .cite.flash{animation:citeflash 3s ease;border-radius:4px}
+@media (prefers-reduced-motion:reduce){#ed .cite.flash{animation:none;background:#ffcf3d;box-shadow:0 0 0 4px #ffcf3d}}
