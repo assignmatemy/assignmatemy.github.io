@@ -402,14 +402,39 @@ async function related(r){modal(`<h3>${T('Kertas berkaitan')}</h3><p class="pnot
   el.innerHTML=worksHtml(list,'rel');bindWorks(el,list,'rel')}catch(e){fail()}}
 
 /* jadual sorotan literatur */
-function litMatrix(){if(!doc.refs.length){toast(T('Tambah rujukan dahulu'));return}
+/* ambil senarai rujukan yang ditaip dalam dokumen */
+function docRefLines(){const kids=[...ed.children];let start=-1;
+ for(let i=kids.length-1;i>=0;i--){const t=kids[i].textContent.replace(/^[\d.\s]+/,'').trim().toLowerCase();if(/^(references?|rujukan|senarai rujukan|bibliografi|bibliography|works cited|karya yang dipetik)$/.test(t)&&(/^H[1-3]$/.test(kids[i].tagName)||t.length<25)){start=i;break}}
+ if(start<0)return[];const out=[];for(let i=start+1;i<kids.length;i++){const n=kids[i];if(/^H[1-3]$/.test(n.tagName))break;(n.matches('ul,ol')?[...n.querySelectorAll('li')]:[n]).forEach(x=>{const t=x.textContent.replace(/\s+/g,' ').trim();if(t.length>15)out.push(t)})}return out}
+function parseRefLine(l){const doi=(l.match(/10\.\d{4,9}\/[^\s"<>]+/)||[''])[0].replace(/[.)]+$/,''),url=doi?'':(l.match(/https?:\/\/\S+/)||[''])[0].replace(/[.)]+$/,'');
+ const m=l.match(/^(.+?)\s*\((\d{4}[a-z]?|n\.d\.|t\.t\.)[^)]*\)\.?\s*(.+)$/i);if(!m)return null;
+ let au=m[1].replace(/,?\s*&\s*/g,', ').trim().replace(/[.,]$/,'');const parts=au.split(/,\s*/);const names=[];for(let i=0;i<parts.length;i+=2)names.push(parts[i]+(parts[i+1]?', '+parts[i+1]:''));
+ let rest=m[3].replace(/https?:\/\/\S+/g,'').replace(/\bdoi:\s*\S+/i,'').trim().replace(/\.\s*$/,'');let title=rest,source='',vol='',iss='',pages='';
+ const jm=rest.match(/^(.*[.?!])\s+([^.?!]+?),\s*(\d+)\s*(?:\(([^)]+)\))?\s*(?:,\s*([\w]+(?:\s*[–-]\s*[\w]+)?))?\s*$/);
+ if(jm){title=jm[1].replace(/\.$/,'').trim();source=jm[2].trim();vol=jm[3];iss=jm[4]||'';pages=(jm[5]||'').replace(/\s*-\s*/,'–')}
+ else{const k=rest.lastIndexOf('. ');if(k>0){title=rest.slice(0,k).trim();source=rest.slice(k+2).trim()}}
+ return{type:vol?'jurnal':/https?:/.test(l)&&!vol?'web':'buku',authors:names.join('; '),year:/^\d/.test(m[2])?m[2]:'',title,source:source.replace(/\.$/,'').trim(),vol,iss,pages,doi:doi||url}}
+async function importFromDoc(){const lines=docRefLines();if(!lines.length){toast(T('Tiada bahagian References / Rujukan ditemui dalam dokumen.'));return 0}
+ let n=0;const seen=new Set(doc.refs.map(r=>(r.title||'').toLowerCase()));
+ for(const l of lines){let r=parseRefLine(l);if(!r)continue;if(seen.has(r.title.toLowerCase()))continue;seen.add(r.title.toLowerCase());doc.refs.push({...r,id:'r'+uid()});n++}
+ if(n)changed();toast(n?T('{n} rujukan diambil dari dokumen anda. Semak setiap satu dalam tab Rujukan.',{n}):T('Senarai rujukan dalam dokumen tidak dapat dibaca. Guna Import rujukan atau tambah sendiri.'));return n}
+function litMatrix(){if(!doc.refs.length){const has=docRefLines().length;
+  modal(`<h3>${T('Belum ada rujukan dalam senarai')}</h3><p class="pnote">${T('Jadual sorotan literatur diisi dari senarai Rujukan dalam app. Pilih satu cara:')}</p><div class="hub" style="grid-template-columns:1fr">
+   ${has?`<button class="hubi" id="mxDoc"><span class="hic">📋</span><span><b>${T('Ambil dari senarai References dalam dokumen saya')}</b><small>${T('{n} rujukan dijumpai dalam dokumen',{n:has})}</small></span></button>`:''}
+   <button class="hubi" id="mxEmpty"><span class="hic">📊</span><span><b>${T('Masukkan jadual kosong')}</b><small>${T('5 baris kosong untuk diisi sendiri')}</small></span></button>
+   <button class="hubi" id="mxSearch"><span class="hic">🔎</span><span><b>${T('Cari rujukan dahulu')}</b><small>${T('Cari jurnal, tambah, kemudian buat jadual')}</small></span></button></div>
+   <button class="sbtn" id="mxX" style="margin-top:10px">${T('Tutup')}</button>`,b=>{
+   b.querySelector('#mxX').onclick=closeModal;b.querySelector('#mxSearch').onclick=()=>{closeModal();openTool('search')};
+   b.querySelector('#mxEmpty').onclick=()=>{closeModal();litMatrix.empty=true;litMatrix()};
+   const d=b.querySelector('#mxDoc');if(d)d.onclick=async()=>{closeModal();if(await importFromDoc())litMatrix()}});
+  if(!litMatrix.empty)return}
  const en=lang==='en',Hd=en?['No.','Author (Year)','Title','Objective','Methodology','Findings']:['Bil.','Pengarang (Tahun)','Tajuk','Objektif','Metodologi','Dapatan'];
  const t=document.createElement('table');
- t.innerHTML=`<tr>${Hd.map(h=>`<th>${h}</th>`).join('')}</tr>`+doc.refs.map((r,i)=>`<tr><td>${i+1}</td><td><span class="cite" contenteditable="false" data-ids="${esc(r.id)}"></span></td><td>${esc(r.title||'')}</td><td><br></td><td><br></td><td><br></td></tr>`).join('');
+ t.innerHTML=`<tr>${Hd.map(h=>`<th>${h}</th>`).join('')}</tr>`+(litMatrix.empty?[1,2,3,4,5].map(i=>`<tr><td>${i}</td><td><br></td><td><br></td><td><br></td><td><br></td><td><br></td></tr>`).join(''):doc.refs.map((r,i)=>`<tr><td>${i+1}</td><td><span class="cite" contenteditable="false" data-ids="${esc(r.id)}"></span></td><td>${esc(r.title||'')}</td><td><br></td><td><br></td><td><br></td></tr>`).join(''));litMatrix.empty=false;
  restore();const sel=getSelection();let top=sel.rangeCount&&ed.contains(sel.anchorNode)?sel.anchorNode:null;while(top&&top.parentNode!==ed)top=top.parentNode;
  if(top)top.after(t);else ed.appendChild(t);const cap=document.createElement('p');cap.className='cap';cap.dataset.k=T('Jadual');cap.innerHTML=`<span class="capn" contenteditable="false">${esc(T('Jadual'))}:</span> ${esc(T('Sorotan literatur'))}`;t.after(cap);changed();closeDrawers();
  toast(T('Jadual dimasukkan. Isi Objektif, Metodologi dan Dapatan, atau guna tab Jurnal → "Untuk jadual sorotan literatur".'))}
-$('#matBtn').onmousedown=e=>e.preventDefault();$('#matBtn').onclick=litMatrix;
+$('#matBtn').onmousedown=e=>e.preventDefault();$('#matBtn').onclick=()=>litMatrix();$('#docRefBtn').onclick=()=>importFromDoc();
 
 /* import rujukan */
 function nameFix(a){a=a.replace(/[{}]/g,'').trim();if(!a)return'';if(a.includes(','))return a;const p=a.split(/\s+/);const l=p.pop();return l+(p.length?', '+p.join(' '):'')}
