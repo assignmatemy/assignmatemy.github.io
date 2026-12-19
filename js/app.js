@@ -778,7 +778,7 @@ function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
 
 /* ---------- mudah untuk pengguna baharu: penerangan tab, menu "Apa nak buat?", bar teks dipilih ---------- */
 const TABDESC={refs:'Senarai sumber anda. Tekan Sitasi untuk letak (Pengarang, Tahun) dalam ayat.',search:'Cari jurnal dan buku untuk topik atau ayat anda, kemudian tambah ke senarai rujukan.',jur:'Muat naik PDF jurnal untuk diringkaskan oleh AI, atau semak ayat anda terlalu sama dengan jurnal.',idea:'Buntu? Dapatkan idea dan rangka untuk bahagian yang anda sedang tulis.',kuliah:'Tak faham sesuatu topik? AI terangkan dalam bahasa paling mudah, siap kuiz.',slide:'Tukar assignment anda jadi slide PowerPoint untuk pembentangan.',ai:'Skor 0 hingga 100: berapa banyak tulisan anda nampak macam ditulis AI. Rendah = bagus.',nat:'Buang frasa klise secara automatik, contohnya "Dalam era globalisasi ini".',reph:'Tulis semula ayat dengan AI percuma: sorot ayat, tekan AI, tampal jawapan, ganti.',sug:'Cadangan untuk ayat panjang, bahasa tak formal dan tatabahasa English.'};
-function openTool(t){exitFocus();showTab(t);if(innerWidth<900){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
+function openTool(t){exitFocus();showTab(t);if(innerWidth<1101){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
 const _st=showTab;showTab=function(t){_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
@@ -806,7 +806,7 @@ $('#hubBtn').onclick=hub;$('#helpBtn').onclick=()=>{exitFocus();hub()};
 const selBar=$('#selBar');let selT;
 function selUpdate(){const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden;
  if(!ok){selBar.hidden=true;return}selBar.hidden=false;
- if(innerWidth>=900){const r=s.getRangeAt(0).getBoundingClientRect(),w=selBar.offsetWidth||420;selBar.classList.remove('mob');selBar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';selBar.style.top=(r.top>70?r.top-52:r.bottom+10)+'px'}
+ if(innerWidth>=900&&!matchMedia('(pointer:coarse)').matches){const r=s.getRangeAt(0).getBoundingClientRect(),w=selBar.offsetWidth||420;selBar.classList.remove('mob');selBar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';selBar.style.top=(r.top>70?r.top-52:r.bottom+10)+'px'}
  else{selBar.classList.add('mob');selBar.style.left='';selBar.style.top=''}}
 document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(selUpdate,120)});
 addEventListener('scroll',()=>{if(!selBar.hidden)selUpdate()},true);
