@@ -339,3 +339,6 @@ html,body{max-width:100%;overflow-x:hidden}
 #p-idea h4,#p-slide h4{margin:16px 0 8px}
 .slcard{display:flex;gap:10px;border:2px solid var(--deep);border-radius:12px;padding:10px;margin:8px 0;background:#fff;font-size:13px}.slcard.big{background:var(--blue);color:#fff}.slcard ul{margin:4px 0 0;padding-left:18px}.slcard li{margin:2px 0}
 .sln{flex:none;width:24px;height:24px;border-radius:8px;background:var(--sun);color:var(--deep);font-weight:800;display:grid;place-items:center;font-size:12px}
+
+.natok{background:#e3f8ee;color:#0d6b43;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin:6px 0 10px}
+#natRun:disabled{opacity:.45}
