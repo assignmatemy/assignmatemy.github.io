@@ -19,7 +19,7 @@ function applyLang(){document.documentElement.lang=lang==='en'?'en':'ms';
  $$('.langbtn').forEach(b=>b.textContent=lang==='en'?'BM':'EN');
  $('#saved').textContent=T('Disimpan');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus');
  if(!$('#rId').value)$('#refFormSum').textContent=T('+ Tambah rujukan');
- if(started){renderDocs();refresh();showTab(curTab)}window.AM_ACC?.render?.()}
+ if(started){renderDocs();refresh();showTab(curTab);if(typeof applyMode==='function')applyMode()}window.AM_ACC?.render?.()}
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn')){lang=lang==='en'?'ms':'en';LS.set('am.lang',lang);applyLang();toast(lang==='en'?'Language: English':'Bahasa: Melayu')}});
 
 let toastT;function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastT);const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),Math.max(3200,m.length*60))}
@@ -689,6 +689,23 @@ function showDiff(before,close){const ranges=[],els=[];
  naturalize=wrap(naturalize,true);applyFix=wrap(applyFix);applyExact=wrap(applyExact);setLevel=wrap(setLevel,true);
  const _lm=litMatrix;litMatrix=function(...a){beginMark(true);return _lm.apply(this,a)};
  const _mh=moveH;moveH=function(h,d){const r=_mh(h,d);setTimeout(()=>{h.classList.add('amflash');h.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{h.classList.remove('amflash');if(h.getAttribute('class')==='')h.removeAttribute('class')},3400)},60);return r}}
+
+/* ---------- Mod Mudah / Mod Penuh ---------- */
+const moreBtn=document.createElement('button');moreBtn.type='button';moreBtn.className='morebtn';moreBtn.textContent=T('+ Lagi alat');$('#tabs').appendChild(moreBtn);
+const SIMPLE_LBL={reph:['Rephrase','Tulis semula'],nat:['Natural','Buang klise']};
+function isSimple(){return LS.get('am.mode')!=='full'}
+function applyMode(){const s=isSimple();document.body.classList.toggle('simple',s);
+ Object.entries(SIMPLE_LBL).forEach(([t,[full,simp]])=>{const b=$(`#tabs button[data-t="${t}"]`);if(b)b.textContent=T(s?simp:full)});
+ moreBtn.textContent=T('+ Lagi alat');$('#modeBtn').innerHTML=s?`${T('Mod Mudah')} · <u>${T('tukar ke Mod Penuh')}</u>`:`${T('Mod Penuh')} · <u>${T('tukar ke Mod Mudah')}</u>`;
+ if(!s){$('#side').classList.remove('open');$('#dbg').classList.remove('open')}}
+function setMode(m){LS.set('am.mode',m);applyMode();toast(T(m==='full'?'Mod Penuh: semua alat dan butang format ditunjuk.':'Mod Mudah: hanya alat utama ditunjuk. Alat lain dalam "+ Lagi alat".'))}
+$('#modeBtn').onclick=()=>setMode(isSimple()?'full':'simple');
+const MORE=[['jur','📄','Jurnal'],['idea','🧭','Insight'],['kuliah','💡','Kuliah'],['slide','🖥️','Slide'],['ai','📊','Semak AI'],['sug','🔤','Cadangan']];
+moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="grid-template-columns:1fr">${MORE.map(([t,ic,n])=>`<button type="button" class="hubi" data-mt="${t}"><span class="hic">${ic}</span><span><b>${T(n)}</b><small>${T(TABDESC[t])}</small></span></button>`).join('')}</div>
+ <div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="mtFull">${T('Tunjuk semua tab (Mod Penuh)')}</button><button class="sbtn" id="mtX">${T('Tutup')}</button></div>`,b=>{
+ b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});b.querySelector('#mtX').onclick=closeModal;b.querySelector('#mtFull').onclick=()=>{closeModal();setMode('full')}});
+$('#docBtn').onclick=()=>{const o=!$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#dbg').classList.toggle('open',o)};
+applyMode();
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
