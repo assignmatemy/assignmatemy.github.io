@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=38">
+<link rel="stylesheet" href="css/style.css?v=39">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -289,17 +289,17 @@
       <div class="row"><button class="sbtn pri" id="natRun">Baiki semua dokumen</button><button class="sbtn" id="natSel">Baiki teks dipilih</button><button class="sbtn" id="natUndo" disabled>Buat asal</button></div>
     </div>
     <div class="pbody" id="p-reph" hidden>
-      <div class="howto" data-en="&lt;b&gt;How to rephrase (4 steps)&lt;/b&gt;&lt;ol&gt;&lt;li&gt;In the document, &lt;b&gt;press and hold&lt;/b&gt; to select text, then tap &lt;b&gt;Grab selected text&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Choose a &lt;b&gt;Mode&lt;/b&gt;, such as &lt;b&gt;Humanize&lt;/b&gt; or &lt;b&gt;Academic&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;ChatGPT&lt;/b&gt;, &lt;b&gt;Claude&lt;/b&gt;, &lt;b&gt;Gemini&lt;/b&gt; or &lt;b&gt;Copilot&lt;/b&gt;. The prompt is copied and the AI site opens. Paste (Ctrl+V) if the box is empty, then send&lt;/li&gt;&lt;li&gt;Copy the AI answer, paste it in the box below, then tap &lt;b&gt;Replace selected text&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;"><b>Cara rephrase (4 langkah)</b><ol><li>Dalam dokumen, <b>tekan dan tahan</b> untuk pilih ayat, kemudian tekan <b>Ambil teks dipilih</b></li><li>Pilih <b>Mod</b>, contohnya <b>Humanize</b> atau <b>Akademik</b></li><li>Tekan <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> atau <b>Copilot</b>. Arahan disalin dan laman AI dibuka. Tampal (Ctrl+V) jika kotak kosong, kemudian hantar</li><li>Salin jawapan AI, tampal di kotak bawah, kemudian tekan <b>Ganti teks dipilih</b></li></ol></div>
-      <div class="f"><label for="rpIn">Ayat asal (pilih teks dalam dokumen, kemudian tekan Ambil)</label><textarea id="rpIn" rows="4"></textarea></div>
+      <div class="howto" data-en="&lt;b&gt;How to rephrase (4 easy steps)&lt;/b&gt;&lt;ol&gt;&lt;li&gt;In the document, &lt;b&gt;highlight&lt;/b&gt; the sentence or paragraph to rewrite. It appears in the box below by itself&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;ChatGPT&lt;/b&gt;, &lt;b&gt;Claude&lt;/b&gt;, &lt;b&gt;Gemini&lt;/b&gt; or &lt;b&gt;Copilot&lt;/b&gt;, then send it on that AI site&lt;/li&gt;&lt;li&gt;Copy the AI answer and paste it in box &lt;b&gt;3&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Replace in document&lt;/b&gt;. Done!&lt;/li&gt;&lt;/ol&gt;"><b>Cara rephrase (4 langkah mudah)</b><ol><li>Dalam dokumen, <b>sorot</b> ayat atau perenggan yang nak ditulis semula. Ia masuk ke kotak bawah sendiri</li><li>Tekan <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> atau <b>Copilot</b>, kemudian hantar di laman AI tu</li><li>Salin jawapan AI dan tampal di kotak <b>3</b></li><li>Tekan <b>Ganti dalam dokumen</b>. Siap!</li></ol></div>
+      <div class="f"><label for="rpIn">1. Sorot ayat dalam dokumen (ia masuk ke sini sendiri)</label><textarea id="rpIn" rows="4"></textarea></div>
       <button class="sbtn sm" id="rpGrab">Ambil teks dipilih</button>
       <div class="f2" style="margin-top:10px"><div class="f"><label for="rpTone">Mod</label><select id="rpTone"><option value="humanize">Humanize (gaya semula jadi)</option><option value="akademik">Akademik</option><option value="parafrasa">Parafrasa</option><option value="mudah">Lebih mudah difahami</option><option value="ringkas">Lebih ringkas</option><option value="panjang">Panjangkan huraian</option></select></div><div class="f"><label for="rpLang">Bahasa</label><select id="rpLang"><option value="sama">Sama seperti asal</option><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
       <div class="f"><label for="rpPrompt">Arahan untuk AI</label><textarea id="rpPrompt" rows="6" readonly></textarea></div>
-      <p class="pnote" style="margin:4px 0 8px">Tekan satu AI: arahan disalin dan laman AI dibuka.</p>
+      <p class="pnote" style="margin:4px 0 8px"><b>2.</b> Tekan satu AI. Arahan disalin dan laman AI dibuka. Salin jawapan AI.</p>
       <div class="row aibtns"><a class="sbtn pri aibtn" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aibtn" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aibtn" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aibtn" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
       <button class="sbtn sm" id="rpCopy" style="margin-top:8px">Salin arahan sahaja</button>
-      <div class="f" style="margin-top:12px"><label for="rpOut">Tampal hasil AI di sini</label><textarea id="rpOut" rows="4"></textarea></div>
+      <div class="f" style="margin-top:12px"><label for="rpOut">3. Tampal jawapan AI di sini</label><textarea id="rpOut" rows="4"></textarea></div>
       <div id="rpCheck" class="pnote"></div>
-      <button class="sbtn pri" id="rpApply">Ganti teks dipilih</button>
+      <button class="sbtn pri" id="rpApply" style="width:100%">4. Ganti dalam dokumen</button>
     </div>
     <div class="pbody" id="p-sug" hidden>
       <div class="howto" data-en="&lt;b&gt;How to use suggestions&lt;/b&gt;&lt;ol&gt;&lt;li&gt;The list below shows issues in your writing&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;View&lt;/b&gt; to jump to that sentence&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; to correct it straight away&lt;/li&gt;&lt;/ol&gt;"><b>Cara guna cadangan</b><ol><li>Senarai di bawah menunjukkan masalah dalam tulisan anda</li><li>Tekan <b>Lihat</b> untuk pergi ke ayat itu</li><li>Tekan <b>Betulkan</b> untuk baiki terus</li></ol></div>
@@ -319,10 +319,10 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=38"></script>
-<script src="js/config.js?v=38"></script>
+<script src="js/i18n.js?v=39"></script>
+<script src="js/config.js?v=39"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=38"></script>
-<script src="js/app.js?v=38"></script>
+<script src="js/account.js?v=39"></script>
+<script src="js/app.js?v=39"></script>
 </body>
 </html>
