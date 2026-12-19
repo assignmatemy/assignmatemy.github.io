@@ -243,9 +243,9 @@ function naturalize(root){let count=0;const pairs=PH.filter(([p,r])=>r.toLowerCa
 function natPreview(){const before=analyze(docText());$('#natBefore').textContent=before.score??'–';const clone=ed.cloneNode(true);naturalize(clone);const after=analyze(docText(clone));$('#natAfter').textContent=after.score??'–';
  const f=Object.entries(before.found).filter(([p])=>{const x=PH.find(y=>y[0].toLowerCase()===p);return x&&x[1].toLowerCase()!==p});
  $('#natList').innerHTML=f.length?`<h4>${T('Akan ditukar')}</h4>`+f.map(([p,c])=>{const r=PH.find(y=>y[0].toLowerCase()===p)[1];return`<div class="item">“${esc(p)}” → ${r?`“${esc(r)}”`:`<i>${T('dibuang')}</i>`} <span class="pnote">×${c}</span></div>`}).join(''):`<div class="natok">✓ ${T('Tulisan anda dah natural. Tiada frasa klise untuk dibaiki, jadi tak perlu tekan Baiki.')}</div>`;$('#natRun').disabled=!f.length}
-$('#natRun').onclick=()=>{natPrev=ed.innerHTML;const c=naturalize(ed);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa untuk dibaiki'));changed();natPreview()};
+$('#natRun').onclick=()=>{natPrev=ed.innerHTML;const c=naturalize(ed);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa klise dalam dokumen. Tulisan anda dah natural.'));changed();natPreview()};
 $('#natSel').onmousedown=e=>e.preventDefault();
-$('#natSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}let n=savedRange.commonAncestorContainer;if(n.nodeType===3)n=n.parentNode;natPrev=ed.innerHTML;const c=naturalize(n);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa dalam pilihan'));changed()};
+$('#natSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}let n=savedRange.commonAncestorContainer;if(n.nodeType===3)n=n.parentNode;natPrev=ed.innerHTML;const c=naturalize(n);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Ayat ini tiada frasa klise, jadi tiada apa nak dibaiki. Nak tulis semula ayat? Guna tab Rephrase.'));changed()};
 $('#natUndo').onclick=()=>{if(natPrev==null)return;ed.innerHTML=natPrev;natPrev=null;$('#natUndo').disabled=true;changed();toast(T('Dibuat asal'))};
 
 /* ---------- rephrase ---------- */
