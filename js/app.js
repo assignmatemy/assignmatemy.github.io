@@ -279,8 +279,20 @@ $('#sugRun').onclick=runSug;
 
 /* ---------- tabs + drawers ---------- */
 let curTab='refs';
-function showTab(t){curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='sug')runSug();if(t==='nat')natPreview();if(t==='reph')buildPrompt()}
+function showTab(t){curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='sug')runSug();if(t==='nat')natPreview();if(t==='reph')buildPrompt()}
 $$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+{const tb=$('#tabs'),tw=$('#tabwrap');
+ const upd=()=>{const max=tb.scrollWidth-tb.clientWidth-2;tw.classList.toggle('atstart',tb.scrollLeft<=2);tw.classList.toggle('atend',tb.scrollLeft>=max);$('#tabL').disabled=tb.scrollLeft<=2;$('#tabR').disabled=tb.scrollLeft>=max};
+ tb.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(tb);
+ $('#tabL').onclick=()=>tb.scrollBy({left:-tb.clientWidth*0.6,behavior:'smooth'});
+ $('#tabR').onclick=()=>tb.scrollBy({left:tb.clientWidth*0.6,behavior:'smooth'});
+ tb.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&tb.scrollWidth>tb.clientWidth){tb.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ let down=false,sx=0,sl=0,moved=false;
+ tb.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=tb.scrollLeft});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(!moved&&Math.abs(dx)>5){moved=true;tb.classList.add('drag')}if(moved)tb.scrollLeft=sl-dx});
+ addEventListener('pointerup',()=>{if(down){down=false;tb.classList.remove('drag')}});
+ tb.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ setTimeout(upd,300)}
 function navOn(id){$$('.bnav button').forEach(b=>b.classList.toggle('on',b.id===id))}
 function closeDrawers(){$('#side').classList.remove('open');$('#panel').classList.remove('open');$('#dbg').classList.remove('open');navOn('bnEd')}
 $('#bnDocs').onclick=()=>{closeDrawers();$('#side').classList.add('open');$('#dbg').classList.add('open');navOn('bnDocs')};

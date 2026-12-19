@@ -167,7 +167,11 @@ body.in-studio{background:var(--bg)}
 ::highlight(ai){background-color:#ffcf3d;color:#000}
 .stat{position:sticky;bottom:12px;width:max-content;max-width:calc(100% - 24px);margin:0 auto;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#fff;padding:8px 16px;background:var(--deep);border-radius:99px;z-index:5;box-shadow:0 8px 24px #10143640}
 .stat b{color:var(--sun)}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px;position:sticky;top:0;background:var(--card);z-index:2;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabwrap{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px;scrollbar-width:none;scroll-behavior:smooth;scroll-snap-type:x proximity;cursor:grab;-webkit-overflow-scrolling:touch;user-select:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs.drag{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}
+.tabs button{scroll-snap-align:center}
 .tabs button{flex:none;border:1.5px solid var(--line);background:var(--bg);padding:8px 13px;font-size:13px;font-weight:700;border-radius:99px;color:var(--mute)}
 .tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .pbody{padding:16px}
@@ -302,3 +306,10 @@ a.sbtn.pri{color:#fff}
 .adev span{background:var(--bg);border-radius:8px;padding:5px 8px}
 .atabs{flex-wrap:wrap}
 .sbtn.wa{background:#25d366;border-color:#25d366;color:#08331a}
+.tabarr{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;font-weight:700;display:grid;place-items:center;z-index:3;box-shadow:0 2px 8px #10143620;transition:opacity .15s}
+.tabarr.l{left:6px}.tabarr.r{right:6px}
+.tabarr[disabled]{opacity:0;pointer-events:none}
+.tabwrap::before,.tabwrap::after{content:"";position:absolute;top:0;bottom:0;width:48px;pointer-events:none;z-index:2;transition:opacity .15s}
+.tabwrap::before{left:0;background:linear-gradient(90deg,var(--card) 55%,transparent)}
+.tabwrap::after{right:0;background:linear-gradient(270deg,var(--card) 55%,transparent)}
+.tabwrap.atstart::before,.tabwrap.atend::after{opacity:0}
