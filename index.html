@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=76">
+<link rel="stylesheet" href="css/style.css?v=77">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -162,10 +162,10 @@
     <div hidden><button id="dupDoc"></button><button id="delDoc"></button><button id="tplBtn"></button><input type="file" id="openFile" accept=".docx,.txt,.md,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
     <div id="accBox"></div>
     <h4>Outline</h4>
-    <p class="pnote" style="margin:-2px 0 8px">Tekan tajuk untuk pergi ke bab itu. Tekan ⋯ untuk alih, tukar nama atau padam.</p>
+    <p class="pnote" style="margin:-2px 0 8px">Tekan tajuk untuk pergi ke bab itu. Nombor di sebelah bab ialah bilangan subtopik; tekan untuk tunjuk. Tekan ⋯ untuk alih, tukar nama atau padam.</p>
     <ul class="ol" id="outline"></ul>
     <button class="sbtn sm" id="olUndo" style="margin-top:6px" hidden>↺ Buat asal perubahan outline</button>
-    <div class="olAdd"><b>➕ Tambah bab baharu</b><input id="newHT" class="inp" placeholder="Taip nama bab, cth: 4 Cadangan"><div class="row" style="flex-wrap:nowrap;margin:0"><select id="newHL" class="inp"><option value="h2">Bab</option><option value="h3">Subtopik</option></select><button class="sbtn sm pri" id="addH">Tambah</button></div><p class="pnote" style="margin:0">Bab baharu diletak di hujung dokumen. Guna ⋯ untuk alihkan.</p></div>
+    <div class="olAdd"><b>+ Tambah bab baharu</b><input id="newHT" class="inp" placeholder="Taip nama bab, cth: 4 Cadangan"><div class="row" style="flex-wrap:nowrap;margin:0"><select id="newHL" class="inp"><option value="h2">Bab</option><option value="h3">Subtopik</option></select><button class="sbtn sm pri" id="addH">Tambah</button></div><p class="pnote" style="margin:0">Bab baharu diletak di hujung dokumen. Guna ⋯ untuk alihkan.</p></div>
   </aside>
 
   <main class="canvas">
@@ -394,11 +394,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=76"></script>
-<script src="js/config.js?v=76"></script>
+<script src="js/i18n.js?v=77"></script>
+<script src="js/config.js?v=77"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=76"></script>
-<script src="js/stats.js?v=76"></script>
-<script src="js/app.js?v=76"></script>
+<script src="js/account.js?v=77"></script>
+<script src="js/stats.js?v=77"></script>
+<script src="js/app.js?v=77"></script>
 </body>
 </html>

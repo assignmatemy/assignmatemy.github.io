@@ -111,7 +111,7 @@ tesis:{n:['Tesis 5 bab','5-chapter thesis'],d:['Bab 1 hingga Bab 5, dengan subto
 const LI=()=>lang==='en'?1:0;
 function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p class="sub">${T('Nama · No. matrik · Kursus')}</p><div class="toc" contenteditable="false"></div>`;let n=0;
  const para=g=>g?`<p class="hint" data-hint="${esc(g[L])}"><br></p>`:'<p><br></p>';
- t.s.forEach(sec=>{const num=sec.nonum?'':`${++n} `;h+=`<h2${sec.w?` data-w="${sec.w[0]}-${sec.w[1]}"`:''}>${num}${esc(sec.h[L])}</h2>`;
+ t.s.forEach(sec=>{const num=sec.nonum?'':/^(Bab|Chapter) \d/.test(sec.h[L])?(++n,''):`${++n} `;h+=`<h2${sec.w?` data-w="${sec.w[0]}-${sec.w[1]}"`:''}>${num}${esc(sec.h[L])}</h2>`;
   if(sec.sub){(sec.g?h+=para(sec.g):0);sec.sub.forEach((s,j)=>{h+=`<h3>${n}.${j+1} ${esc(s.h[L])}</h3>${para(s.g)}`})}else h+=para(sec.g)});return h}
 
 /* ---------- state ---------- */
@@ -215,8 +215,10 @@ let olHist=[];function olSnap(){olHist.push(ed.innerHTML);if(olHist.length>20)ol
 function moveH(h,dir){olSnap();const hs=[...ed.children].filter(x=>isH(x)&&lv(x)<=lv(h));const i=hs.indexOf(h),sec=section(h);
  if(dir<0){const p=hs[i-1];if(!p||lv(p)<lv(h))return toast(T('Tidak boleh dialih lagi'));sec.forEach(n=>ed.insertBefore(n,p))}
  else{const nx=hs[i+1];if(!nx||lv(nx)<lv(h))return toast(T('Tidak boleh dialih lagi'));const ns=section(nx),after=ns[ns.length-1].nextSibling;sec.forEach(n=>ed.insertBefore(n,after))}changed()}
-function renderOutline(){const hs=[...ed.children].filter(isH);const ol=$('#outline');if(ol.contains(document.activeElement))return;
- ol.innerHTML=hs.length?hs.map((h,i)=>`<li class="l${lv(h)}"><button class="olgo" data-go="${i}" title="${T('Pergi ke tajuk ini')}">${esc(h.textContent)||'—'}</button><button class="olm" data-om="${i}" title="${T('Susun, tukar nama atau padam')}" aria-label="${T('Lagi')}">⋯</button></li>`).join(''):`<li class="pnote">${T('Tiada tajuk lagi.')}</li>`;
+const olOpen=new Set();function renderOutline(){const hs=[...ed.children].filter(isH);const ol=$('#outline');if(ol.contains(document.activeElement))return;
+ const par=[],kids={};let cur=-1;hs.forEach((h,i)=>{if(lv(h)<=2)cur=i;par[i]=lv(h)>2&&cur>=0&&lv(hs[cur])===2?cur:-1;if(par[i]>=0)kids[cur]=(kids[cur]||0)+1});
+ ol.innerHTML=hs.length?hs.map((h,i)=>{const p=par[i],open=p<0||olOpen.has(hs[p].textContent);return `<li class="l${lv(h)}"${open?'':' hidden'}><button class="olgo" data-go="${i}" title="${T('Pergi ke tajuk ini')}">${esc(h.textContent)||'—'}</button>${kids[i]?`<button class="olx${olOpen.has(h.textContent)?' on':''}" data-ox="${i}" title="${T('Tunjuk subtopik')}">${kids[i]}<span>▾</span></button>`:''}<button class="olm" data-om="${i}" title="${T('Susun, tukar nama atau padam')}" aria-label="${T('Lagi')}">⋯</button></li>`}).join(''):`<li class="pnote">${T('Tiada tajuk lagi.')}</li>`;
+ ol.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>{const k=hs[b.dataset.ox].textContent;olOpen.has(k)?olOpen.delete(k):olOpen.add(k);renderOutline()});
  ol.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const h=hs[b.dataset.go];h.scrollIntoView({behavior:'smooth',block:'center'});h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),1200);closeDrawers()});
  ol.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>olMenu(hs[b.dataset.om]))}
 function setLevel(h,tag){if(h.tagName.toLowerCase()===tag)return;olSnap();const n=document.createElement(tag);while(h.firstChild)n.appendChild(h.firstChild);h.replaceWith(n);changed()}
