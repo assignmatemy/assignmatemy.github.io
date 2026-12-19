@@ -696,7 +696,8 @@ thGrid();logoUI();
 async function makePptx(){await loadScript('js/vendor/pptxgenjs-4.0.1/pptxgen.bundle.js');const th=curTheme(),notes=$('#slNotes').checked,logo=LS.get('am.sllogo',null),hdr=onCol(th.ac);
  const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.title=docTitle();const F=th.f||'Arial';
  const addLogo=(sl,big)=>{if(!logo)return;const H=big?1.0:0.5,W=H*logo.w/logo.h;try{sl.addImage({data:logo.src,x:13.33-W-(big?0.6:0.3),y:big?0.5:7.5-H-0.25,w:W,h:H})}catch(e){}};
- for(const s of slideList()){const sl=P.addSlide();
+ const SC=doc.script?.slides||{};let si=0;
+ for(const s0 of slideList()){si++;const s=SC[si]?{...s0,n:SC[si]}:s0;const sl=P.addSlide();if((s.title||s.end)&&notes&&SC[si])sl.addNotes(SC[si]);
   if(s.title||s.end){sl.background={color:th.bg};sl.addShape(P.ShapeType.rect,{x:0.8,y:s.end?3.1:2.3,w:1.2,h:0.12,fill:{color:th.ac},line:{color:th.ac}});
    sl.addText(s.t,{x:0.8,y:s.end?1.6:2.6,w:11.7,h:s.end?1.3:1.9,fontFace:F,fontSize:s.end?44:38,bold:true,color:th.fg,valign:s.end?'bottom':'top',fit:'shrink'});
    if(s.b?.[0])sl.addText(s.b[0],{x:0.8,y:s.end?3.4:4.6,w:11.7,h:0.8,fontFace:F,fontSize:20,color:th.fg});addLogo(sl,true);continue}
@@ -754,6 +755,7 @@ const HUB=[
  ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
  ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
  ['🌐','Terjemah BM ↔ English','Ayat, perenggan atau seluruh dokumen',()=>{openTool('reph');$('#trBox').open=true;setTimeout(()=>$('#trBox').scrollIntoView({block:'center',behavior:'smooth'}),200)}],
+ ['🎤','Skrip pembentangan','AI tulis skrip ikut tempoh, siap soalan',()=>{openTool('slide');setTimeout(()=>$('#scMin').scrollIntoView({block:'center',behavior:'smooth'}),250)}],
  ['🔬','Nilai assignment (deep scan)','Laporan penuh dan penilaian ikut rubrik',()=>openTool('eval')],
  ['🔤','Semak ejaan & tatabahasa','BM dan English, serta senarai semak sebelum hantar',()=>openTool('proof')],
  ['🗂️','Mula assignment baharu','8 templat dengan panduan setiap bahagian',()=>$('#tplBtn').click()],
@@ -1040,6 +1042,39 @@ $('#trPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readTex
  const src=trBlocks(),cnt=src.length;save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title=(doc.title||'')+($('#trTo').value==='en'?' (English)':' (Bahasa Melayu)');d.updated=Date.now();d.demo=false;docs.push(d);load(d);
  const B=trBlocks();let n=0;B.forEach((p,i)=>{const v=M[i+1];if(v==null)return;const cm=citeMap(p);p.textContent=v;relinkCites(cm,p);p.classList.add('amflash');setTimeout(()=>p.classList.remove('amflash'),3200);n++});
  changed();save();renderDocs();closeDrawers();toast(T('Salinan terjemahan dibuat: {n} daripada {c} bahagian diterjemah. Dokumen asal tidak berubah.',{n,c:cnt}))};
+
+/* ---------- skrip pembentangan ---------- */
+function scPrompt(){const L=slideList();if(L.length<2)return'';const en=$('#scLang').value==='en',min=+$('#scMin').value,tone=$('#scTone').value,wpm=130,tw=min*wpm;
+ const list=L.map((s,i)=>`SLIDE ${i+1}: ${s.t}${s.table?' [jadual]':s.img?' [gambar]':''}${(s.b||[]).filter(Boolean).length?'\n'+(s.b||[]).filter(Boolean).slice(0,6).map(x=>'- '+x).join('\n'):''}`).join('\n\n');
+ const ctx=clip(docSections().map(x=>(x.h?`## ${x.h}\n`:'')+secText(x)).join('\n\n'),8000);
+ return en?`Write a spoken presentation script for the ${L.length} slides below. The whole talk must last about ${min} minutes (about ${tw} words in total, ${wpm} words per minute). Style: ${tone==='formal'?'formal and academic':'relaxed but polite, like talking to classmates'}. For each slide write what the presenter says, in short natural spoken sentences, with a smooth transition to the next slide. Slide 1 opens with a hook and introduces the topic; the last slide closes strongly. Use only the content of my assignment below; do not invent facts. Mention sources naturally, for example "according to Roediger and Karpicke (2006)". Answer in English, in exactly this format:\n\nSLIDE 1:\n[script]\n\nSLIDE 2:\n[script]\n\n... then at the end:\n\nQUESTIONS:\n- Question? Short answer.\n(5 likely audience or lecturer questions)\n\nSlides:\n${list}\n\nAssignment (for content):\n${ctx}`
+  :`Tulis skrip pembentangan untuk dicakap bagi ${L.length} slide di bawah. Keseluruhan pembentangan mesti lebih kurang ${min} minit (lebih kurang ${tw} patah perkataan semuanya, ${wpm} patah perkataan seminit). Gaya: ${tone==='formal'?'formal dan akademik':'santai tetapi sopan, seperti bercakap dengan rakan sekelas'}. Bagi setiap slide, tulis apa yang pembentang cakap, dalam ayat lisan yang pendek dan semula jadi, dengan peralihan yang lancar ke slide seterusnya. Slide 1 dibuka dengan ayat yang menarik perhatian dan memperkenalkan topik; slide terakhir ditutup dengan kuat. Guna isi assignment saya di bawah sahaja; jangan reka fakta. Sebut sumber secara semula jadi, contohnya "menurut Roediger dan Karpicke (2006)". Jawab dalam Bahasa Melayu, ikut format ini:\n\nSLIDE 1:\n[skrip]\n\nSLIDE 2:\n[skrip]\n\n... kemudian di hujung:\n\nSOALAN:\n- Soalan? Jawapan ringkas.\n(5 soalan yang mungkin ditanya penonton atau pensyarah)\n\nSlide:\n${list}\n\nAssignment (untuk isi):\n${ctx}`}
+wireAI('aiScr',scPrompt,'Dokumen masih kosong');
+function parseScript(t){const out={slides:{},qa:''};let cur=null,inQ=false;t.split(/\r?\n/).forEach(l=>{const raw=l.replace(/\*\*/g,'').trim();const m=raw.match(/^#*\s*(?:slide|slaid)\s*(\d+)\s*[:.\-–—)]?\s*(.*)$/i);
+ if(m){cur=+m[1];inQ=false;out.slides[cur]=(m[2]&&!/^\[/.test(m[2])&&m[2].length>40?m[2]+'\n':'');return}
+ if(/^#*\s*(soalan|questions|q\s*&\s*a|soal jawab)\b.*:?$/i.test(raw)){inQ=true;cur=null;return}
+ if(inQ){if(raw)out.qa+=raw+'\n';return}if(cur!=null&&raw&&!/^(skrip|script)\s*:?$/i.test(raw))out.slides[cur]+=raw.replace(/^(skrip|script)\s*:\s*/i,'')+'\n'});
+ Object.keys(out.slides).forEach(k=>{out.slides[k]=out.slides[k].trim();if(!out.slides[k])delete out.slides[k]});out.qa=out.qa.trim();return out}
+const secs2=n=>{const m=Math.floor(n/60),s=Math.round(n%60);return m?`${m}m ${String(s).padStart(2,'0')}s`:`${s}s`};
+function scRender(){const S=doc.script;if(!S||!Object.keys(S.slides||{}).length){$('#scView').innerHTML='';return}const L=slideList();let tot=0;
+ const rows=L.map((s,i)=>{const t=S.slides[i+1]||'',sec=words(t).length/130*60;tot+=sec;return`<details class="evcat"><summary><span>${i+1}. ${esc(s.t.slice(0,48))}</span><span class="tag ${t?'ok':'warn'}">${t?secs2(sec):T('tiada skrip')}</span></summary>${t?`<p class="scrip">${esc(t)}</p>`:''}</details>`}).join('');
+ const target=(S.min||+$('#scMin').value)*60,diff=tot-target,stat=Math.abs(diff)<=target*.15?['ok',T('Tepat masa')]:diff>0?['warn',T('Terlebih masa')]:['warn',T('Terlalu pendek')];
+ $('#scView').innerHTML=`<div class="evscore ${stat[0]==='ok'?'ok':'mid'}" style="margin-top:12px"><b style="font-size:26px">${secs2(tot)}</b><div><strong>${stat[1]}</strong><small>${T('Sasaran {m} minit · anggaran 130 perkataan seminit',{m:Math.round(target/60)})}</small></div></div>${rows}${S.qa?`<details class="evcat"><summary><span>${T('Soalan yang mungkin ditanya')}</span><span class="tag ok">Q&amp;A</span></summary><p class="scrip">${esc(S.qa)}</p></details>`:''}
+ <div class="row" style="margin-top:8px"><button class="sbtn sm pri" type="button" id="scDoc">⬇️ ${T('Muat turun skrip (Word)')}</button><button class="sbtn sm" type="button" id="scCopy">${T('Salin skrip')}</button><button class="sbtn sm" type="button" id="scDel">${T('Buang skrip')}</button></div>`;
+ const plain=()=>L.map((s,i)=>`${T('Slide')} ${i+1}: ${s.t}\n${S.slides[i+1]||''}`).join('\n\n')+(S.qa?`\n\n${T('Soalan yang mungkin ditanya')}\n${S.qa}`:'');
+ $('#scCopy').onclick=async()=>{try{await navigator.clipboard.writeText(plain());toast(T('Skrip disalin.'))}catch(e){toast(T('Tidak dapat menyalin.'))}};
+ $('#scDel').onclick=()=>{delete doc.script;changed();scRender();toast(T('Skrip dibuang.'))};
+ $('#scDoc').onclick=async()=>{try{const V='js/vendor/docx-9.16.0/';if(!window.docx)await loadScript(V+'index.iife.js');const D=docx,P=(t,o={})=>new D.Paragraph({children:[new D.TextRun({text:t,...o})],spacing:{after:160}});
+  const ch=[new D.Paragraph({children:[new D.TextRun({text:T('Skrip pembentangan')+': '+docTitle(),bold:true,size:32})],spacing:{after:240}}),P(T('Anggaran masa: {t}',{t:secs2(tot)}),{italics:true})];
+  L.forEach((s,i)=>{ch.push(new D.Paragraph({children:[new D.TextRun({text:`${T('Slide')} ${i+1}: ${s.t}`,bold:true,size:26})],spacing:{before:240,after:120}}));(S.slides[i+1]||'—').split(/\n+/).forEach(x=>ch.push(P(x)))});
+  if(S.qa){ch.push(new D.Paragraph({children:[new D.TextRun({text:T('Soalan yang mungkin ditanya'),bold:true,size:26})],spacing:{before:240,after:120}}));S.qa.split(/\n+/).forEach(x=>ch.push(P(x)))}
+  const d=new D.Document({styles:{default:{document:{run:{font:'Arial',size:24}}}},sections:[{children:ch}]});const blob=await D.Packer.toBlob(d);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(T('Skrip')+' '+(doc.title||'')).replace(/[^\p{L}\p{N} _-]/gu,'').trim()+'.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(T('Skrip dimuat turun ✓'))}catch(e){console.error(e);toast(T('Skrip tidak dapat dibuat. Cuba lagi.'))}}}
+$('#scPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}t=(t||'').trim();
+ if(!t){toast(T('Tak dapat baca jawapan yang disalin. Salin jawapan AI dahulu, kemudian cuba lagi.'));return}
+ if(/^Tulis skrip pembentangan|^Write a spoken presentation script/.test(t)){toast(T('Yang disalin masih arahan, bukan jawapan AI.'));return}
+ const S=parseScript(t);if(!Object.keys(S.slides).length){toast(T('Format skrip tidak dikenali. Pastikan setiap bahagian bermula dengan "SLIDE 1:".'));return}
+ doc.script={...S,min:+$('#scMin').value};changed();scRender();toast(T('Skrip untuk {n} slide disimpan. Ia akan masuk ke nota penyampai PowerPoint.',{n:Object.keys(S.slides).length}));setTimeout(()=>$('#scView').scrollIntoView({behavior:'smooth',block:'start'}),100)};
+{const _s4=showTab;showTab=function(t){_s4(t);if(t==='slide')scRender()}}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}

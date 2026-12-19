@@ -479,3 +479,4 @@ details.evcat{border:1.5px solid #e3e6f7;border-radius:12px;padding:8px 12px;mar
 details.evcat>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;list-style:none}
 details.evcat>summary::-webkit-details-marker{display:none}
 details.evcat[open]>summary{margin-bottom:6px}
+.scrip{white-space:pre-wrap;font-size:13px;line-height:1.55;margin:6px 0 2px}

@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=70">
+<link rel="stylesheet" href="css/style.css?v=71">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -271,6 +271,15 @@
       <h4>3. Muat turun</h4>
       <button class="sbtn pri" id="slGo" style="width:100%;min-height:48px;font-size:16px">⬇️ Muat turun PowerPoint (.pptx)</button>
       <p class="pnote" style="margin-top:8px" data-en="Want your own PowerPoint theme? Open the file in PowerPoint, then &lt;b&gt;Design&lt;/b&gt; → choose a theme or &lt;b&gt;Designer&lt;/b&gt;. In Google Slides: &lt;b&gt;Theme&lt;/b&gt; → &lt;b&gt;Import theme&lt;/b&gt;.">Nak guna tema PowerPoint anda sendiri? Buka fail di PowerPoint, kemudian <b>Design</b> → pilih tema atau <b>Designer</b>. Di Google Slides: <b>Tema</b> → <b>Import tema</b>.</p>
+      <h4>4. 🎤 Skrip pembentangan (pilihan)</h4>
+      <p class="pnote">AI tulis skrip untuk dicakap bagi setiap slide, ikut tempoh pembentangan anda. Skrip masuk ke nota penyampai PowerPoint.</p>
+      <div class="f2"><div class="f"><label for="scMin">Tempoh</label><select id="scMin"><option value="3">3 minit</option><option value="5" selected>5 minit</option><option value="7">7 minit</option><option value="10">10 minit</option><option value="15">15 minit</option></select></div><div class="f"><label for="scTone">Gaya</label><select id="scTone"><option value="formal">Formal akademik</option><option value="santai">Santai tapi sopan</option></select></div></div>
+      <div class="f"><label for="scLang">Bahasa skrip</label><select id="scLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div>
+      <p class="pnote"><b>a.</b> Tekan satu AI dan hantar di sana.</p>
+      <div class="row aibtns"><a class="sbtn pri aiScr" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiScr" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiScr" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiScr" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
+      <p class="pnote" style="margin-top:10px"><b>b.</b> Salin jawapan AI, kembali ke sini, kemudian tekan:</p>
+      <button class="sbtn pri" type="button" id="scPaste" style="width:100%">📋 Tampal skrip</button>
+      <div id="scView"></div>
       <details class="advopt" id="slAiBox"><summary>✨ Nak poin lebih ringkas? Guna AI (pilihan)</summary>
         <p class="pnote">Slide automatik ambil ayat pertama setiap perenggan. AI pula boleh ringkaskan seluruh assignment jadi bilangan slide yang anda pilih.</p>
         <div class="f2"><div class="f"><label for="slN">Berapa slide anda nak?</label><select id="slN"><option>6</option><option selected>8</option><option>10</option><option>12</option><option>15</option></select></div><div class="f"><label for="slLang">Bahasa jawapan</label><select id="slLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
@@ -368,10 +377,10 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=70"></script>
-<script src="js/config.js?v=70"></script>
+<script src="js/i18n.js?v=71"></script>
+<script src="js/config.js?v=71"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=70"></script>
-<script src="js/app.js?v=70"></script>
+<script src="js/account.js?v=71"></script>
+<script src="js/app.js?v=71"></script>
 </body>
 </html>
