@@ -491,3 +491,5 @@ details.evcat[open]>summary{margin-bottom:6px}
 .dtres{border:1px solid var(--line,#dde3ea);border-radius:12px;padding:10px;margin:6px 0 10px;overflow-x:auto;background:#fff}
 .dtt{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}.dtt th{border-top:1.5px solid #222;border-bottom:1px solid #222;text-align:left;padding:5px 6px;font-weight:600}.dtt td{padding:4px 6px;border:0}.dtt tr:last-child td{border-bottom:1.5px solid #222}
 .dtsub{margin:6px 0 2px;font-size:13px}.dtint{font-size:14px;line-height:1.55;background:#f6f9ff;border-left:3px solid var(--acc,#2563eb);padding:8px 10px;border-radius:6px;margin:6px 0 0}
+
+.olAdd{display:grid;gap:8px;margin-top:12px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}.olAdd .inp{width:100%;min-height:42px;padding:6px 10px;font-size:15px}.olAdd select.inp{width:auto;flex:1}.olAdd .sbtn{flex:none;min-width:96px}
