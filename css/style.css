@@ -301,3 +301,4 @@ a.sbtn.pri{color:#fff}
 .adev{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:13px}
 .adev span{background:var(--bg);border-radius:8px;padding:5px 8px}
 .atabs{flex-wrap:wrap}
+.sbtn.wa{background:#25d366;border-color:#25d366;color:#08331a}

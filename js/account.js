@@ -23,6 +23,13 @@ function deviceInfo() {
   const br = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Browser';
   return { id, kind, label: `${br} · ${os}`.trim() };
 }
+const waNum = ph => { let d = String(ph || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0')) d = '6' + d; else if (!d.startsWith('6')) d = '60' + d; return d.length >= 10 ? d : ''; };
+const appUrl = () => (location.origin + location.pathname).replace(/index\.html$/, '');
+function buyerWa(u, uid) {
+  const n = waNum(u?.phone); if (!n) return '';
+  const msg = T('Hai {n}, bayaran AssignMate anda (no. rujukan {r}) sudah disahkan ✅. Akaun anda kini aktif. Log masuk di {u} dan selamat menulis! Lesen: 1 komputer + 1 telefon.', { n: u.full_name || '', r: refCode(uid), u: appUrl() });
+  return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+}
 const kindName = k => T(k === 'telefon' ? 'telefon' : 'komputer');
 const fmtDate = d => new Date(d).toLocaleString(window.AM_LANG?.() === 'en' ? 'en-GB' : 'ms-MY', { dateStyle: 'medium', timeStyle: 'short' });
 function errText(e) {
@@ -145,7 +152,7 @@ function renderAuth() {
     <form id="authForm" novalidate>
       ${L ? '' : `<div class="f"><label for="aName">${T('Nama penuh')}</label><input id="aName" autocomplete="name" required></div>`}
       <div class="f"><label for="aEmail">${T('E-mel')}</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" required></div>
-      ${L ? '' : `<div class="f"><label for="aPhone">${T('No. telefon (pilihan)')}</label><input id="aPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0123456789"></div>`}
+      ${L ? '' : `<div class="f"><label for="aPhone">${T('No. telefon (WhatsApp)')}</label><input id="aPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0123456789"></div>`}
       <div class="f"><label for="aPass">${T('Kata laluan')}</label><input id="aPass" type="password" autocomplete="${L ? 'current-password' : 'new-password'}" minlength="6" required>
         ${L ? '' : `<small class="amuted">${T('Sekurang-kurangnya 6 aksara.')}</small>`}</div>
       ${L ? '' : `<div class="f"><label for="aRef">${T('Kod rujukan (pilihan)')}</label><input id="aRef" autocomplete="off"></div>`}
@@ -163,6 +170,7 @@ function renderAuth() {
     Object.assign(state.form, { email: v('aEmail').trim(), password: v('aPass'), ...(L ? {} : { full_name: v('aName').trim(), phone: v('aPhone').trim(), referral: v('aRef').trim() }) });
     const { email, password, full_name = '', phone = '', referral = '' } = state.form;
     if (!L && !full_name) { setMsg(T('Sila isi nama penuh.')); return renderAuth(); }
+    if (!L && !waNum(phone)) { setMsg(T('Sila isi no. telefon WhatsApp yang sah, cth 0123456789.')); return renderAuth(); }
     if (!email || !password) { setMsg(T('Sila isi e-mel dan kata laluan.')); return renderAuth(); }
     state.busy = true; setMsg(''); renderAuth();
     try {
@@ -285,7 +293,8 @@ async function renderAdmin() {
       <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}${u.referral ? ' · ' + T('Rujukan') + ': ' + esc(u.referral) : ''}</div>
       <div class="amuted small">${esc(fmtDate(p.created_at))} · ${esc(C.PRICE || 'RM10')}</div>
       <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rc="${esc(p.receipt_path)}">${T('Lihat resit')}</button>
-      ${p.status === 'pending' ? `<button class="sbtn sm pri" data-ok="${p.id}">${T('Sahkan')}</button><button class="sbtn sm" data-no="${p.id}">${T('Tolak')}</button>` : ''}</div>
+      ${p.status === 'pending' ? `<button class="sbtn sm pri" data-ok="${p.id}">${T('Sahkan')}</button><button class="sbtn sm" data-no="${p.id}">${T('Tolak')}</button>` : ''}
+      ${p.status === 'approved' && buyerWa(u, p.user_id) ? `<a class="sbtn sm wa" href="${esc(buyerWa(u, p.user_id))}" target="_blank" rel="noopener">${T('WhatsApp pembeli')}</a>` : ''}</div>
     </div>` }).join('') : `<p class="amuted center">${state.adminFilter === 'pending' ? T('Tiada resit yang menunggu. 🎉') : T('Belum ada bayaran.')}</p>`}
     <p style="margin-top:16px"><a class="sbtn abig" href="#studio">${T('Buka studio →')}</a></p>
   </div>`);
@@ -307,9 +316,16 @@ async function renderAdmin() {
       $('#rvY').onclick = async () => {
         $('#rvY').disabled = true;
         const { error } = await sb.rpc('am_review_payment', { p_id: Number(id), p_approve: ok });
-        box.hidden = true;
-        if (error) { adminData.err = error; } else { adminData = null; }
-        renderAdmin();
+        const pay = adminData.pays.find(x => String(x.id) === String(id)), u = pay ? (adminData.profs.find(x => x.id === pay.user_id) || {}) : {};
+        if (error) { box.hidden = true; adminData.err = error; return renderAdmin(); }
+        adminData = null; renderAdmin();
+        if (ok) {
+          const wa = pay ? buyerWa(u, pay.user_id) : '';
+          box.innerHTML = `<div class="center"><div class="abadge ok">✓</div><h3>${T('Bayaran disahkan. Akaun {n} kini aktif.', { n: esc(u.full_name || '') })}</h3>
+            ${wa ? `<p class="amuted">${T('Beritahu pembeli melalui WhatsApp:')}</p><a class="sbtn pri abig wa" href="${esc(wa)}" target="_blank" rel="noopener" id="waGo">${T('WhatsApp pembeli')}</a>` : `<p class="amuted">${T('Pembeli ini tiada no. telefon yang sah.')}</p>`}
+            <button class="sbtn abig" id="rvX">${T('Tutup')}</button></div>`;
+          $('#rvX').onclick = () => box.hidden = true; const g = $('#waGo'); if (g) g.addEventListener('click', () => setTimeout(() => box.hidden = true, 300));
+        } else box.hidden = true;
       };
     }
   };
