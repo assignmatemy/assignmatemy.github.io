@@ -61,4 +61,5 @@ window.AM_DICT={
 ,"{k} ditambah. Tekan Buat asal jika tersilap.":"{k} added. Tap Undo if it was a mistake.","Jadual ditambah. Tekan Buat asal jika tersilap.":"Table added. Tap Undo if it was a mistake."
 ,"Tukar alat ▾":"Switch tool ▾"
 ,"Mod Mudah: {n} alat utama sahaja":"Simple mode: {n} main tools only","Tunjuk semua {n} alat":"Show all {n} tools","Mod Penuh: semua {n} alat ditunjuk":"Full mode: all {n} tools shown","Tunjuk alat utama sahaja":"Show main tools only"
+,"Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.":"Device storage is nearly full. Your work is still saved to your account, but delete old documents or large images so it is also saved on this device."
 };

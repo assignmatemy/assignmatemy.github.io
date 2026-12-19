@@ -1,7 +1,7 @@
 /* AssignMate — studio penulisan tugasan (BM/EN). Tiada build step: fail ini dimuat terus oleh index.html. */
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!LS._warned&&/quota|exceed/i.test(e.name+e.message)){LS._warned=1;setTimeout(()=>window.AM_T&&document.dispatchEvent(new CustomEvent('am-full')),0)}return false}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
@@ -161,6 +161,33 @@ function cleanImport(html){const t=document.createElement('template');t.innerHTM
  R.querySelectorAll('p').forEach(p=>{if(!p.textContent.trim()&&!p.querySelector('img'))p.remove()});
  R.querySelectorAll('p').forEach(p=>{const m=p.textContent.match(/^\s*(Jadual|Rajah|Table|Figure)\s+\d+(?!\.\d)\s*[:.\u2013-]\s*(.*)$/i);if(!m||p.closest('table'))return;const k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();p.className='cap';p.dataset.k=k;p.innerHTML=`<span class="capn" contenteditable="false">${esc(k)}:</span> ${esc(m[2])}`});
  const d=document.createElement('div');d.append(R);return d.innerHTML}
+function cleanPaste(html){const t=document.createElement('template');t.innerHTML=html.replace(/<!--[\s\S]*?-->/g,'');const R=t.content,KEEP=/^(cite|cap|capn)$/;
+ R.querySelectorAll('script,style,iframe,object,embed,link,meta,title,o\\:p,xml,form,input,button,select,textarea').forEach(n=>n.remove());
+ R.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{const k=a.name;if(k==='class'){const c=[...n.classList].filter(x=>KEEP.test(x));c.length?n.setAttribute('class',c.join(' ')):n.removeAttribute('class')}else if(!/^(href|src|alt|colspan|rowspan|data-ids|data-k|contenteditable)$/.test(k))n.removeAttribute(k)});
+  if(n.tagName==='A'&&!/^https?:/i.test(n.getAttribute('href')||''))n.removeAttribute('href');if(n.tagName==='IMG'&&!/^(data:image\/|https:)/i.test(n.getAttribute('src')||''))n.remove()});
+ R.querySelectorAll('span:not(.cite):not(.capn),font,o\\:p,section,article,main,header,footer').forEach(n=>n.replaceWith(...n.childNodes));
+ R.querySelectorAll('h1,h2,h3').forEach(h=>{if(!h.textContent.trim())h.remove()});R.querySelectorAll('h4,h5,h6').forEach(n=>{const p=document.createElement('p'),b=document.createElement('b');b.append(...n.childNodes);p.append(b);n.replaceWith(p)});
+ const d=document.createElement('div');d.append(R);return d.innerHTML.trim()}
+function pasteFrag(html){const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return false;const r=s.getRangeAt(0);r.deleteContents();
+ const box=document.createElement('div');box.innerHTML=html;const BL=/^(P|H1|H2|H3|UL|OL|TABLE|BLOCKQUOTE|DIV|PRE)$/;
+ const kids=[...box.childNodes];let last=null;const caretAfter=n=>{const q=document.createRange();if(n.nodeType===1&&BL.test(n.tagName)){q.selectNodeContents(n);q.collapse(false)}else{q.setStartAfter(n);q.collapse(true)}s.removeAllRanges();s.addRange(q)};
+ if(!kids.some(n=>n.nodeType===1&&BL.test(n.tagName))){const f=document.createDocumentFragment();kids.forEach(n=>f.appendChild(n));last=f.lastChild;if(!last)return true;r.insertNode(f);caretAfter(last);return true}
+ let blk=r.startContainer;while(blk&&blk.parentNode!==ed)blk=blk.parentNode;
+ // group loose inline nodes into paragraphs
+ const groups=[];let run=null;kids.forEach(n=>{if(n.nodeType===1&&BL.test(n.tagName)){run=null;groups.push(n)}else{if(n.nodeType===3&&!n.textContent.trim()&&!run)return;if(!run){run=document.createElement('p');groups.push(run)}run.appendChild(n)}});
+ if(!blk||!BL.test(blk.tagName)||blk.tagName==='TABLE'){const ref=blk||null;groups.forEach(g=>ed.insertBefore(g,ref?ref.nextSibling:null)),last=groups[groups.length-1];caretAfter(last);return true}
+ const tail=document.createRange();tail.setStart(r.startContainer,r.startOffset);tail.setEnd(blk,blk.childNodes.length);const tf=tail.extractContents();const nb=blk.cloneNode(false);nb.appendChild(tf);
+ let first=groups[0],at=blk;if(first&&first.tagName==='P'&&blk.tagName==='P'){blk.append(...first.childNodes);groups.shift()}
+ groups.forEach(g=>{at.after(g);at=g});last=at;
+ const hasTail=nb.textContent.trim()||nb.querySelector('img,.cite');const mk=document.createTextNode('');
+ if(hasTail&&last.tagName==='P'){last.appendChild(mk);last.append(...nb.childNodes)}else{(last.nodeType===1&&BL.test(last.tagName)&&last.tagName!=='TABLE'?last:at).appendChild?.(mk);if(hasTail)at.after(nb)}
+ if(!blk.textContent.trim()&&!blk.querySelector('img,.cite')&&blk!==last)blk.remove();
+ if(mk.parentNode){const q=document.createRange();q.setStartAfter(mk);q.collapse(true);s.removeAllRanges();s.addRange(q)}else caretAfter(last);
+ return true}
+ed.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;const html=cd.getData('text/html'),txt=cd.getData('text/plain');if(!html&&!txt)return;e.preventDefault();snapDocHist();
+ const inCap=(()=>{const s=getSelection();const n=s.anchorNode;return !!(n&&(n.nodeType===1?n:n.parentElement)?.closest('.cap,h1,h2,h3,td,th'))})();
+ if(html&&!inCap){const c=cleanPaste(html);if(c&&pasteFrag(c)){changed();return}}
+ document.execCommand('insertText',false,txt||'');changed()});
 function shrinkImg(ct,b64){return new Promise(ok=>{const im=new Image();im.onload=()=>{const max=1200,sc=Math.min(1,max/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>ok(`data:${ct};base64,${b64}`);im.src=`data:${ct};base64,${b64}`})}
 $('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  if(f.size>15*1024*1024){toast(T('Fail terlalu besar. Maksimum 15 MB.'));return}
@@ -1202,6 +1229,7 @@ TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, 
  const _s6=showTab;showTab=function(t){_s6(t);tbFill(t);if(tbReady){P.classList.add('tcol');P.scrollTop=0}};
  $('#tbSwitch').onclick=()=>{P.classList.remove('tcol');P.scrollTop=0;setTimeout(()=>$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest'}),50)};
  tbFill(curTab||'refs');document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>tbFill(curTab),30)})}
+document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.')));
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
