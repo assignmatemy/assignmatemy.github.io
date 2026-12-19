@@ -130,7 +130,7 @@ begin
     update public.am_devices set last_seen = now(), label = left(p_label, 80) where user_id = uid and device_id = p_device;
     return 'ok';
   end if;
-  if not public.am_is_admin() and exists (select 1 from public.am_devices where user_id = uid and kind = p_kind) then
+  if not public.am_is_admin() and (select count(*) from public.am_devices where user_id = uid) >= 2 then
     return 'limit';
   end if;
   insert into public.am_devices (user_id, device_id, kind, label) values (uid, left(p_device, 64), p_kind, left(p_label, 80));

@@ -27,7 +27,7 @@ const waNum = ph => { let d = String(ph || '').replace(/\D/g, ''); if (!d) retur
 const appUrl = () => (location.origin + location.pathname).replace(/index\.html$/, '');
 function buyerWa(u, uid) {
   const n = waNum(u?.phone); if (!n) return '';
-  const msg = T('Hai {n}, bayaran AssignMate anda (no. rujukan {r}) sudah disahkan ✅. Akaun anda kini aktif. Log masuk di {u} dan selamat menulis! Lesen: 1 komputer + 1 telefon.', { n: u.full_name || '', r: refCode(uid), u: appUrl() });
+  const msg = T('Hai {n}, bayaran AssignMate anda (no. rujukan {r}) sudah disahkan ✅. Akaun anda kini aktif. Log masuk di {u} dan selamat menulis! Lesen: 2 peranti.', { n: u.full_name || '', r: refCode(uid), u: appUrl() });
   return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
 }
 const kindName = k => T(k === 'telefon' ? 'telefon' : 'komputer');
@@ -156,7 +156,7 @@ function renderAuth() {
       <div class="f"><label for="aPass">${T('Kata laluan')}</label><input id="aPass" type="password" autocomplete="${L ? 'current-password' : 'new-password'}" minlength="6" required>
         ${L ? '' : `<small class="amuted">${T('Sekurang-kurangnya 6 aksara.')}</small>`}</div>
       ${L ? '' : `<div class="f"><label for="aRef">${T('Kod rujukan (pilihan)')}</label><input id="aRef" autocomplete="off"></div>`}
-      ${L ? '' : `<p class="amuted small">${T('Lesen untuk seorang pengguna: 1 komputer dan 1 telefon. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>`}
+      ${L ? '' : `<p class="amuted small">${T('Lesen untuk seorang pengguna, boleh digunakan pada 2 peranti. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>`}
       <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : (L ? T('Log masuk') : T('Daftar & teruskan ke bayaran'))}</button>
     </form>
     ${L ? `<p class="amuted small">${T('Lupa kata laluan? Hubungi admin untuk set semula.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya terlupa kata laluan akaun saya. E-mel saya: '))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</p>` : ''}
@@ -204,7 +204,7 @@ function renderPay() {
     : `<h2>${T('Bayar sekali, guna selamanya')}</h2>
       ${rejected ? `<div class="amsg">${T('Bayaran sebelum ini tidak dapat disahkan. Sila semak resit dan muat naik semula.')}</div>` : ''}
       <div class="aprice">${esc(C.PRICE || 'RM10')}<span>${T('sekali bayar')}</span></div>
-      <p class="amuted small">${T('Lesen untuk seorang pengguna: 1 komputer dan 1 telefon. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>
+      <p class="amuted small">${T('Lesen untuk seorang pengguna, boleh digunakan pada 2 peranti. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>
       <div class="aref"><span>${T('No. rujukan anda')}</span><b id="refTxt">${refCode(state.user.id)}</b><button class="sbtn sm" id="refCopy" type="button">${T('Salin')}</button></div>
       <ol class="asteps">
         <li>${T('Imbas QR di bawah dengan app bank atau e-wallet anda')}</li>
@@ -244,10 +244,10 @@ function renderPay() {
 }
 
 function renderBlocked() {
-  const k = kindName(state.blockedKind), wa = C.WHATSAPP ? `https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya {e} (no. rujukan {r}). Saya tukar {k} baharu dan perlukan reset peranti. Terima kasih.', { e: state.user.email, r: refCode(state.user.id), k }))}` : '';
+  const k = kindName(state.blockedKind), wa = C.WHATSAPP ? `https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya {e} (no. rujukan {r}). Saya perlukan reset peranti kerana tukar peranti baharu. Terima kasih.', { e: state.user.email, r: refCode(state.user.id) }))}` : '';
   shell(`<div class="acard center"><div class="abadge wait">📱</div><h2>${T('Had peranti dicapai')}</h2>
-    <p>${T('Akaun ini sudah digunakan pada {k} lain. Setiap lesen AssignMate boleh digunakan pada 1 komputer dan 1 telefon.', { k })}</p>
-    <p class="amuted small">${T('Tukar {k} baharu? Hubungi admin untuk reset peranti.', { k })}</p>
+    <p>${T('Akaun ini sudah digunakan pada 2 peranti lain. Setiap lesen AssignMate boleh digunakan pada 2 peranti sahaja.')}</p>
+    <p class="amuted small">${T('Tukar telefon atau komputer baharu? Hubungi admin untuk reset peranti.')}</p>
     ${wa ? `<a class="sbtn pri abig" href="${wa}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}
     <button class="sbtn abig" data-logout>${T('Log keluar')}</button></div>`);
 }
@@ -303,7 +303,7 @@ async function renderAdmin() {
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { state.adminFilter = b.dataset.f; renderAdmin(); });
   document.querySelectorAll('[data-rst]').forEach(b => b.onclick = () => {
     const box = $('#accModal'); box.hidden = false;
-    box.innerHTML = `<div><h3>${T('Reset semua peranti pengguna ini?')}</h3><p class="amuted">${T('Pengguna boleh log masuk semula pada 1 komputer dan 1 telefon baharu.')}</p><div class="row" style="margin-top:14px"><button class="sbtn pri" id="rsY">${T('Reset peranti')}</button><button class="sbtn" id="rsN">${T('Batal')}</button></div></div>`;
+    box.innerHTML = `<div><h3>${T('Reset semua peranti pengguna ini?')}</h3><p class="amuted">${T('Pengguna boleh log masuk semula pada 2 peranti baharu.')}</p><div class="row" style="margin-top:14px"><button class="sbtn pri" id="rsY">${T('Reset peranti')}</button><button class="sbtn" id="rsN">${T('Batal')}</button></div></div>`;
     $('#rsN').onclick = () => box.hidden = true;
     $('#rsY').onclick = async () => { $('#rsY').disabled = true; const { error } = await sb.rpc('am_reset_devices', { p_user: b.dataset.rst }); box.hidden = true; if (error) adminData.err = error; else adminData = null; renderAdmin(); };
   });
