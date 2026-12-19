@@ -376,7 +376,7 @@ body.simple #tabs button.adv:not(.on){display:none}
 body.simple .tb .adv{display:none}
 #docBtn{display:none}
 @media(min-width:1101px){
- body.simple #docBtn{display:inline-flex}
+ body.simple #docBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
  body.simple .grid{grid-template-columns:minmax(0,1fr) 370px}
  body.simple .side{position:fixed;top:76px;bottom:16px;left:12px;width:300px;z-index:40;overflow:auto;transform:translateX(-115%);transition:transform .22s}
  body.simple .side.open{transform:none}
