@@ -140,9 +140,17 @@ $('#docTitle').addEventListener('input',dirty);
 
 /* ---------- docs list ---------- */
 function words(t){return t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu)||[]}
-function renderDocs(){$('#docList').innerHTML=docs.slice().sort((a,b)=>b.updated-a.updated).map(d=>`<div class="dli${d.id===doc.id?' on':''}"><button class="dgo" data-id="${esc(d.id)}"><span class="dt">${esc(d.title)}</span><small>${d.id===doc.id?`<em>${T('Sedang dibuka')}</em> · `:''}${new Date(d.updated).toLocaleDateString(lang==='en'?'en-GB':'ms-MY')} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button><button class="dm" data-dm="${esc(d.id)}" aria-label="${T('Lagi')}">⋯</button></div>`).join('');
+let docQ='',docAll=false;
+function renderDocs(){const box=$('#docList'),fmt=t=>new Date(t).toLocaleDateString(lang==='en'?'en-GB':'ms-MY',{day:'numeric',month:'short'});
+ const all=docs.slice().sort((a,b)=>b.updated-a.updated),q=docQ.trim().toLowerCase(),list=q?all.filter(d=>(d.title||'').toLowerCase().includes(q)):all,LIM=5,show=q||docAll?list:list.slice(0,LIM);
+ if(!$('#docQ')&&all.length>LIM){box.insertAdjacentHTML('beforebegin',`<input id="docQ" class="inp docq" type="search" placeholder="${T('🔍 Cari dokumen…')}">`);$('#docQ').oninput=e=>{docQ=e.target.value;renderDocs()}}
+ if($('#docQ'))$('#docQ').hidden=all.length<=LIM;
+ box.innerHTML=show.map(d=>`<div class="dli${d.id===doc.id?' on':''}"><button class="dgo" data-id="${esc(d.id)}"><span class="dt">${esc(d.title)}</span><small>${d.id===doc.id?`<em>${T('Sedang dibuka')}</em> · `:''}${fmt(d.updated)} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button><button class="dm" data-dm="${esc(d.id)}" aria-label="${T('Lagi')}">⋯</button></div>`).join('')
+  +(q&&!list.length?`<p class="pnote">${T('Tiada dokumen bernama “{q}”.',{q:esc(docQ)})}</p>`:'')
+  +(!q&&list.length>LIM?`<button class="sbtn sm docmore" id="docMore">${docAll?T('Tunjuk 5 terbaru sahaja'):T('Lihat semua dokumen ({n})',{n:list.length})}</button>`:'');
  $$('#docList .dgo').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers()});
- $$('#docList .dm').forEach(b=>b.onclick=()=>docMenu(docs.find(d=>d.id===b.dataset.dm)))}
+ $$('#docList .dm').forEach(b=>b.onclick=()=>docMenu(docs.find(d=>d.id===b.dataset.dm)));
+ if($('#docMore'))$('#docMore').onclick=()=>{docAll=!docAll;renderDocs()}}
 function docMenu(d){if(!d)return;modal(`<h3>${esc(d.title)}</h3><div style="display:grid;gap:8px;margin-top:10px">${d.id!==doc.id?`<button class="sbtn pri" data-dmx="open">${T('Buka')}</button>`:''}<button class="sbtn" data-dmx="dup">📄 ${T('Buat salinan')}</button><button class="sbtn" data-dmx="del" style="color:var(--acc)">🗑️ ${T('Padam dokumen ini')}</button><button class="sbtn" data-dmx="x">${T('Batal')}</button></div>`,b=>b.querySelectorAll('[data-dmx]').forEach(x=>x.onclick=()=>{const v=x.dataset.dmx;closeModal();if(v==='x')return;if(d.id!==doc.id){save();load(d)}if(v==='dup')$('#dupDoc').click();else if(v==='del')$('#delDoc').click();else closeDrawers()}))}
 function cleanImport(html){const t=document.createElement('template');t.innerHTML=html;const R=t.content;
  R.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(n=>n.remove());
