@@ -85,10 +85,10 @@ async function syncDown() {
   window.AM_APP?.setKey(key);
   const { data, error } = await sb.from('am_documents').select('data');
   if (!error) window.AM_APP?.merge(data);
-  // hantar dokumen tempatan yang belum ada di awan
-  const remote = new Set((data || []).map(r => r.data?.id));
+  // hantar dokumen tempatan yang belum ada di awan, atau yang lebih baharu (diedit semasa luar talian)
+  const remote = new Map((data || []).map(r => [r.data?.id, r.data?.updated || 0]));
   const gone = window.AM_APP?.gone?.() || new Set();
-  (window.AM_APP?.all() || []).filter(d => !remote.has(d.id) && !d.demo && !gone.has(d.id) && !d.deleted).forEach(d => push(d, true));
+  (window.AM_APP?.all() || []).filter(d => !d.demo && !gone.has(d.id) && !d.deleted && (!remote.has(d.id) || (d.updated || 0) > remote.get(d.id))).forEach(d => push(d, true));
 }
 const timers = {};
 function push(doc, now) {
