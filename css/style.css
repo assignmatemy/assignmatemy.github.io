@@ -420,3 +420,10 @@ details.advopt[open]>summary{margin-bottom:8px}
 .side{overflow-x:hidden}
 #docList button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;box-sizing:border-box}
 #docList button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ticket ul.tlist{padding:20px 26px 6px}
+.ticket ul.tlist li{padding-left:0}
+.ticket ul.tlist li::before{content:none!important}
+/* tiket harga: jangan warisi gaya bar atas studio (.top) */
+.ticket .top{display:block;height:auto;background:transparent;color:var(--deep);position:relative;top:auto;z-index:auto;padding:26px 28px 22px}
+.ticket .top .amt{font-size:64px}
