@@ -58,7 +58,8 @@ window.AM_APP={
  key(){return DK}
 };
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
-function load(d){doc=d;ed.innerHTML=d.html;$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
+function unnest(){ed.querySelectorAll('td table,th table').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
+function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
 function save(){doc.html=ed.innerHTML;doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
@@ -388,7 +389,8 @@ function litMatrix(){if(!doc.refs.length){toast(T('Tambah rujukan dahulu'));retu
  const en=lang==='en',Hd=en?['No.','Author (Year)','Title','Objective','Methodology','Findings']:['Bil.','Pengarang (Tahun)','Tajuk','Objektif','Metodologi','Dapatan'];
  const t=document.createElement('table');
  t.innerHTML=`<tr>${Hd.map(h=>`<th>${h}</th>`).join('')}</tr>`+doc.refs.map((r,i)=>`<tr><td>${i+1}</td><td><span class="cite" contenteditable="false" data-ids="${esc(r.id)}"></span></td><td>${esc(r.title||'')}</td><td><br></td><td><br></td><td><br></td></tr>`).join('');
- insertNode(t);const cap=document.createElement('p');cap.className='cap';cap.dataset.k=T('Jadual');cap.innerHTML=`<span class="capn" contenteditable="false">${esc(T('Jadual'))}:</span> ${esc(T('Sorotan literatur'))}`;t.after(cap);changed();closeDrawers();
+ restore();const sel=getSelection();let top=sel.rangeCount&&ed.contains(sel.anchorNode)?sel.anchorNode:null;while(top&&top.parentNode!==ed)top=top.parentNode;
+ if(top)top.after(t);else ed.appendChild(t);const cap=document.createElement('p');cap.className='cap';cap.dataset.k=T('Jadual');cap.innerHTML=`<span class="capn" contenteditable="false">${esc(T('Jadual'))}:</span> ${esc(T('Sorotan literatur'))}`;t.after(cap);changed();closeDrawers();
  toast(T('Jadual dimasukkan. Isi Objektif, Metodologi dan Dapatan, atau guna tab Jurnal → "Untuk jadual sorotan literatur".'))}
 $('#matBtn').onmousedown=e=>e.preventDefault();$('#matBtn').onclick=litMatrix;
 
