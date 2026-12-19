@@ -591,14 +591,49 @@ const TOUR=[
 ['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
 ['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
 ['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu, pilih templat (tugasan, laporan, tesis 5 bab) atau buka fail Word yang dah ditulis.'],
-['🧰','Alat','Tekan Alat untuk rujukan & sitasi, cari jurnal, ringkas jurnal PDF, semak gaya AI, baiki ayat, rephrase dan cadangan. Setiap alat ada kotak Cara guna.'],
-['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.doc) untuk muat turun. Tekan ? di atas untuk lihat panduan ini semula.']];
+['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: sorot (highlight) ayat dalam dokumen, dan butang Tulis semula, Terangkan, Cari rujukan dan Buang klise akan keluar.'],
+['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.docx) untuk muat turun. Tak pasti nak buat apa? Tekan ? di atas atau ✨ Apa nak buat? untuk menu langkah demi langkah.']];
 function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
  modal(`<div class="tour"><div class="tico">${ic}</div><div class="pnote">${i+1} / ${TOUR.length}</div><h3>${T(h)}</h3><p>${T(d)}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="sbtn" id="tBack">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri" id="tNext">${T(last?'Mula menulis ✍️':'Seterusnya →')}</button></div></div>`,b=>{
   b.querySelector('#tBack').onclick=()=>{if(i)tour(i-1);else{closeModal();LS.set('am.tour',1)}};
   b.querySelector('#tNext').onclick=()=>{if(last){closeModal();LS.set('am.tour',1)}else tour(i+1)}})}
-$('#helpBtn').onclick=()=>tour(0);
 
+
+/* ---------- mudah untuk pengguna baharu: penerangan tab, menu "Apa nak buat?", bar teks dipilih ---------- */
+const TABDESC={refs:'Senarai sumber anda. Tekan Sitasi untuk letak (Pengarang, Tahun) dalam ayat.',search:'Cari jurnal dan buku untuk topik atau ayat anda, kemudian tambah ke senarai rujukan.',jur:'Muat naik PDF jurnal untuk diringkaskan oleh AI, atau semak ayat anda terlalu sama dengan jurnal.',idea:'Buntu? Dapatkan idea dan rangka untuk bahagian yang anda sedang tulis.',kuliah:'Tak faham sesuatu topik? AI terangkan dalam bahasa paling mudah, siap kuiz.',slide:'Tukar assignment anda jadi slide PowerPoint untuk pembentangan.',ai:'Skor 0 hingga 100: berapa banyak tulisan anda nampak macam ditulis AI. Rendah = bagus.',nat:'Buang frasa klise secara automatik, contohnya "Dalam era globalisasi ini".',reph:'Tulis semula ayat dengan AI percuma: sorot ayat, tekan AI, tampal jawapan, ganti.',sug:'Cadangan untuk ayat panjang, bahasa tak formal dan tatabahasa English.'};
+function openTool(t){showTab(t);if(innerWidth<900){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
+const _st=showTab;showTab=function(t){_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
+$('#tabDesc').textContent=T(TABDESC[curTab]||'');
+const HUB=[
+ ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{openTool('refs');toast(T('Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan.'))}],
+ ['🔎','Cari jurnal atau buku','Cari sumber untuk topik anda',()=>{openTool('search');setTimeout(()=>$('#sQ').focus(),200)}],
+ ['✏️','Tulis semula ayat','Rephrase dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Sorot ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
+ ['🧹','Buang frasa klise','Buat tulisan lebih natural',()=>openTool('nat')],
+ ['📊','Semak skor gaya AI','Tengok bahagian yang nampak macam AI',()=>openTool('ai')],
+ ['📄','Ringkas jurnal PDF','Muat naik PDF, dapat ringkasan',()=>openTool('jur')],
+ ['🧭','Apa nak tulis seterusnya?','Idea dan rangka bila buntu',()=>openTool('idea')],
+ ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
+ ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
+ ['🔤','Semak tatabahasa English','Cari kesalahan grammar',()=>{openTool('sug');setTimeout(()=>$('#gBtn').scrollIntoView({behavior:'smooth',block:'center'}),250)}],
+ ['📂','Buka fail Word saya','Sambung assignment yang dah ditulis',()=>$('#openFile').click()],
+ ['🗂️','Mula assignment baharu','Templat tugasan, laporan, tesis 5 bab',()=>$('#tplBtn').click()],
+ ['📤','Muat turun Word','Siap? Eksport untuk dihantar',()=>{$('#expMenu').hidden=false;$('#expBtn').scrollIntoView({block:'nearest'})}]];
+function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">${T('Pilih satu. AssignMate akan bawa anda ke tempat yang betul.')}</p><div class="hub">${HUB.map(([ic,t,d],i)=>`<button type="button" class="hubi" data-h="${i}"><span class="hic">${ic}</span><span><b>${T(t)}</b><small>${T(d)}</small></span></button>`).join('')}</div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="hubTour">${T('Lawatan ringkas')}</button><button class="sbtn" id="hubX">${T('Tutup')}</button></div>`,b=>{
+ b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{closeModal();HUB[x.dataset.h][3]()});b.querySelector('#hubX').onclick=closeModal;b.querySelector('#hubTour').onclick=()=>tour(0)})}
+$('#hubBtn').onclick=hub;$('#helpBtn').onclick=hub;
+/* bar bila teks disorot */
+const selBar=$('#selBar');let selT;
+function selUpdate(){const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden;
+ if(!ok){selBar.hidden=true;return}selBar.hidden=false;
+ if(innerWidth>=900){const r=s.getRangeAt(0).getBoundingClientRect(),w=selBar.offsetWidth||420;selBar.classList.remove('mob');selBar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';selBar.style.top=(r.top>70?r.top-52:r.bottom+10)+'px'}
+ else{selBar.classList.add('mob');selBar.style.left='';selBar.style.top=''}}
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(selUpdate,120)});
+addEventListener('scroll',()=>{if(!selBar.hidden)selUpdate()},true);
+selBar.querySelectorAll('[data-sa]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0).cloneRange(),tx=s.toString();savedRange=r.cloneRange();const a=b.dataset.sa;selBar.hidden=true;
+ if(a==='reph'){openTool('reph');rpRange=r;$('#rpIn').value=tx;buildPrompt();toast(T('Ayat dah masuk. Sekarang tekan satu AI (langkah 2).'))}
+ else if(a==='kuliah'){openTool('kuliah');$('#kuIn').value=tx;toast(T('Teks dah masuk. Pilih tahap, kemudian tekan satu AI.'))}
+ else if(a==='search'){openTool('search');$('#sMine').click()}
+ else if(a==='nat'){openTool('nat');$('#natSel').click()}}});
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}

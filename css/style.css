@@ -342,3 +342,18 @@ html,body{max-width:100%;overflow-x:hidden}
 
 .natok{background:#e3f8ee;color:#0d6b43;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin:6px 0 10px}
 #natRun:disabled{opacity:.45}
+
+/* pengguna baharu */
+.tabdesc{padding:8px 16px 10px;font-size:13px;line-height:1.4;color:#4a5080;background:var(--card);border-bottom:1px solid #e3e6f7}
+.tabdesc:empty{display:none}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:60vh;overflow:auto;padding:2px}
+.hubi{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #e3e6f7;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--deep);min-height:56px}
+.hubi:hover,.hubi:focus-visible{border-color:var(--blue);background:#f4f5ff}
+.hubi b{display:block;font-size:14px}.hubi small{display:block;font-size:12px;color:#5a6090;margin-top:2px}
+.hic{font-size:22px;flex:none;width:30px;text-align:center}
+.selbar{position:fixed;z-index:70;display:flex;gap:4px;align-items:center;background:var(--deep);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(16,20,54,.3)}
+.selbar .sbl{color:#b9bff2;font-size:12px;font-weight:700;padding:0 6px}
+.selbar button{border:0;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:36px;white-space:nowrap}
+.selbar button:hover,.selbar button:focus-visible{background:var(--blue)}
+.selbar.mob{left:8px;right:8px;bottom:150px;top:auto;overflow-x:auto;justify-content:flex-start}
+.selbar.mob .sbl{display:none}
