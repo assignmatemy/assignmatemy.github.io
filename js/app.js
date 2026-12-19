@@ -936,6 +936,9 @@ function appUndo(){if(!hist.length)return false;const h=hist.pop();ed.innerHTML=
 window.AM_UNDO=appUndo;
 function smartUndo(){if(hist.length&&progT>=typeT)return appUndo();restore();document.execCommand('undo',false,null);changed();return true}
 {const ub=document.querySelector('[data-cmd="undo"]');if(ub)ub.onclick=()=>smartUndo()}
+ed.addEventListener('beforeinput',e=>{if(!/^deleteContent/.test(e.inputType))return;const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode,cap=(n&&(n.nodeType===1?n:n.parentElement))?.closest?.('.cap');if(!cap||!ed.contains(cap))return;
+ const rest=[...cap.childNodes].filter(x=>!(x.classList&&x.classList.contains('capn'))).map(x=>x.textContent).join('').replace(/\u00a0/g,' ').trim();if(rest)return;
+ e.preventDefault();snapDocHist();const prev=cap.previousElementSibling;cap.remove();if(prev&&prev.tagName==='P'){const r=document.createRange();r.selectNodeContents(prev);r.collapse(false);s.removeAllRanges();s.addRange(r)}changed()});
 ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&hist.length&&progT>=typeT){e.preventDefault();appUndo()}});
 {const b0=beginMark;beginMark=function(c){snapDocHist();return b0(c)};
  const c0=cite;cite=function(...a){snapDocHist();return c0.apply(this,a)};
