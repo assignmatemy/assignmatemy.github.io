@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=71">
+<link rel="stylesheet" href="css/style.css?v=72">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -184,7 +184,7 @@
     <div class="tabwrap" id="tabwrap">
       <button class="tabarr l" id="tabL" type="button" aria-label="Tab sebelumnya">‹</button>
       <div class="tabs" id="tabs">
-      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur" class="adv">Jurnal</button><button data-t="idea" class="adv">Insight</button><button data-t="kuliah" class="adv">Kuliah</button><button data-t="slide" class="adv">Slide</button><button data-t="ai" class="adv">Semak AI</button><button data-t="reph">Rephrase</button><button data-t="proof">Semak ejaan</button><button data-t="eval">Nilai</button><button data-t="nat">Natural</button><button data-t="sug" class="adv">Cadangan</button>
+      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur" class="adv">Jurnal</button><button data-t="idea" class="adv">Insight</button><button data-t="kuliah" class="adv">Kuliah</button><button data-t="slide" class="adv">Slide</button><button data-t="ai" class="adv">Semak AI</button><button data-t="reph">Rephrase</button><button data-t="proof">Semak ejaan</button><button data-t="eval">Nilai</button><button data-t="nat">Natural</button><button data-t="data" class="adv">Analisis data</button><button data-t="sug" class="adv">Cadangan</button>
       </div>
       <button class="tabarr r" id="tabR" type="button" aria-label="Tab seterusnya">›</button>
     </div>
@@ -332,6 +332,25 @@
       <div class="row aibtns"><a class="sbtn pri aiEv" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiEv" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiEv" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiEv" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
       <button class="sbtn sm" id="evCopy" type="button" style="margin-top:8px">Salin arahan sahaja</button>
     </div>
+    <div class="pbody" id="p-data" hidden>
+      <div class="howto" data-en="&lt;b&gt;Data analysis (SPSS-style)&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Upload Excel or CSV data, for example Google Forms responses&lt;/li&gt;&lt;li&gt;Choose an analysis. Each one explains when to use it&lt;/li&gt;&lt;li&gt;Choose variables, tap &lt;b&gt;Run&lt;/b&gt;, then &lt;b&gt;Insert into document&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;"><b>Analisis data (ala SPSS)</b><ol><li>Muat naik data Excel atau CSV, contohnya jawapan Google Forms</li><li>Pilih analisis. Setiap satu ada penerangan bila nak guna</li><li>Pilih pemboleh ubah dan tekan <b>Jalankan</b>, kemudian <b>Masukkan ke dokumen</b></li></ol></div>
+      <label class="apick" for="dtFile" id="dtPick">📊 Muat naik data (Excel / CSV)</label><input type="file" id="dtFile" accept=".csv,.xlsx,.xls,text/csv" hidden>
+      <p class="pnote" style="margin-top:6px">Baris pertama mesti nama soalan atau pemboleh ubah. Data diproses dalam peranti anda sahaja dan tidak dihantar ke mana-mana.</p>
+      <div id="dtInfo"></div>
+      <div id="dtWork" hidden>
+        <details class="advopt" id="dtCompBox"><summary>➕ Buat skor min (gabung beberapa item)</summary>
+          <p class="pnote">Contohnya gabung S1 hingga S5 menjadi satu skor "Motivasi" untuk korelasi atau regresi.</p>
+          <div class="f"><label for="dtCompName">Nama skor baharu</label><input id="dtCompName" placeholder="cth: Motivasi"></div>
+          <div class="vlist" id="dtCompVars"></div>
+          <button class="sbtn sm pri" type="button" id="dtCompGo">Buat skor</button>
+        </details>
+        <h4>1. Pilih analisis</h4>
+        <div class="hub" id="dtTests" style="grid-template-columns:1fr"></div>
+        <div id="dtVars"></div>
+        <div id="dtRes"></div>
+      </div>
+      <p class="pnote" style="margin-top:12px">Semak keputusan sebelum melapor. AssignMate ialah alat bantuan pembelajaran; untuk model lanjutan (contohnya PLS-SEM), guna SmartPLS, jamovi atau JASP.</p>
+    </div>
     <div class="pbody" id="p-nat" hidden>
       <div class="howto" data-en="&lt;b&gt;How to use Natural Writing&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;Fix whole document&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Clichés become simpler wording. Citations and numbers stay untouched&lt;/li&gt;&lt;li&gt;Don&#x27;t like it? Tap &lt;b&gt;Undo&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;"><b>Cara guna Natural Writing</b><ol><li>Tekan <b>Baiki semua dokumen</b></li><li>Frasa klise ditukar kepada ayat yang lebih ringkas. Sitasi dan nombor tidak disentuh</li><li>Tak suka hasilnya? Tekan <b>Buat asal</b></li></ol></div>
       <div class="kv"><div><b id="natBefore">–</b><span>Skor sekarang</span></div><div><b id="natAfter" style="color:var(--ok)">–</b><span>Selepas dibaiki</span></div></div>
@@ -377,10 +396,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=71"></script>
-<script src="js/config.js?v=71"></script>
+<script src="js/i18n.js?v=72"></script>
+<script src="js/config.js?v=72"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=71"></script>
-<script src="js/app.js?v=71"></script>
+<script src="js/account.js?v=72"></script>
+<script src="js/stats.js?v=72"></script>
+<script src="js/app.js?v=72"></script>
 </body>
 </html>

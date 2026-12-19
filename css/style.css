@@ -480,3 +480,11 @@ details.evcat>summary{cursor:pointer;display:flex;justify-content:space-between;
 details.evcat>summary::-webkit-details-marker{display:none}
 details.evcat[open]>summary{margin-bottom:6px}
 .scrip{white-space:pre-wrap;font-size:13px;line-height:1.55;margin:6px 0 2px}
+
+/* analisis data */
+.vchips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}.vchip{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--soft,#eef2f7);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vchip.n{background:#e3f1ea;color:#1d6b45}.vchip.c{background:#eef0fb;color:#3b3f8f}
+.vlist{display:flex;flex-direction:column;gap:2px;max-height:210px;overflow:auto;border:1px solid var(--line,#dde3ea);border-radius:10px;padding:6px 8px;margin:4px 0 8px}.vlist label{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 2px;font-weight:400}
+#dtTests .hubi.on{outline:2px solid var(--acc,#2563eb);background:var(--soft,#eef4ff)}
+.dtres{border:1px solid var(--line,#dde3ea);border-radius:12px;padding:10px;margin:6px 0 10px;overflow-x:auto;background:#fff}
+.dtt{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}.dtt th{border-top:1.5px solid #222;border-bottom:1px solid #222;text-align:left;padding:5px 6px;font-weight:600}.dtt td{padding:4px 6px;border:0}.dtt tr:last-child td{border-bottom:1.5px solid #222}
+.dtsub{margin:6px 0 2px;font-size:13px}.dtint{font-size:14px;line-height:1.55;background:#f6f9ff;border-left:3px solid var(--acc,#2563eb);padding:8px 10px;border-radius:6px;margin:6px 0 0}
