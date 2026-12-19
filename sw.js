@@ -1,7 +1,7 @@
 /* AssignMate service worker: simpan fail app supaya boleh dibuka tanpa internet.
    Tukar VERSION setiap kali anda kemas kini fail supaya pengguna dapat versi baharu. */
-const VERSION = 'assignmate-v74';
-const SHELL = ['./', 'index.html', 'css/style.css?v=74', 'js/i18n.js?v=74', 'js/config.js?v=74', 'js/vendor/supabase-2.119.2.js', 'js/account.js?v=74', 'js/stats.js?v=74', 'js/app.js?v=74', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'assignmate-v75';
+const SHELL = ['./', 'index.html', 'css/style.css?v=75', 'js/i18n.js?v=75', 'js/config.js?v=75', 'js/vendor/supabase-2.119.2.js', 'js/account.js?v=75', 'js/stats.js?v=75', 'js/app.js?v=75', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
