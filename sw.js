@@ -1,7 +1,7 @@
 /* AssignMate service worker: simpan fail app supaya boleh dibuka tanpa internet.
    Tukar VERSION setiap kali anda kemas kini fail supaya pengguna dapat versi baharu. */
-const VERSION = 'assignmate-v35';
-const SHELL = ['./', 'index.html', 'css/style.css?v=35', 'js/i18n.js?v=35', 'js/config.js?v=35', 'js/vendor/supabase-2.119.2.js', 'js/account.js?v=35', 'js/app.js?v=35', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'assignmate-v36';
+const SHELL = ['./', 'index.html', 'css/style.css?v=36', 'js/i18n.js?v=36', 'js/config.js?v=36', 'js/vendor/supabase-2.119.2.js', 'js/account.js?v=36', 'js/app.js?v=36', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Crossref, Open Library, fon: terus ke rangkaian
   e.respondWith(
-    fetch(e.request)
+    fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }))
       .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
   );
