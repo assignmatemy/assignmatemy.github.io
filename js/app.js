@@ -176,9 +176,11 @@ function renderCites(){const st=doc.style||'apa',o=ieeeOrder(),by=Object.fromEnt
   if(c.innerHTML!==h)c.innerHTML=h});
  const list=st==='ieee'?o.map(id=>by[id]).filter(Boolean):doc.refs.slice().sort((a,b)=>(parseA(a.authors)[0]?.last||a.title||'').localeCompare(parseA(b.authors)[0]?.last||b.title||''));
  $('#biblio').innerHTML=list.length?`<h2>${T(st==='mla'?'Karya yang dipetik':'Rujukan')}</h2>`+list.map(r=>`<p>${fmtRef(r,st,o.indexOf(r.id)+1)}</p>`).join(''):'';
- $('#refList').innerHTML=doc.refs.length?doc.refs.map(r=>`<div class="ref"><div class="t">${fmtRef(r,st,o.indexOf(r.id)+1)}</div><div class="row"><label class="mc" title="${T('Pilih untuk sitasi bersama')}"><input type="checkbox" data-mc="${esc(r.id)}"></label><button class="sbtn sm pri" data-cite="${esc(r.id)}">${T('Sitasi')}</button><button class="sbtn sm" data-edit="${esc(r.id)}">Edit</button><button class="sbtn sm" data-del="${esc(r.id)}">${T('Buang')}</button></div></div>`).join(''):`<p class="pnote">${T('Belum ada rujukan. Tambah sendiri atau guna tab Cari.')}</p>`;
+ $('#refList').innerHTML=doc.refs.length?doc.refs.map(r=>`<div class="ref"><div class="t">${fmtRef(r,st,o.indexOf(r.id)+1)}</div><div class="row"><label class="mc" title="${T('Pilih untuk sitasi bersama')}"><input type="checkbox" data-mc="${esc(r.id)}"></label><button class="sbtn sm pri" data-cite="${esc(r.id)}">${T('Sitasi')}</button><button class="sbtn sm" data-edit="${esc(r.id)}">Edit</button><button class="sbtn sm" data-del="${esc(r.id)}">${T('Buang')}</button><button class="sbtn sm" data-relr="${esc(r.id)}">${T('Berkaitan')}</button>${r.abstract?`<button class="sbtn sm" data-sumr="${esc(r.id)}">${T('Ringkas')}</button>`:''}</div></div>`).join(''):`<p class="pnote">${T('Belum ada rujukan. Tambah sendiri atau guna tab Cari.')}</p>`;
  $$('[data-cite]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>cite(b.dataset.cite)});
  $$('[data-edit]').forEach(b=>b.onclick=()=>editRef(b.dataset.edit));
+ $$('[data-relr]').forEach(b=>b.onclick=()=>related(doc.refs.find(r=>r.id===b.dataset.relr)));
+ $$('[data-sumr]').forEach(b=>b.onclick=()=>{const r=doc.refs.find(x=>x.id===b.dataset.sumr);openJournal(`${r.title}\n\n${r.abstract}`,r.title)});
  $$('[data-mc]').forEach(c=>{c.onmousedown=e=>e.preventDefault();c.onchange=mcUpd});mcUpd();
  $$('[data-del]').forEach(b=>b.onclick=()=>confirmBox(T('Buang rujukan ini? Sitasinya dalam teks juga dibuang.'),T('Buang'),()=>{doc.refs=doc.refs.filter(r=>r.id!==b.dataset.del);ed.querySelectorAll('.cite').forEach(c=>{c.dataset.ids=(c.dataset.ids||'').split(',').filter(x=>x!==b.dataset.del).join(',')});changed()}))}
 function mcUpd(){const n=$$('[data-mc]:checked').length;$('#mcBar').hidden=!n;$('#mcN').textContent=T('{n} rujukan dipilih',{n})}
@@ -204,15 +206,6 @@ $('#sMine').onclick=()=>{const tx=savedRange&&!savedRange.collapsed?savedRange.t
  const kw=[...new Set(words(tx).map(w=>w.toLowerCase()).filter(w=>w.length>=4&&!STOP.has(w)))].sort((a,b)=>b.length-a.length).slice(0,6);
  $('#sQ').value=kw.join(' ');$('#sForm').requestSubmit()};
 $('#sSort').onchange=()=>{if($('#sQ').value.trim())$('#sForm').requestSubmit()};
-$('#sForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#sQ').value.trim();if(!q)return;const qe=encodeURIComponent(q);$('#scholar').href='https://scholar.google.com/scholar?q='+qe;$('#semsch').href='https://www.semanticscholar.org/search?q='+qe;$('#corelink').href='https://core.ac.uk/search?q='+qe;
- const so={new:'&sort=published&order=desc',cited:'&sort=is-referenced-by-count&order=desc'}[$('#sSort').value]||'';$('#sRes').innerHTML=`<p class="pnote">${T('Mencari…')}</p>`;sResults=[];const jobs=[];
- if($('#sJ').checked)jobs.push(fetch('https://api.crossref.org/works?rows=10&filter=type:journal-article&select=DOI,title,author,issued,container-title,volume,issue,page,type,publisher,is-referenced-by-count&query='+qe+so).then(r=>r.json()).then(j=>j.message.items.map(it=>({...fromCrossref(it),cited:it['is-referenced-by-count']}))));
- if($('#sB').checked)jobs.push(fetch('https://openlibrary.org/search.json?limit=6&fields=title,author_name,first_publish_year,publisher&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>j.docs.map(d=>({type:'buku',authors:(d.author_name||[]).slice(0,3).map(n=>{const p=n.trim().split(' ');const l=p.pop();return l+(p.length?', '+p.join(' '):'')}).join('; '),year:String(d.first_publish_year||''),title:d.title||'',source:(d.publisher||[])[0]||'',vol:'',iss:'',pages:'',doi:''}))));
- const res=await Promise.allSettled(jobs);res.forEach(r=>{if(r.status==='fulfilled')sResults.push(...r.value)});
- if(!sResults.length){$('#sRes').innerHTML=`<p class="pnote">${T(res.every(r=>r.status==='rejected')?'Carian tidak dapat dihubungi dari paparan ini. Ia berfungsi apabila AssignMate dibuka di laman anda sendiri. Sementara itu, guna pautan Google Scholar di atas.':'Tiada hasil. Cuba kata kunci lain.')}</p>`;return}
- $('#sRes').innerHTML=sResults.map((r,i)=>`<div class="ref"><div class="t">${fmtRef(r,'apa',i+1)}</div>${r.cited!=null?`<div class="pnote" style="margin:0 0 6px">${T('Dipetik {n} kali',{n:r.cited})}${r.doi?` · <a href="${esc(link(r))}" target="_blank" rel="noopener">${T('Baca abstrak ↗')}</a>`:''}</div>`:''}<div class="row"><button class="sbtn sm pri" data-add="${i}" data-c="1">${T('Tambah & sitasi')}</button><button class="sbtn sm" data-add="${i}">${T('Tambah')}</button></div></div>`).join('');
- $$('[data-add]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const r={...sResults[b.dataset.add],id:'r'+uid()};doc.refs.push(r);changed();if(b.dataset.c)cite(r.id);else toast(T('Ditambah ke senarai rujukan'))}})});
-
 /* ---------- AI style ---------- */
 const PH=[
 ["in today's fast-paced world","today"],["in today's world","today"],["in today's digital age","today"],["plays a pivotal role","is central"],["play a pivotal role","are central"],["plays a crucial role","matters"],["play a crucial role","matter"],["plays a vital role","matters"],["it is important to note that",""],["it is worth noting that",""],["moreover,","also,"],["furthermore,","also,"],["additionally,","also,"],["delve into","examine"],["delves into","examines"],["a testament to","evidence of"],["underscoring","showing"],["underscores","shows"],["fosters","builds"],["foster","build"],["navigate the complexities of","handle"],["ever-evolving","changing"],["seamlessly","smoothly"],["leverage","use"],["utilize","use"],["utilizes","uses"],["in the realm of","in"],["a myriad of","many"],["plethora of","range of"],["multifaceted","complex"],["transformative","major"],["ultimately,","in the end,"],["in conclusion,","overall,"],["not only","not only"],["holistic","whole"],["robust","strong"],["paramount","essential"],["tapestry","mix"],
@@ -353,13 +346,132 @@ $$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;$('
  if(k==='print'){try{window.print()}catch(e){toast(T('Cetakan disekat di paparan ini'))}}});
 const ps=document.createElement('style');ps.textContent='@media print{.top,.tbw,.side,.panel,.stat,.bnav,#demoNote,#landing{display:none!important}.grid{display:block;padding:0}.canvas{padding:0}.page{box-shadow:none;max-width:none;padding:0}.page::before{display:none}::highlight(ai){background:none}}';document.head.appendChild(ps);
 
+/* ---------- penyelidikan: OpenAlex, berkaitan, import, jadual sorotan, jurnal, tatabahasa ---------- */
+const OA='https://api.openalex.org',OAM='mailto=assignmate@users.noreply.github.com';
+const OAF='select=id,doi,title,display_name,publication_year,authorships,primary_location,biblio,cited_by_count,abstract_inverted_index,open_access,type';
+function oaAbstract(inv){if(!inv)return'';const w=[];for(const [k,arr] of Object.entries(inv))arr.forEach(i=>{w[i]=k});return w.filter(x=>x!=null).join(' ')}
+function fromOA(it){const au=(it.authorships||[]).slice(0,20).map(a=>{const n=(a.author?.display_name||'').trim().split(/\s+/);const l=n.pop()||'';return l+(n.length?', '+n.join(' '):'')}).filter(Boolean).join('; ');
+ const b=it.biblio||{};
+ return{type:/book/.test(it.type||'')?'buku':'jurnal',authors:au,year:String(it.publication_year||''),title:(it.title||it.display_name||'').replace(/<[^>]+>/g,''),source:it.primary_location?.source?.display_name||'',vol:b.volume||'',iss:b.issue||'',
+  pages:b.first_page?(b.first_page+(b.last_page&&b.last_page!==b.first_page?'–'+b.last_page:'')):'',doi:(it.doi||'').replace(/^https?:\/\/doi\.org\//,''),cited:it.cited_by_count,abstract:oaAbstract(it.abstract_inverted_index).slice(0,4000),oa:it.open_access?.oa_url||''}}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+function worksHtml(list,key){return list.map((r,i)=>`<div class="ref"><div class="t">${fmtRef(r,'apa',i+1)}</div>
+ <div class="pnote" style="margin:0 0 6px">${r.cited!=null?T('Dipetik {n} kali',{n:r.cited}):''}${r.oa&&/^https?:/.test(r.oa)?` · <a href="${esc(r.oa)}" target="_blank" rel="noopener">${T('PDF percuma ↗')}</a>`:''}${r.doi?` · <a href="${esc(link(r))}" target="_blank" rel="noopener">DOI ↗</a>`:''}</div>
+ ${r.abstract?`<details class="abs"><summary>${T('Abstrak')}</summary><p>${esc(r.abstract)}</p></details>`:''}
+ <div class="row"><button class="sbtn sm pri" data-w${key}="${i}" data-c="1">${T('Tambah & sitasi')}</button><button class="sbtn sm" data-w${key}="${i}">${T('Tambah')}</button>${r.abstract?`<button class="sbtn sm" data-s${key}="${i}">${T('Ringkas')}</button>`:''}</div></div>`).join('')}
+function addRef(r,andCite){const x={...r,id:'r'+uid()};delete x.cited;delete x.oa;doc.refs.push(x);changed();if(andCite)cite(x.id);else toast(T('Ditambah ke senarai rujukan'));return x}
+function bindWorks(root,list,key){root.querySelectorAll(`[data-w${key}]`).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(key==='rel')closeModal();addRef(list[b.getAttribute('data-w'+key)],!!b.dataset.c)}});
+ root.querySelectorAll(`[data-s${key}]`).forEach(b=>b.onclick=()=>{const r=list[b.getAttribute('data-s'+key)];if(key==='rel')closeModal();openJournal(`${r.title}\n\n${r.abstract}`,r.title)})}
+$('#sForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#sQ').value.trim();if(!q)return;const qe=encodeURIComponent(q);$('#scholar').href='https://scholar.google.com/scholar?q='+qe;$('#semsch').href='https://www.semanticscholar.org/search?q='+qe;$('#corelink').href='https://core.ac.uk/search?q='+qe;
+ const types=[$('#sJ').checked&&'article',$('#sB').checked&&'book|book-chapter'].filter(Boolean);if(!types.length){toast(T('Pilih Jurnal atau Buku'));return}
+ const so={new:'&sort=publication_date:desc',cited:'&sort=cited_by_count:desc'}[$('#sSort').value]||'';
+ $('#sRes').innerHTML=`<p class="pnote">${T('Mencari…')}</p>`;sResults=[];let failed=false;
+ try{const j=await getJSON(`${OA}/works?search=${qe}&per-page=12&filter=type:${types.join('|')}${so}&${OAF}&${OAM}`);sResults=(j.results||[]).map(fromOA)}
+ catch(err){try{const so2={new:'&sort=published&order=desc',cited:'&sort=is-referenced-by-count&order=desc'}[$('#sSort').value]||'';const j=await getJSON('https://api.crossref.org/works?rows=10&filter=type:journal-article&select=DOI,title,author,issued,container-title,volume,issue,page,type,publisher,is-referenced-by-count&query='+qe+so2);sResults=j.message.items.map(it=>({...fromCrossref(it),cited:it['is-referenced-by-count']}))}catch(e2){failed=true}}
+ if(!sResults.length){$('#sRes').innerHTML=`<p class="pnote">${T(failed?'Carian tidak dapat dihubungi dari paparan ini. Ia berfungsi apabila AssignMate dibuka di laman anda sendiri. Sementara itu, guna pautan Google Scholar di atas.':'Tiada hasil. Cuba kata kunci lain.')}</p>`;return}
+ $('#sRes').innerHTML=worksHtml(sResults,'add');bindWorks($('#sRes'),sResults,'add')});
+
+/* kertas berkaitan */
+async function related(r){modal(`<h3>${T('Kertas berkaitan')}</h3><p class="pnote">${esc(r.title||'')}</p><div id="relRes"><p class="pnote">${T('Mencari…')}</p></div><button class="sbtn" id="relX" style="margin-top:8px">${T('Tutup')}</button>`,b=>b.querySelector('#relX').onclick=closeModal);
+ const fail=()=>{const el=$('#relRes');if(el)el.innerHTML=`<p class="pnote">${T('Tiada kertas berkaitan ditemui, atau carian tidak dapat dihubungi.')}</p><p class="pnote"><a href="https://www.connectedpapers.com/search?q=${encodeURIComponent(r.title||'')}" target="_blank" rel="noopener">Connected Papers ↗</a> · <a href="https://www.semanticscholar.org/search?q=${encodeURIComponent(r.title||'')}" target="_blank" rel="noopener">Semantic Scholar ↗</a></p>`};
+ try{let w=null;const sel='select=id,related_works,referenced_works';
+  if(r.doi){try{w=await getJSON(`${OA}/works/doi:${encodeURIComponent(r.doi)}?${sel}&${OAM}`)}catch(e){w=null}}
+  if(!w&&r.title){const s=await getJSON(`${OA}/works?search=${encodeURIComponent(r.title)}&per-page=1&${sel}&${OAM}`);w=s.results?.[0]}
+  const ids=[...new Set([...(w?.related_works||[]),...(w?.referenced_works||[])])].map(x=>x.split('/').pop()).slice(0,25);
+  if(!ids.length)return fail();
+  const j=await getJSON(`${OA}/works?filter=openalex:${ids.join('|')}&per-page=25&sort=cited_by_count:desc&${OAF}&${OAM}`);
+  const list=(j.results||[]).map(fromOA).slice(0,15),el=$('#relRes');if(!el)return;if(!list.length)return fail();
+  el.innerHTML=worksHtml(list,'rel');bindWorks(el,list,'rel')}catch(e){fail()}}
+
+/* jadual sorotan literatur */
+function litMatrix(){if(!doc.refs.length){toast(T('Tambah rujukan dahulu'));return}
+ const en=lang==='en',Hd=en?['No.','Author (Year)','Title','Objective','Methodology','Findings']:['Bil.','Pengarang (Tahun)','Tajuk','Objektif','Metodologi','Dapatan'];
+ const t=document.createElement('table');
+ t.innerHTML=`<tr>${Hd.map(h=>`<th>${h}</th>`).join('')}</tr>`+doc.refs.map((r,i)=>`<tr><td>${i+1}</td><td><span class="cite" contenteditable="false" data-ids="${esc(r.id)}"></span></td><td>${esc(r.title||'')}</td><td><br></td><td><br></td><td><br></td></tr>`).join('');
+ insertNode(t);const cap=document.createElement('p');cap.className='cap';cap.dataset.k=T('Jadual');cap.innerHTML=`<span class="capn" contenteditable="false">${esc(T('Jadual'))}:</span> ${esc(T('Sorotan literatur'))}`;t.after(cap);changed();closeDrawers();
+ toast(T('Jadual dimasukkan. Isi Objektif, Metodologi dan Dapatan, atau guna tab Jurnal → "Untuk jadual sorotan literatur".'))}
+$('#matBtn').onmousedown=e=>e.preventDefault();$('#matBtn').onclick=litMatrix;
+
+/* import rujukan */
+function nameFix(a){a=a.replace(/[{}]/g,'').trim();if(!a)return'';if(a.includes(','))return a;const p=a.split(/\s+/);const l=p.pop();return l+(p.length?', '+p.join(' '):'')}
+function parseBib(t){const out=[];const re=/@(\w+)\s*\{/g;let m;
+ while(m=re.exec(t)){let i=re.lastIndex,d=1;while(i<t.length&&d>0){if(t[i]==='{')d++;else if(t[i]==='}')d--;i++}
+  const body=t.slice(re.lastIndex,i-1).replace(/^[^,]*,/,'');re.lastIndex=i;const ty=m[1].toLowerCase(),f={};
+  const fr=/(\w+)\s*=\s*(\{((?:[^{}]|\{[^{}]*\})*)\}|"([^"]*)"|(\d+))/g;let g;while(g=fr.exec(body))f[g[1].toLowerCase()]=(g[3]??g[4]??g[5]??'').replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+  if(!f.title)continue;out.push({type:ty==='book'||ty==='inbook'||ty==='incollection'?'buku':ty==='misc'||ty==='online'||ty==='webpage'?'web':'jurnal',authors:(f.author||'').split(/\s+and\s+/i).map(nameFix).filter(Boolean).join('; '),year:(f.year||'').slice(0,4),title:f.title,source:f.journal||f.booktitle||f.publisher||f.howpublished||'',vol:f.volume||'',iss:f.number||'',pages:(f.pages||'').replace(/-+/,'–'),doi:f.doi||f.url||''})}
+ return out}
+function parseRis(t){const out=[];let cur=null;t.split(/\r?\n/).forEach(l=>{const m=l.match(/^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$/);if(!m)return;const [,k,v]=m;
+ if(k==='TY'){cur={ty:v.trim(),au:[],t:'',src:'',y:'',vol:'',iss:'',sp:'',ep:'',doi:'',pb:''};return}if(!cur)return;
+ if(k==='ER'){if(cur.t)out.push({type:/BOOK|CHAP/.test(cur.ty)?'buku':/ELEC|WEB/.test(cur.ty)?'web':'jurnal',authors:cur.au.map(nameFix).join('; '),year:cur.y,title:cur.t,source:cur.src||cur.pb,vol:cur.vol,iss:cur.iss,pages:cur.sp?(cur.sp+(cur.ep?'–'+cur.ep:'')):'',doi:cur.doi});cur=null;return}
+ if(k==='AU'||k==='A1')cur.au.push(v.trim());else if(k==='TI'||k==='T1')cur.t=cur.t||v.trim();else if(['JO','JF','T2','JA','BT'].includes(k))cur.src=cur.src||v.trim();else if(k==='PY'||k==='Y1'||k==='DA')cur.y=cur.y||(v.match(/\d{4}/)||[''])[0];else if(k==='VL')cur.vol=v.trim();else if(k==='IS')cur.iss=v.trim();else if(k==='SP')cur.sp=v.trim();else if(k==='EP')cur.ep=v.trim();else if(k==='DO')cur.doi=v.trim();else if(k==='UR'&&!cur.doi)cur.doi=v.trim();else if(k==='PB')cur.pb=v.trim()});return out}
+async function byDOI(d){try{return fromOA(await getJSON(`${OA}/works/doi:${encodeURIComponent(d)}?${OAF}&${OAM}`))}catch(e){const j=await getJSON('https://api.crossref.org/works/'+encodeURIComponent(d));return fromCrossref(j.message)}}
+async function byISBN(i){const j=await getJSON('https://openlibrary.org/search.json?limit=1&fields=title,author_name,first_publish_year,publisher&isbn='+i);const d=j.docs?.[0];if(!d)throw 0;return{type:'buku',authors:(d.author_name||[]).slice(0,4).map(nameFix).join('; '),year:String(d.first_publish_year||''),title:d.title||'',source:(d.publisher||[])[0]||'',vol:'',iss:'',pages:'',doi:''}}
+async function runImport(text){const msg=$('#impMsg');let items=[],fails=0;
+ if(/@\w+\s*\{/.test(text)||/^TY\s{1,2}-/m.test(text))items=[...parseBib(text),...parseRis(text)];
+ else{const lines=text.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);let n=0;
+  for(const l of lines){n++;msg.textContent=T('Mengimport {i} / {n}…',{i:n,n:lines.length});const doi=(l.match(/10\.\d{4,9}\/[^\s"<>]+/)||[])[0],isbn=l.replace(/[^0-9Xx]/g,'');
+   try{if(doi)items.push(await byDOI(doi.replace(/[.)]+$/,'')));else if(isbn.length===10||isbn.length===13)items.push(await byISBN(isbn));else fails++}catch(e){fails++}}}
+ items.forEach(r=>{const x={...r,id:'r'+uid()};delete x.cited;delete x.oa;doc.refs.push(x)});if(items.length)changed();
+ msg.textContent=T('{n} rujukan diimport.',{n:items.length})+(fails?' '+T('{n} tidak dapat dikenal pasti.',{n:fails}):'');if(items.length)toast(T('{n} rujukan diimport.',{n:items.length}))}
+$('#impBtn').onclick=()=>modal(`<h3>${T('Import rujukan')}</h3><p class="pnote">${T('Tampal senarai DOI (satu setiap baris), ISBN buku, atau kandungan fail BibTeX / RIS dari Mendeley, Zotero atau Google Scholar.')}</p>
+ <textarea id="impT" class="inp" rows="7" placeholder="10.1111/j.1467-9280.2006.01693.x&#10;9780123456789"></textarea>
+ <label class="apick" for="impF" style="margin-top:8px">${T('📎 Atau pilih fail .bib / .ris')}</label><input type="file" id="impF" accept=".bib,.ris,.txt,text/plain" hidden>
+ <div class="row" style="margin-top:10px"><button class="sbtn pri" id="impGo">${T('Import')}</button><button class="sbtn" id="impX">${T('Tutup')}</button></div><p class="pnote" id="impMsg"></p>`,b=>{
+ b.querySelector('#impX').onclick=closeModal;b.querySelector('#impF').onchange=async e=>{const f=e.target.files[0];if(f){b.querySelector('#impT').value=await f.text()}};
+ b.querySelector('#impGo').onclick=async()=>{const t=b.querySelector('#impT').value.trim();if(!t)return;b.querySelector('#impGo').disabled=true;await runImport(t);b.querySelector('#impGo').disabled=false}});
+
+/* tab Jurnal: muat PDF, ringkas, persamaan */
+function openJournal(text,title){$('#jText').value=text;$('#jInfo').textContent=title?T('Dimuatkan: {t}',{t:title.slice(0,80)}):'';showTab('jur');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}
+async function pdfText(file){const base=new URL('js/vendor/pdfjs-5.7.284/',location.href).href;const pdfjs=await import(base+'pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+ const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,n=Math.min(pdf.numPages,60),out=[];
+ for(let i=1;i<=n;i++){const tc=await (await pdf.getPage(i)).getTextContent();out.push(tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join(''))}
+ return{text:out.join('\n\n').replace(/[ \t]+/g,' ').replace(/-\n(\p{Ll})/gu,'$1').replace(/\n{3,}/g,'\n\n').trim(),pages:pdf.numPages}}
+$('#jFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>30*1024*1024){toast(T('Fail terlalu besar. Maksimum 30 MB.'));return}
+ $('#jInfo').textContent=T('Membaca fail…');
+ try{let t,p='';if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const r=await pdfText(f);t=r.text;p=r.pages}else t=await f.text();
+  if(words(t).length<30){$('#jInfo').textContent=T('Teks tidak dapat dibaca. PDF ini mungkin imej imbasan. Cuba tampal abstrak secara manual.');return}
+  $('#jText').value=t;$('#jInfo').textContent=T('Dimuatkan: {t}',{t:f.name})+(p?' · '+T('{n} halaman',{n:p}):'')+' · '+T('{n} perkataan',{n:words(t).length});$('#jPick').textContent='✓ '+f.name}
+ catch(err){console.error(err);$('#jInfo').textContent=T('PDF tidak dapat dibaca. Cuba tampal teks secara manual.')}};
+function jBuild(){let t=$('#jText').value.trim();if(!t)return'';const md=$('#jMode').value,en=$('#jLang').value==='en';let cut='';if(t.length>30000){t=t.slice(0,30000);cut=en?'\n[Text truncated]':'\n[Teks dipotong]'}
+ const ask=en?{ringkas:'Summarise this journal article with these headings: Objective, Methodology (design, sample, instruments, analysis), Main findings, Limitations, and Relevance for a student assignment.',matriks:'Give one short sentence each for: Author (Year), Objective, Methodology, Findings, so I can put it in a literature review matrix table.',poin:'List the 5 to 8 most important points that a student could paraphrase and cite in an assignment, each with the page or section if available.',mudah:'Explain what this article is about in simple language, as if to a first-year university student, in about 150 words.'}[md]
+  :{ringkas:'Ringkaskan artikel jurnal ini dengan tajuk berikut: Objektif, Metodologi (reka bentuk, sampel, instrumen, analisis), Dapatan utama, Batasan, dan Kaitan untuk assignment pelajar.',matriks:'Beri satu ayat ringkas bagi setiap satu: Pengarang (Tahun), Objektif, Metodologi, Dapatan, supaya saya boleh masukkan ke dalam jadual sorotan literatur.',poin:'Senaraikan 5 hingga 8 poin paling penting yang boleh diparafrasa dan dipetik oleh pelajar dalam assignment, beserta halaman atau bahagian jika ada.',mudah:'Terangkan apa isi artikel ini dengan bahasa yang mudah, seperti kepada pelajar tahun satu universiti, dalam lebih kurang 150 patah perkataan.'}[md];
+ return `${ask} ${en?'Use only information in the text below. Do not invent facts, figures or references.':'Guna maklumat dalam teks di bawah sahaja. Jangan reka fakta, angka atau rujukan.'} ${en?'Answer in English.':'Jawab dalam Bahasa Melayu.'}\n\n${en?'Article text':'Teks artikel'}:\n${t}${cut}`}
+$$('.aibtn2').forEach(a=>{a.addEventListener('pointerdown',()=>{const v=jBuild(),[base,q]=AIURL[a.dataset.ai]||['#',''];a.href=v&&q&&v.length<3500?q+encodeURIComponent(v):base});
+ a.addEventListener('click',e=>{const v=jBuild();if(!v){e.preventDefault();toast(T('Muat naik atau tampal teks jurnal dahulu'));return}const [base,q]=AIURL[a.dataset.ai]||['#',''];a.href=q&&v.length<3500?q+encodeURIComponent(v):base;
+  try{navigator.clipboard.writeText(v).then(()=>toast(T('Arahan disalin. Tampal (Ctrl+V) di laman AI jika kotak kosong, kemudian hantar.')),()=>{})}catch(x){}})});
+$('#jCopy').onclick=async()=>{const v=jBuild();if(!v){toast(T('Muat naik atau tampal teks jurnal dahulu'));return}try{await navigator.clipboard.writeText(v);toast(T('Arahan disalin.'))}catch(e){toast(T('Pilih dan salin arahan secara manual'))}};
+function findRange(p,s){for(const t of textNodes(p)){const i=t.data.indexOf(s);if(i>=0){const r=document.createRange();r.setStart(t,i);r.setEnd(t,i+s.length);return r}}return null}
+$('#jSim').onclick=()=>{const src=$('#jText').value;if(words(src).length<30){toast(T('Muat naik atau tampal teks jurnal dahulu'));return}
+ const sw=words(src).map(w=>w.toLowerCase()),grams=new Set();for(let i=0;i+5<=sw.length;i++)grams.add(sw.slice(i,i+5).join(' '));
+ const res=[];let total=0;paras().concat([...ed.querySelectorAll('td')]).forEach(p=>p.textContent.split(/(?<=[.!?])\s+/).forEach(s=>{const w=words(s).map(x=>x.toLowerCase());if(w.length<8)return;total++;let hit=0,tot=0;for(let i=0;i+5<=w.length;i++){tot++;if(grams.has(w.slice(i,i+5).join(' ')))hit++}const pct=tot?Math.round(hit/tot*100):0;if(pct>=25)res.push({p,s:s.trim(),pct})}));
+ res.sort((a,b)=>b.pct-a.pct);const el=$('#jSimRes');
+ el.innerHTML=`<div class="kv"><div><b>${res.length} / ${total}</b><span>${T('ayat terlalu sama')}</span></div><div><b>${total?Math.round(res.length/total*100):0}%</b><span>${T('bahagian dokumen')}</span></div></div>`+
+  (res.length?res.slice(0,30).map((x,i)=>`<div class="item"><span class="tag">${T('{n}% sama',{n:x.pct})}</span><q>${esc(x.s.slice(0,180))}${x.s.length>180?'…':''}</q><div class="row"><button class="sbtn sm" data-sg2="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-sr2="${i}">${T('Rephrase')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada ayat yang terlalu sama. Bagus!')}</p>`);
+ el.querySelectorAll('[data-sg2]').forEach(b=>b.onclick=()=>{res[b.dataset.sg2].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+ el.querySelectorAll('[data-sr2]').forEach(b=>b.onclick=()=>{const x=res[b.dataset.sr2];rpRange=findRange(x.p,x.s);$('#rpIn').value=x.s;$('#rpTone').value='parafrasa';buildPrompt();showTab('reph');if(!rpRange)toast(T('Pilih ayat itu dalam dokumen dan tekan Ambil teks dipilih sebelum Ganti.'))})};
+
+/* tatabahasa English (LanguageTool) */
+function applyExact(p,a,r){const g=findRange(p,a);if(!g)return false;g.deleteContents();g.insertNode(document.createTextNode(r));p.normalize();return true}
+$('#gBtn').onclick=async()=>{const ps=[...ed.querySelectorAll('h2,h3,p,li,td')].filter(p=>!p.closest('.toc')&&!p.querySelector('p,li')&&p.textContent.trim());
+ let text='',map=[];for(const p of ps){const t=p.textContent;if(text.length+t.length>18000)break;map.push({p,start:text.length,end:text.length+t.length});text+=t+'\n\n'}
+ if(!text.trim()){toast(T('Tiada teks untuk disemak'));return}
+ const ms=(text.match(/(?<![\p{L}])(yang|dan|dengan|untuk|dalam|adalah|ini|itu|kepada|pelajar)(?![\p{L}])/giu)||[]).length,ws=words(text).length;
+ const el=$('#gList');el.innerHTML=`<p class="pnote">${T('Menyemak…')}</p>`;$('#gBtn').disabled=true;
+ try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text,language:'en-US'})});if(!r.ok)throw new Error(r.status);const j=await r.json();
+  const items=(j.matches||[]).slice(0,60).map(m=>{const e=map.find(x=>m.offset>=x.start&&m.offset<x.end);if(!e)return null;const err=text.substr(m.offset,m.length),rep=m.replacements?.[0]?.value;return{p:e.p,err,rep,msg:m.message,ctx:m.context?.text||err}}).filter(Boolean);
+  el.innerHTML=(ms/ws>0.06?`<p class="pnote">⚠️ ${T('Dokumen ini nampak dalam Bahasa Melayu. Semakan ini hanya tepat untuk English.')}</p>`:'')+(items.length?items.map((x,i)=>`<div class="item"><span class="tag">${T('Tatabahasa')}</span><q>${esc(x.ctx)}</q><div>${esc(x.msg)}${x.rep?` → <b>${esc(x.rep)}</b>`:''}</div><div class="row" style="margin-top:6px"><button class="sbtn sm" data-gl="${i}">${T('Lihat')}</button>${x.rep?`<button class="sbtn sm pri" data-gf="${i}">${T('Betulkan')}</button>`:''}</div></div>`).join(''):`<p class="pnote">${T('Tiada kesalahan tatabahasa ditemui. Bagus!')}</p>`);
+  el.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{items[b.dataset.gl].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+  el.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{const x=items[b.dataset.gf];if(applyExact(x.p,x.err,x.rep)){b.closest('.item').remove();changed();toast(T('Dibetulkan'))}else toast(T('Teks itu sudah berubah. Semak semula.'))})}
+ catch(err){el.innerHTML=`<p class="pnote">${T('Semakan tatabahasa tidak dapat dihubungi. Cuba lagi sebentar.')}</p>`}
+ $('#gBtn').disabled=false};
+
 /* ---------- panduan (tour) ---------- */
 const TOUR=[
 ['👋','Selamat datang ke AssignMate','Studio untuk menulis tugasan, laporan dan tesis. Semua kerja disimpan sendiri dalam peranti ini.'],
 ['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
 ['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
 ['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu, pilih templat (tugasan, laporan, tesis 5 bab) atau buka fail Word yang dah ditulis.'],
-['🧰','Alat','Tekan Alat untuk rujukan & sitasi, cari jurnal, semak gaya AI, baiki ayat, rephrase dan cadangan. Setiap alat ada kotak Cara guna.'],
+['🧰','Alat','Tekan Alat untuk rujukan & sitasi, cari jurnal, ringkas jurnal PDF, semak gaya AI, baiki ayat, rephrase dan cadangan. Setiap alat ada kotak Cara guna.'],
 ['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.doc) untuk muat turun. Tekan ? di atas untuk lihat panduan ini semula.']];
 function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
  modal(`<div class="tour"><div class="tico">${ic}</div><div class="pnote">${i+1} / ${TOUR.length}</div><h3>${T(h)}</h3><p>${T(d)}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="sbtn" id="tBack">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri" id="tNext">${T(last?'Mula menulis ✍️':'Seterusnya →')}</button></div></div>`,b=>{

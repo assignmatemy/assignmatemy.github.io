@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=31">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -183,7 +183,7 @@
     <div class="tabwrap" id="tabwrap">
       <button class="tabarr l" id="tabL" type="button" aria-label="Tab sebelumnya">‹</button>
       <div class="tabs" id="tabs">
-      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="ai">Semak AI</button><button data-t="nat">Natural</button><button data-t="reph">Rephrase</button><button data-t="sug">Cadangan</button>
+      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur">Jurnal</button><button data-t="ai">Semak AI</button><button data-t="nat">Natural</button><button data-t="reph">Rephrase</button><button data-t="sug">Cadangan</button>
       </div>
       <button class="tabarr r" id="tabR" type="button" aria-label="Tab seterusnya">›</button>
     </div>
@@ -192,6 +192,7 @@
       <div class="howto" data-en="&lt;b&gt;How to add a citation&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;Edit&lt;/b&gt;, then tap at the end of a sentence&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Tools&lt;/b&gt; → &lt;b&gt;References&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Cite&lt;/b&gt; on a reference. For several sources at once, &lt;b&gt;tick ☐&lt;/b&gt; them, then tap &lt;b&gt;Cite selected&lt;/b&gt;&lt;/li&gt;&lt;li&gt;The reference list at the end updates by itself&lt;/li&gt;&lt;/ol&gt;"><b>Cara masukkan sitasi</b><ol><li>Tekan <b>Edit</b>, kemudian tekan di hujung ayat dalam dokumen</li><li>Tekan <b>Alat</b> → <b>Rujukan</b></li><li>Tekan <b>Sitasi</b> pada rujukan yang dipilih. Untuk beberapa sumber sekali gus, <b>tanda ☐</b> beberapa rujukan, kemudian tekan <b>Sitasi dipilih</b></li><li>Senarai rujukan di hujung dokumen dikemas kini sendiri</li></ol></div>
       <div class="mcbar" id="mcBar" hidden><span id="mcN"></span><button class="sbtn sm pri" id="mcBtn" type="button">Sitasi dipilih</button><button class="sbtn sm" id="mcClr" type="button">Batal</button></div>
       <div id="refList"></div>
+      <div class="row" style="margin-top:10px"><button class="sbtn sm" id="impBtn" type="button">⬇️ Import rujukan</button><button class="sbtn sm" id="matBtn" type="button">📊 Jadual sorotan literatur</button></div>
       <details id="refFormWrap" style="margin-top:10px"><summary class="sbtn" style="display:inline-flex;align-items:center" id="refFormSum">+ Tambah rujukan</summary>
         <form id="refForm" style="margin-top:12px">
           <input type="hidden" id="rId">
@@ -215,6 +216,21 @@
       <p class="pnote">Sumber: Crossref (jurnal) dan Open Library (buku).</p>
       <p class="pnote">Cari juga di: <a id="scholar" href="https://scholar.google.com" target="_blank" rel="noopener">Google Scholar ↗</a> · <a id="semsch" href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar ↗</a> · <a id="corelink" href="https://core.ac.uk" target="_blank" rel="noopener">CORE ↗</a></p>
       <div id="sRes"></div>
+    </div>
+    <div class="pbody" id="p-jur" hidden>
+      <div class="howto" data-en="&lt;b&gt;Summarise a journal &amp;amp; check similarity&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Upload a &lt;b&gt;journal PDF&lt;/b&gt;, or paste the abstract/text&lt;/li&gt;&lt;li&gt;Choose a summary type, then tap &lt;b&gt;ChatGPT&lt;/b&gt;, &lt;b&gt;Claude&lt;/b&gt;, &lt;b&gt;Gemini&lt;/b&gt; or &lt;b&gt;Copilot&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Check similarity&lt;/b&gt; to find your sentences that are too close to this journal&lt;/li&gt;&lt;/ol&gt;"><b>Ringkas jurnal &amp; semak persamaan</b><ol><li>Muat naik <b>PDF jurnal</b>, atau tampal abstrak/teks jurnal</li><li>Pilih jenis ringkasan, kemudian tekan <b>ChatGPT</b>, <b>Claude</b>, <b>Gemini</b> atau <b>Copilot</b></li><li>Tekan <b>Semak persamaan</b> untuk cari ayat anda yang terlalu sama dengan jurnal ini</li></ol></div>
+      <label class="apick" for="jFile" id="jPick">📄 Muat naik PDF jurnal</label><input type="file" id="jFile" accept="application/pdf,.pdf,.txt,text/plain" hidden>
+      <div class="f" style="margin-top:10px"><label for="jText">Atau tampal teks / abstrak jurnal</label><textarea id="jText" rows="6"></textarea></div>
+      <div class="pnote" id="jInfo"></div>
+      <h4>Ringkas dengan AI</h4>
+      <div class="f"><label for="jMode">Jenis ringkasan</label><select id="jMode"><option value="ringkas">Ringkasan penuh (objektif, metodologi, dapatan, batasan)</option><option value="matriks">Untuk jadual sorotan literatur</option><option value="poin">Poin utama untuk dipetik dalam assignment</option><option value="mudah">Terangkan dengan bahasa mudah</option></select></div>
+      <div class="f"><label for="jLang">Bahasa jawapan</label><select id="jLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div>
+      <div class="row aibtns"><a class="sbtn pri aibtn2" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aibtn2" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aibtn2" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aibtn2" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
+      <button class="sbtn sm" id="jCopy" style="margin-top:8px">Salin arahan sahaja</button>
+      <h4>Semak persamaan dengan dokumen saya</h4>
+      <p class="pnote">Bandingkan tulisan anda dengan teks jurnal di atas untuk cari ayat yang terlalu sama. Ini bukan semakan plagiarisme penuh seperti Turnitin.</p>
+      <button class="sbtn pri" id="jSim" style="width:100%">Semak persamaan</button>
+      <div id="jSimRes" style="margin-top:10px"></div>
     </div>
     <div class="pbody" id="p-ai" hidden>
       <div class="howto" data-en="&lt;b&gt;How to read the score&lt;/b&gt;&lt;ol&gt;&lt;li&gt;A &lt;b&gt;lower&lt;/b&gt; score = more natural writing&lt;/li&gt;&lt;li&gt;&lt;span style=&quot;background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px&quot;&gt;Yellow&lt;/span&gt; phrases in the document are clichés&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; on a paragraph to correct it&lt;/li&gt;&lt;/ol&gt;"><b>Cara baca skor</b><ol><li>Skor <b>rendah</b> = tulisan lebih semula jadi</li><li>Frasa <span style="background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px">kuning</span> dalam dokumen ialah frasa klise</li><li>Tekan <b>Baiki</b> pada perenggan untuk betulkan terus</li></ol></div>
@@ -257,6 +273,8 @@
       <div class="row" style="justify-content:space-between"><b id="sugSum" style="font-size:18px">–</b><button class="sbtn sm" id="sugRun">Semak semula</button></div>
       <button class="sbtn pri" id="sugAll" style="margin-top:10px;width:100%">Betulkan semua yang mudah</button>
       <div class="kv" id="sugKv"></div>
+      <div class="howto" style="margin-top:4px"><b>Tatabahasa English</b><div class="small amuted" id="gNote">Untuk teks dalam English sahaja. Teks dihantar ke LanguageTool untuk disemak.</div>
+        <button class="sbtn sm pri" id="gBtn" type="button" style="margin-top:8px">Semak tatabahasa English</button><div id="gList" style="margin-top:8px"></div></div>
       <div id="sugList"></div>
     </div>
   </aside>
@@ -268,10 +286,10 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=30"></script>
-<script src="js/config.js?v=30"></script>
+<script src="js/i18n.js?v=31"></script>
+<script src="js/config.js?v=31"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=30"></script>
-<script src="js/app.js?v=30"></script>
+<script src="js/account.js?v=31"></script>
+<script src="js/app.js?v=31"></script>
 </body>
 </html>

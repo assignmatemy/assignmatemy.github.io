@@ -314,3 +314,8 @@ a.sbtn.pri{color:#fff}
 .tabwrap::after{right:0;background:linear-gradient(270deg,var(--card) 55%,transparent)}
 .tabwrap.atstart::before,.tabwrap.atend::after{opacity:0}
 .openf{display:flex;width:100%;margin-top:8px;align-items:center;justify-content:center;cursor:pointer;background:var(--sun);color:var(--deep);border-color:var(--sun)}
+
+/* penyelidikan */
+details.abs{margin:4px 0 8px;font-size:13px}details.abs summary{cursor:pointer;font-weight:700;color:var(--blue)}details.abs p{margin:6px 0 0;line-height:1.5;max-height:220px;overflow:auto}
+#p-jur textarea,#impT{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:2px solid var(--deep);border-radius:12px;padding:10px;resize:vertical}
+#p-jur h4{margin:16px 0 8px}
