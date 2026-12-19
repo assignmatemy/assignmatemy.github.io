@@ -468,3 +468,14 @@ details.advopt[open]>summary{margin-bottom:8px}
 @media print{#ed p.hint::before{content:none}}
 .tag.ok{background:#d9f5e8;color:#0d6b43}
 @media print{#demoNote,.selbar,.toast{display:none!important}}
+
+/* Nilai */
+.evscore{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px 16px;margin:12px 0 6px;border:2px solid var(--deep)}
+.evscore b{font-size:40px;font-weight:800;line-height:1}.evscore>span{font-weight:700;opacity:.7;margin-right:6px}
+.evscore strong{display:block;font-size:15px}.evscore small{display:block;font-size:12px;opacity:.8}
+.evscore.ok{background:#d9f5e8}.evscore.mid{background:#fff3c2}.evscore.bad{background:#ffe0e0}
+.tag.bad{background:#ffd6d6;color:#8a1111}
+details.evcat{border:1.5px solid #e3e6f7;border-radius:12px;padding:8px 12px;margin:8px 0}
+details.evcat>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;list-style:none}
+details.evcat>summary::-webkit-details-marker{display:none}
+details.evcat[open]>summary{margin-bottom:6px}

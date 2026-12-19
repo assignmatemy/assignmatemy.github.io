@@ -745,6 +745,7 @@ const HUB=[
  ['🧭','Apa nak tulis seterusnya?','Idea dan rangka bila buntu',()=>openTool('idea')],
  ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
  ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
+ ['🔬','Nilai assignment (deep scan)','Laporan penuh dan penilaian ikut rubrik',()=>openTool('eval')],
  ['🔤','Semak ejaan & tatabahasa','BM dan English, serta senarai semak sebelum hantar',()=>openTool('proof')],
  ['🗂️','Mula assignment baharu','8 templat dengan panduan setiap bahagian',()=>$('#tplBtn').click()],
  ['📤','Muat turun Word','Siap? Eksport untuk dihantar',()=>{$('#expMenu').hidden=false;$('#expBtn').scrollIntoView({block:'nearest'})}]];
@@ -959,6 +960,61 @@ $('#prAi').onclick=()=>{let tx='',r=null;if(savedRange&&!savedRange.collapsed&&e
  if(!tx.trim()){toast(T('Sorot bahagian dalam dokumen dahulu, atau tekan di dalam satu bahagian.'));return}
  showTab('reph');rpRange=r;$('#rpIn').value=tx;$('#rpTone').value='proof';buildPrompt();toast(T('Sedia. Tekan satu AI (langkah 2), kemudian Tampal & Ganti.'))};
 TABDESC.proof='Semak ejaan, tatabahasa dan tanda baca, serta senarai semak sebelum hantar.';
+
+/* ---------- Nilai: deep scan & penilaian rubrik ---------- */
+function deepScan(){const F=[],secs=docSections(),text=docText(),total=words(text).length,a=analyze(text),yr=new Date().getFullYear();
+ const add=(cat,sev,msg,el,act)=>F.push({cat,sev,msg,el,act});
+ const hs=secs.filter(s=>s.h);
+ // struktur
+ if(total<150)add('s',3,T('Assignment masih pendek ({n} perkataan).',{n:total}));
+ if(hs.length<2)add('s',2,T('Tiada struktur tajuk yang jelas. Guna Tajuk 1 untuk setiap bahagian, atau mula dengan templat.'),null,['tpl',T('Templat')]);
+ else{if(!hs.some(s=>/pengenalan|introduction|latar belakang|background|abstrak|abstract/i.test(s.h)))add('s',2,T('Tiada bahagian Pengenalan.'));
+  if(!hs.some(s=>/kesimpulan|conclusion|rumusan|penutup|summary/i.test(s.h)))add('s',2,T('Tiada bahagian Kesimpulan.'))}
+ hs.forEach((s,i)=>{let n=words(secText(s)).length;if(s.lvl===2)for(let j=i+1;j<hs.length&&hs[j].lvl===3;j++)n+=words(secText(hs[j])).length;
+  const hasSub=s.lvl===2&&hs[i+1]?.lvl===3;if(!n&&!hasSub)add('s',3,T('Bahagian kosong: "{t}"',{t:s.h}),s.el);
+  const w=(s.el?.dataset.w||'').split('-').map(Number);if(n&&w.length===2&&w[1]){if(n<w[0])add('s',1,T('"{t}" pendek: {n} daripada sasaran {a}–{b} perkataan.',{t:s.h,n,a:w[0],b:w[1]}),s.el,['idea',T('Insight')]);else if(n>w[1]*1.3)add('s',1,T('"{t}" panjang: {n} perkataan (sasaran {a}–{b}).',{t:s.h,n,a:w[0],b:w[1]}),s.el)}});
+ // sitasi & rujukan
+ const cites=[...ed.querySelectorAll('.cite')],ids=new Set(doc.refs.map(r=>r.id)),cited=new Set();cites.forEach(c=>(c.dataset.ids||'').split(',').filter(Boolean).forEach(x=>cited.add(x)));
+ if(!doc.refs.length)add('c',3,T('Tiada rujukan langsung.'),null,['refs',T('Tambah rujukan')]);
+ else{if(doc.refs.length<3&&total>800)add('c',2,T('Hanya {n} rujukan untuk {w} perkataan. Tambah lebih banyak sumber.',{n:doc.refs.length,w:total}),null,['search',T('Cari')]);
+  if(!cites.length)add('c',3,T('Ada rujukan, tetapi tiada sitasi dalam teks.'),null,['refs',T('Rujukan')]);
+  const un=doc.refs.filter(r=>!cited.has(r.id));if(un.length&&cites.length)add('c',2,T('{n} rujukan belum disitasi dalam teks.',{n:un.length}),null,['refs',T('Rujukan')]);
+  const ys=doc.refs.map(r=>parseInt(r.year)).filter(Boolean);if(ys.length>=3){const pct=Math.round(ys.filter(y=>y>=yr-5).length/ys.length*100);if(pct<50)add('c',1,T('Hanya {p}% rujukan dari 5 tahun terakhir. Tambah sumber terkini.',{p:pct}),null,['search',T('Cari')])}}
+ cites.filter(c=>(c.dataset.ids||'').split(',').some(x=>x&&!ids.has(x))).slice(0,3).forEach(c=>add('c',3,T('Sitasi tanpa rujukan (rujukan mungkin dipadam).'),c));
+ let nc=0;secs.forEach(s=>{if(!s.h||/pengenalan|introduction|abstrak|abstract|kesimpulan|conclusion|kata kunci|keywords|objektif|objective/i.test(s.h))return;
+  (s.el?[...(function*(){for(let n=s.el.nextElementSibling;n&&!/^H[1-3]$/.test(n.tagName);n=n.nextElementSibling)if(n.tagName==='P')yield n})()]:[]).forEach(p=>{if(nc<3&&words(p.textContent).length>=80&&!p.querySelector('.cite')){nc++;add('c',1,T('Perenggan panjang tanpa sitasi. Sokong dengan sumber.'),p,['refs',T('Sitasi')])}})});
+ // bahasa
+ let sp=0;leafs().forEach(p=>{const t=p.textContent;BMR.forEach(([w])=>{const m=t.match(mkRe(w));if(m)sp+=m.length});sp+=(t.match(/[^\s\u00a0] {2,}(?=\S)/g)||[]).length+(t.match(/(\p{L}) +([,.;:!?])(?=\s|$)/gu)||[]).length+(t.match(/(\p{L})([,;])(\p{L})/gu)||[]).length});
+ if(sp)add('b',2,T('{n} kesilapan ejaan atau tanda baca.',{n:sp}),null,['proof',T('Semak ejaan')]);
+ if(a.hits)add('b',a.hits>=5?2:1,T('{n} frasa klise dijumpai.',{n:a.hits}),null,['nat',T('Buang klise')]);
+ if(a.score!=null&&a.score>=35)add('b',a.score>=60?2:1,T('Skor gaya AI {s}/100. Pelbagaikan ayat supaya lebih semula jadi.',{s:a.score}),null,['ai',T('Semak AI')]);
+ const sents=text.split(/(?<=[.!?])\s+|\n+/).filter(s=>words(s).length>40).length;if(sents)add('b',1,T('{n} ayat sangat panjang (lebih 40 perkataan).',{n:sents}),null,['sug',T('Cadangan')]);
+ // kebolehbacaan
+ if(a.mean>28)add('r',1,T('Purata ayat {n} perkataan. Cuba pendekkan kepada 15 hingga 25.',{n:Math.round(a.mean)}));
+ let lp=0;leafs().forEach(p=>{if(p.tagName==='P'&&words(p.textContent).length>200&&lp<2){lp++;add('r',1,T('Perenggan terlalu panjang (lebih 200 perkataan). Pecahkan kepada dua.'),p)}});
+ const PHT=['Nama · No. matrik · Kursus','Name · Matric no. · Course','Tulis kapsyen di sini','Write the caption here','Teruskan hujah anda di sini','Continue your argument here'];
+ leafs().forEach(p=>{const t=p.textContent;PHT.forEach(x=>{if(t.includes(x))add('s',2,T('Teks templat belum diganti: "{t}"',{t:x}),p)})});
+ const score=Math.max(0,100-F.reduce((s,f)=>s+({3:15,2:7,1:3})[f.sev],0));return{F,score,total,refs:doc.refs.length,cites:cites.length,ai:a.score}}
+function evRender(){const R=deepScan(),F=R.F,lbl=R.score>=85?['ok',T('Sedia untuk dihantar')]:R.score>=65?['mid',T('Hampir siap')]:['bad',T('Perlu lebih kerja')];
+ const CAT={s:T('Struktur'),c:T('Sitasi & rujukan'),b:T('Bahasa'),r:T('Kebolehbacaan')};
+ const item=(f,i)=>`<div class="item"><span class="tag ${f.sev===3?'bad':f.sev===2?'warn':''}">${f.sev===3?T('Penting'):f.sev===2?T('Sederhana'):T('Kecil')}</span><div>${esc(f.msg)}</div>${f.el||f.act?`<div class="row" style="margin-top:6px">${f.el?`<button class="sbtn sm" data-evl="${i}">${T('Lihat')}</button>`:''}${f.act?`<button class="sbtn sm pri" data-eva="${i}">${esc(f.act[1])} →</button>`:''}</div>`:''}</div>`;
+ const top=[...F].map((f,i)=>({f,i})).sort((x,y)=>y.f.sev-x.f.sev).slice(0,3);
+ $('#evRep').innerHTML=`<div class="evscore ${lbl[0]}"><b>${R.score}</b><span>/100</span><div><strong>${lbl[1]}</strong><small>${T('{w} perkataan · {r} rujukan · {c} sitasi',{w:R.total,r:R.refs,c:R.cites})}</small></div></div>
+  <p class="pnote">${T('Skor kesediaan ini dikira oleh AssignMate berdasarkan struktur, sitasi dan bahasa. Ia bukan markah pensyarah atau keputusan Turnitin.')}</p>
+  ${F.length?`<h4>${T('3 perkara paling penting')}</h4>${top.map(({f,i})=>item(f,i)).join('')}`:`<div class="natok">✓ ${T('Tiada isu ditemui. Bagus!')}</div>`}
+  ${Object.entries(CAT).map(([k,n])=>{const L=F.map((f,i)=>({f,i})).filter(x=>x.f.cat===k);return`<details class="evcat"${L.some(x=>x.f.sev===3)?' open':''}><summary><span>${n}</span>${L.length?`<span class="tag warn">${L.length}</span>`:`<span class="tag ok">✓</span>`}</summary>${L.map(({f,i})=>item(f,i)).join('')||`<p class="pnote">${T('Tiada isu.')}</p>`}</details>`}).join('')}`;
+ $$('[data-evl]').forEach(b=>b.onclick=()=>{const f=F[b.dataset.evl];closeDrawers();f.el.scrollIntoView({behavior:'smooth',block:'center'});const c=f.el.classList.contains('cite')?'flash':'amflash';f.el.classList.add(c);setTimeout(()=>f.el.classList.remove(c),3200)});
+ $$('[data-eva]').forEach(b=>b.onclick=()=>{const a=F[b.dataset.eva].act[0];if(a==='tpl')$('#tplBtn').click();else{openTool(a);if(a==='proof')setTimeout(()=>$('#prRun').click(),150)}})}
+$('#evScan').onclick=()=>{evRender();toast(T('Deep scan siap.'))};
+$('#evQ').addEventListener('input',()=>{doc.brief=$('#evQ').value;changed()});$('#evRub').addEventListener('input',()=>{doc.rubric=$('#evRub').value;changed()});
+function evPrompt(){const t=docText();if(words(t).length<30)return'';const en=$('#evLang').value==='en',lv=$('#evLvl').value,rub=$('#evRub').value.trim(),q=($('#evQ').value||doc.brief||'').trim();
+ const L=en?{diploma:'diploma',ijazah:'undergraduate',sarjana:"master's"}[lv]:{diploma:'diploma',ijazah:'ijazah sarjana muda',sarjana:'sarjana'}[lv];
+ const body=clip(t,14000);
+ return en?`You are a fair and constructive ${L} lecturer. Evaluate the assignment below. ${rub?`Use this rubric:\n${clip(rub,2000)}`:'Use these general criteria, each out of 20: Content and understanding, Structure and organisation, Argument and evidence, Language and style, Citations and references.'}\nFor each criterion give: an estimated mark, 1 to 2 strengths, 1 to 2 weaknesses with a short example from the text, and 2 concrete ways to raise the mark. Then give an estimated total and the 3 most important things to fix first. Do not rewrite the assignment. State that this is only an estimate. Answer in English.\n\n${q?`Assignment question: ${clip(q,800)}\n\n`:''}Number of references: ${doc.refs.length}\n\nAssignment:\n${body}`
+  :`Anda pensyarah ${L} yang adil dan membina. Nilai assignment di bawah. ${rub?`Guna rubrik ini:\n${clip(rub,2000)}`:'Guna kriteria umum ini, setiap satu daripada 20: Isi dan kefahaman, Struktur dan organisasi, Hujah dan bukti, Bahasa dan gaya, Sitasi dan rujukan.'}\nUntuk setiap kriteria beri: anggaran markah, 1 hingga 2 kekuatan, 1 hingga 2 kelemahan dengan contoh ringkas dari teks, dan 2 cara konkrit untuk naikkan markah. Kemudian beri anggaran jumlah markah dan 3 perkara paling penting untuk dibaiki dahulu. Jangan tulis semula assignment. Nyatakan bahawa ini hanya anggaran. Jawab dalam Bahasa Melayu.\n\n${q?`Soalan tugasan: ${clip(q,800)}\n\n`:''}Bilangan rujukan: ${doc.refs.length}\n\nAssignment:\n${body}`}
+wireAI('aiEv',evPrompt,'Tulis sekurang-kurangnya beberapa perenggan dahulu');wireCopy('#evCopy',evPrompt,'Tulis sekurang-kurangnya beberapa perenggan dahulu');
+TABDESC.eval='Deep scan seluruh assignment dan penilaian ikut rubrik pensyarah, sebelum hantar.';
+{const _s3=showTab;showTab=function(t){_s3(t);if(t==='eval'){$('#evQ').value=doc.brief||'';$('#evRub').value=doc.rubric||''}}}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
