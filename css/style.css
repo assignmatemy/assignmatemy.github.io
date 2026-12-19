@@ -361,3 +361,8 @@ html,body{max-width:100%;overflow-x:hidden}
 @keyframes citeflash{0%,100%{background:transparent;box-shadow:none}15%,45%,75%{background:#ffcf3d;box-shadow:0 0 0 4px #ffcf3d}30%,60%{background:#fff3c2;box-shadow:0 0 0 4px #fff3c2}}
 #ed .cite.flash{animation:citeflash 3s ease;border-radius:4px}
 @media (prefers-reduced-motion:reduce){#ed .cite.flash{animation:none;background:#ffcf3d;box-shadow:0 0 0 4px #ffcf3d}}
+
+::highlight(amchg){background-color:#ffcf3d;color:#101436}
+@keyframes blockflash{0%,100%{background:transparent;box-shadow:none}20%,60%{background:#fff0b3;box-shadow:0 0 0 6px #fff0b3}40%,80%{background:#ffe27a;box-shadow:0 0 0 6px #ffe27a}}
+#ed .amflash{animation:blockflash 3.2s ease;border-radius:4px}
+@media (prefers-reduced-motion:reduce){#ed .amflash{animation:none;background:#fff0b3}}

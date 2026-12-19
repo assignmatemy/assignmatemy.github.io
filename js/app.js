@@ -60,7 +60,7 @@ window.AM_APP={
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
 function unnest(){ed.querySelectorAll('td table,th table').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
 function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
-function save(){doc.html=ed.innerHTML;doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
+function save(){doc.html=ed.innerHTML.replace(/\s?\bamflash\b/g,'').replace(/ class=""/g,'');doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
 ed.addEventListener('input',()=>{dirty();refresh()});
@@ -276,7 +276,7 @@ function findText(b,str){const tn=[],w=document.createTreeWalker(b,NodeFilter.SH
 function findMulti(txt){const lines=txt.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return null;const blocks=[...ed.querySelectorAll('h1,h2,h3,p,li,td,th')].filter(b=>!b.closest('.toc')&&!b.querySelector('p,li'));
  if(lines.length===1){for(const b of blocks){const r=findText(b,lines[0]);if(r)return r}return null}
  for(let i=0;i<blocks.length;i++){const a=findText(blocks[i],lines[0]);if(!a)continue;for(let j=i+1;j<blocks.length&&j<=i+lines.length+3;j++){const z=findText(blocks[j],lines[lines.length-1]);if(z){const r=document.createRange();r.setStart(a.startContainer,a.startOffset);r.setEnd(z.endContainer,z.endOffset);return r}}}return null}
-$('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){toast(T('Tampal hasil AI dalam kotak dahulu'));return}
+$('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){toast(T('Tampal hasil AI dalam kotak dahulu'));return}beginMark(true);
  const inT=$('#rpIn').value.trim(),nm=x=>x.replace(/\s+/g,' ').trim();let r=rpRange&&ed.contains(rpRange.startContainer)&&!rpRange.collapsed&&(!inT||nm(rpRange.toString())===nm(inT))?rpRange:null;
  if(!r&&inT)r=findMulti(inT);
  if(!r&&savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer))r=savedRange.cloneRange();
@@ -662,6 +662,33 @@ selBar.querySelectorAll('[data-sa]').forEach(b=>{b.onmousedown=e=>e.preventDefau
  else if(a==='kuliah'){openTool('kuliah');$('#kuIn').value=tx;toast(T('Teks dah masuk. Pilih tahap, kemudian tekan satu AI.'))}
  else if(a==='search'){openTool('search');$('#sMine').click()}
  else if(a==='nat'){openTool('nat');$('#natSel').click()}}});
+
+/* ---------- serlah setiap perubahan yang dibuat oleh alat ---------- */
+const leafs=()=>[...ed.querySelectorAll('h1,h2,h3,h4,p,li,td,th')].filter(e=>!e.closest('.toc')&&!e.querySelector('p,li,td,th'));
+function snapDoc(){const m=new Map();leafs().forEach(e=>m.set(e,e.textContent));return m}
+function textRangeAt(el,s,e){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,pos=0,r=document.createRange(),ss=false;while(n=w.nextNode()){const L=n.data.length;if(!ss&&s<=pos+L){r.setStart(n,Math.max(0,s-pos));ss=true}if(ss&&e<=pos+L){r.setEnd(n,Math.max(0,e-pos));return r}pos+=L}return null}
+let markBefore=null,markT,markClose=false;
+function beginMark(close){if(close)markClose=true;if(markBefore)return;markBefore=snapDoc();setTimeout(()=>{const b=markBefore;markBefore=null;showDiff(b,markClose);markClose=false},80)}
+function wordDiff(old,now){const tok=t=>{const o=[];t.replace(/\S+/g,(w,i)=>{o.push([w,i,i+w.length]);return w});return o};const A=tok(old),B=tok(now),n=A.length,m=B.length;
+ if(!m)return[];if(n*m>400000){let a=0;while(a<old.length&&a<now.length&&old[a]===now[a])a++;let b=0;while(b<old.length-a&&b<now.length-a&&old[old.length-1-b]===now[now.length-1-b])b++;let s1=a,e1=now.length-b;if(e1<=s1)return[];while(s1>0&&/\S/.test(now[s1-1]))s1--;while(e1<now.length&&/\S/.test(now[e1]))e1++;return[[s1,e1]]}
+ const L=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i][0]===B[j][0]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const keep=new Uint8Array(m);let i=0,j=0;while(i<n&&j<m){if(A[i][0]===B[j][0]){keep[j]=1;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const out=[];for(let k=0;k<m;k++){if(keep[k])continue;const st=B[k][1];let en=B[k][2];while(k+1<m&&!keep[k+1]){k++;en=B[k][2]}out.push([st,en])}return out}
+function showDiff(before,close){const ranges=[],els=[];
+ for(const e of leafs()){const now=e.textContent;if(!before.has(e)){if(now.trim())els.push(e);continue}const old=before.get(e);if(old===now)continue;
+  const spans=wordDiff(old,now);if(!spans.length){els.push(e);continue}spans.forEach(([s1,e1])=>{const r=textRangeAt(e,s1,e1);if(r)ranges.push(r)})}
+ if(!ranges.length&&!els.length)return;
+ if(window.CSS&&CSS.highlights&&window.Highlight){if(ranges.length){CSS.highlights.set('amchg',new Highlight(...ranges));clearTimeout(markT);markT=setTimeout(()=>CSS.highlights.delete('amchg'),8000)}}
+ else ranges.forEach(r=>{let n=r.startContainer;while(n&&n!==ed&&!(n.nodeType===1&&/^(P|LI|TD|TH|H[1-4])$/.test(n.tagName)))n=n.parentNode;if(n&&n!==ed)els.push(n)});
+ const uniq=[...new Set(els)];uniq.forEach(e=>{e.classList.remove('amflash');void e.offsetWidth;e.classList.add('amflash');setTimeout(()=>{e.classList.remove('amflash');if(e.getAttribute('class')==='')e.removeAttribute('class')},3400)});
+ if(close)closeDrawers();
+ const tt=document.querySelector('.toast');if(tt&&!tt.dataset.hl){tt.dataset.hl=1;tt.textContent+=' '+T('Bahagian yang berubah diserlah kuning.')}
+ const first=ranges.length?(ranges[0].startContainer.nodeType===3?ranges[0].startContainer.parentElement:ranges[0].startContainer):uniq[0];
+ setTimeout(()=>first&&first.scrollIntoView({behavior:'smooth',block:'center'}),close?260:0)}
+{const wrap=(f,close)=>function(...a){beginMark(close);return f.apply(this,a)};
+ naturalize=wrap(naturalize,true);applyFix=wrap(applyFix);applyExact=wrap(applyExact);setLevel=wrap(setLevel,true);
+ const _lm=litMatrix;litMatrix=function(...a){beginMark(true);return _lm.apply(this,a)};
+ const _mh=moveH;moveH=function(h,d){const r=_mh(h,d);setTimeout(()=>{h.classList.add('amflash');h.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{h.classList.remove('amflash');if(h.getAttribute('class')==='')h.removeAttribute('class')},3400)},60);return r}}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
