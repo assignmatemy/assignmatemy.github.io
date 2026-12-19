@@ -706,6 +706,39 @@ moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="gri
  b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});b.querySelector('#mtX').onclick=closeModal;b.querySelector('#mtFull').onclick=()=>{closeModal();setMode('full')}});
 $('#docBtn').onclick=()=>{const o=!$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#dbg').classList.toggle('open',o)};
 applyMode();
+
+/* ---------- lawatan interaktif (spotlight) ---------- */
+const TSTEPS=()=>{const mob=innerWidth<1101,simple=document.body.classList.contains('simple');return[
+ {ic:'👋',h:'Selamat datang ke AssignMate',d:'Lawatan 1 minit ini tunjuk setiap bahagian app. Tekan Seterusnya untuk mula.'},
+ {t:'#page',h:'Ini kertas anda',d:'Tekan mana-mana ayat untuk mula menaip. Teks contoh ini boleh dipadam. Semua kerja disimpan sendiri.'},
+ {t:'#tb',h:'Bar format',d:'Tajuk, tebal, senarai, jadual, gambar dan kapsyen. Sama macam Microsoft Word.'},
+ {t:'#selBar',demo:true,h:'Tip paling penting: sorot ayat',d:'Bila anda sorot (highlight) ayat dalam dokumen, bar ini keluar. Tekan Tulis semula, Terangkan, Cari rujukan atau Buang klise.'},
+ mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:simple?'Semua alat ada di sini. Mod Mudah tunjuk alat utama sahaja. Alat lain ada dalam + Lagi alat.':'Semua alat ada di sini. Leret atau tekan anak panah untuk lihat semua tab.'},
+ mob?{t:'#bnTools',h:'Rujukan & sitasi',d:'Dalam Alat → Rujukan: tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'}:{t:'#refList',h:'Rujukan & sitasi',d:'Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan di sini. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'},
+ {t:mob?'#helpBtn':'#hubBtn',h:'Tak tahu nak buat apa?',d:mob?'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.':'Tekan butang ini untuk menu langkah demi langkah dalam bahasa mudah. App akan bawa anda ke tempat yang betul.'},
+ {t:mob?'#bnDocs':(simple?'#docBtn':'#side'),h:'Dokumen anda',d:'Buat dokumen baharu, guna templat tugasan, laporan atau tesis 5 bab, atau buka fail Word yang dah ditulis.'},
+ {t:'#expBtn',h:'Siap? Eksport',d:'Muat turun sebagai Word (.docx) untuk dihantar, atau PowerPoint untuk pembentangan.'},
+ {ic:'🎉',h:'Anda dah sedia!',d:'Setiap kali alat mengubah dokumen, bahagian itu diserlah kuning supaya anda nampak. Buka semula lawatan ini dari ? → Lawatan ringkas.'}]};
+let tov=null;
+function tourEnd(){if(!tov)return;tov.remove();tov=null;getSelection().removeAllRanges();$('#selBar').hidden=true;LS.set('am.tour',1);removeEventListener('resize',tourPlace);removeEventListener('keydown',tourKey)}
+function tourKey(e){if(!tov)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tov.querySelector('#tvN').click();else if(e.key==='ArrowLeft')tov.querySelector('#tvB').click()}
+function tourPlace(){if(!tov)return;const st=tov._s,hole=tov.querySelector('.thole'),tip=tov.querySelector('.ttip'),el=st.t&&$(st.t);const W=Math.min(360,innerWidth-24);tip.style.width=W+'px';
+ if(!el||!el.getClientRects().length){hole.style.cssText=`left:${innerWidth/2}px;top:${innerHeight/2}px;width:0;height:0`;tip.style.left=(innerWidth-W)/2+'px';tip.style.top=Math.max(12,(innerHeight-tip.offsetHeight)/2)+'px';return}
+ const r=el.getBoundingClientRect(),p=8,x=Math.max(4,r.left-p),y=Math.max(4,r.top-p),w=Math.min(innerWidth-8,r.right+p)-x,h=Math.min(innerHeight-8,r.bottom+p)-y;
+ hole.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+ const th=tip.offsetHeight;let ty=y+h+12;if(ty+th>innerHeight-8)ty=y-th-12;if(ty<8)ty=Math.max(8,Math.min(innerHeight-th-8,y+h/2-th/2));
+ let tx=Math.max(12,Math.min(innerWidth-W-12,x+w/2-W/2));if(h>innerHeight*.6&&w<innerWidth-W-40){tx=x+w+12>innerWidth-W-12?Math.max(12,x-W-12):x+w+12;ty=Math.max(12,Math.min(innerHeight-th-12,y+40))}
+ tip.style.left=tx+'px';tip.style.top=ty+'px'}
+tour=function(i=0){const S=TSTEPS();i=Math.max(0,Math.min(S.length-1,i));const st=S[i],last=i===S.length-1;closeModal();
+ if(!tov){tov=document.createElement('div');tov.className='tov';tov.innerHTML='<div class="thole"></div><div class="ttip" role="dialog" aria-live="polite"></div>';document.body.appendChild(tov);addEventListener('resize',tourPlace);addEventListener('keydown',tourKey)}
+ tov._s=st;getSelection().removeAllRanges();$('#selBar').hidden=true;
+ if(st.demo){const p=[...ed.querySelectorAll('p')].find(x=>x.textContent.trim().length>40&&!x.closest('.toc'));if(p){p.scrollIntoView({block:'center'});const r=document.createRange();const t=textNodes(p)[0]||p;r.setStart(t,0);r.setEnd(t,Math.min((t.data||'').length,Math.max(20,((t.data||'').indexOf('.')+1)||60)));getSelection().addRange(r);setTimeout(()=>{selUpdate()},50)}}
+ else if(st.t){const el=$(st.t);if(el&&getComputedStyle(el).position!=='fixed')el.scrollIntoView({block:'center',behavior:'instant'})}
+ const tip=tov.querySelector('.ttip');
+ tip.innerHTML=`<div class="tvtop">${st.ic?`<span class="tvic">${st.ic}</span>`:''}<span class="pnote">${i+1} / ${S.length}</span></div><h3>${T(st.h)}</h3><p>${T(st.d)}</p><div class="dots">${S.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+ <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:10px"><button class="sbtn sm" id="tvB">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri sm" id="tvN">${T(last?'Mula menulis ✓':i?'Seterusnya →':'Mula lawatan →')}</button></div>`;
+ tip.querySelector('#tvB').onclick=()=>i?tour(i-1):tourEnd();tip.querySelector('#tvN').onclick=()=>last?tourEnd():tour(i+1);
+ setTimeout(()=>{tourPlace();tip.querySelector('#tvN').focus({preventScroll:true})},st.demo?200:120)};
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}

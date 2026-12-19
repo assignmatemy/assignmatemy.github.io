@@ -386,3 +386,12 @@ body.simple .tb .adv{display:none}
 
 body.simple .tabs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:12px 16px}
 body.simple .tabarr{display:none!important}
+
+/* lawatan interaktif */
+.tov{position:fixed;inset:0;z-index:95}
+.thole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(11,15,46,.68);outline:3px solid var(--sun);transition:all .3s ease;pointer-events:none}
+.ttip{position:fixed;background:#fff;color:var(--deep);border:2px solid var(--deep);border-radius:18px;padding:16px 18px;box-shadow:6px 6px 0 var(--deep);transition:top .3s,left .3s;box-sizing:border-box}
+.ttip h3{margin:6px 0 6px;font-size:18px}.ttip p{margin:0;font-size:14px;line-height:1.5;color:#2a2f55}
+.tvtop{display:flex;align-items:center;gap:10px}.tvic{font-size:26px}
+.ttip .dots{display:flex;gap:5px;margin-top:12px}.ttip .dots i{width:7px;height:7px;border-radius:9px;background:#d6d9f0}.ttip .dots i.on{background:var(--blue);width:18px}
+@media (prefers-reduced-motion:reduce){.thole,.ttip{transition:none}}
