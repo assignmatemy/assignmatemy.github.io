@@ -329,6 +329,7 @@ $('#natUndo').onclick=()=>{if(natPrev==null)return;ed.innerHTML=natPrev;natPrev=
 /* ---------- rephrase ---------- */
 let rpRange=null;
 function buildPrompt(){const t=$('#rpIn').value.trim(),tn=$('#rpTone').value,lg=$('#rpLang').value;if(!t){$('#rpPrompt').value='';return}
+ if(tn==='tr_en'||tn==='tr_ms'){const to=tn==='tr_en';$('#rpPrompt').value=lang==='en'?`Translate the following text into ${to?'English':'Malay (Bahasa Melayu)'} for a university assignment. Keep the meaning and an academic tone. Keep all numbers and in-text citations in brackets exactly as they are, and keep the same paragraph breaks. Return only the translation.\n\nText:\n${t}`:`Terjemah teks berikut ke ${to?'Bahasa Inggeris':'Bahasa Melayu'} untuk assignment universiti. Kekalkan maksud dan nada akademik. Kekalkan semua nombor dan sitasi dalam kurungan sama seperti asal, dan kekalkan pembahagian perenggan. Beri hanya terjemahan.\n\nTeks:\n${t}`;return}
  if(lang==='en'){if(tn==='proof'){$('#rpPrompt').value=`Proofread the following text. Correct only spelling, grammar and punctuation. Do not change the style, meaning, technical terms, numbers or in-text citations in brackets. Keep the same paragraph breaks${{sama:'',ms:'. Answer in Malay',en:'. Answer in English'}[lg]}. Return only the corrected text.\n\nText:\n${t}`;return}const tone={humanize:'a natural style, as if written by the student themselves: vary sentence length, use plain and direct words, and remove clichés and unnecessary linking words',akademik:'a formal academic tone',parafrasa:'different wording and sentence structure (a paraphrase) with the same meaning',mudah:'simpler, easier-to-understand language',ringkas:'a more concise version',panjang:'a more detailed explanation'}[tn]||'a formal academic tone',ln={sama:', in the same language as the original',ms:', in Malay',en:', in English'}[lg];
   $('#rpPrompt').value=`Rewrite the following text in ${tone}${ln}. Keep the original meaning, all numbers, technical terms and in-text citations in brackets unchanged. Do not add new facts, figures or sources. Avoid clichés such as "in today's fast-paced world" or "plays a pivotal role". Return only the rewritten text.\n\nText:\n${t}`}
  else{if(tn==='proof'){$('#rpPrompt').value=`Semak dan betulkan ejaan, tatabahasa dan tanda baca teks berikut sahaja. Jangan ubah gaya, maksud, istilah, nombor atau sitasi dalam kurungan. Kekalkan pembahagian perenggan yang sama. Beri hanya teks yang telah dibetulkan.\n\nTeks:\n${t}`;return}const tone={humanize:'gaya yang semula jadi seperti ditulis sendiri oleh pelajar: pelbagaikan panjang ayat, guna perkataan yang biasa dan terus, serta buang frasa klise dan penanda wacana yang berlebihan',akademik:'nada akademik yang formal',parafrasa:'susunan ayat dan pilihan perkataan yang berbeza (parafrasa) tetapi maksud yang sama',mudah:'bahasa yang lebih mudah difahami',ringkas:'versi yang lebih ringkas dan padat',panjang:'huraian yang lebih terperinci'}[tn]||'nada akademik yang formal',ln={sama:', dalam bahasa yang sama dengan teks asal',ms:', dalam Bahasa Melayu',en:', dalam bahasa Inggeris'}[lg];
@@ -349,14 +350,21 @@ function findText(b,str){const tn=[],w=document.createTreeWalker(b,NodeFilter.SH
 function findMulti(txt){const lines=txt.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return null;const blocks=[...ed.querySelectorAll('h1,h2,h3,p,li,td,th')].filter(b=>!b.closest('.toc')&&!b.querySelector('p,li'));
  if(lines.length===1){for(const b of blocks){const r=findText(b,lines[0]);if(r)return r}return null}
  for(let i=0;i<blocks.length;i++){const a=findText(blocks[i],lines[0]);if(!a)continue;for(let j=i+1;j<blocks.length&&j<=i+lines.length+3;j++){const z=findText(blocks[j],lines[lines.length-1]);if(z){const r=document.createRange();r.setStart(a.startContainer,a.startOffset);r.setEnd(z.endContainer,z.endOffset);return r}}}return null}
+
+/* sambung semula sitasi selepas teks ditulis semula / diterjemah */
+function citeMap(root){const m=new Map();(root.querySelectorAll?root.querySelectorAll('.cite'):[]).forEach(c=>{const t=c.textContent.trim();if(t&&c.dataset.ids)m.set(t,c.dataset.ids)});return m}
+function relinkCites(map,scope){if(!map||!map.size)return 0;let n=0;const root=scope||ed;
+ for(const [txt,ids] of map){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement.closest('.cite,.toc')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const hits=[];let t;while(t=w.nextNode()){let i=t.data.indexOf(txt);if(i>=0)hits.push([t,i])}
+  hits.forEach(([t,i])=>{const r=document.createRange();r.setStart(t,i);r.setEnd(t,i+txt.length);const sp=document.createElement('span');sp.className='cite';sp.contentEditable='false';sp.dataset.ids=ids;sp.textContent=txt;r.deleteContents();r.insertNode(sp);n++})}
+ return n}
 $('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){toast(T('Tampal hasil AI dalam kotak dahulu'));return}beginMark(true);
  const inT=$('#rpIn').value.trim(),nm=x=>x.replace(/\s+/g,' ').trim();let r=rpRange&&ed.contains(rpRange.startContainer)&&!rpRange.collapsed&&(!inT||nm(rpRange.toString())===nm(inT))?rpRange:null;
  if(!r&&inT)r=findMulti(inT);
  if(!r&&savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer))r=savedRange.cloneRange();
  if(!r){toast(T('Pilih (sorot) ayat dalam dokumen yang nak diganti, kemudian tekan Ganti sekali lagi'));return}
- const s=getSelection();ed.focus();s.removeAllRanges();s.addRange(r);const ps=b.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const cmap=citeMap(r.cloneContents()); const s=getSelection();ed.focus();s.removeAllRanges();s.addRange(r);const ps=b.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
  if(ps.length>1)document.execCommand('insertHTML',false,ps.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join(''));else document.execCommand('insertText',false,b);
- rpRange=null;$('#rpOut').value='';$('#rpIn').value='';buildPrompt();$('#rpCheck').textContent='';changed();toast(T('Teks diganti'))};
+ relinkCites(cmap);rpRange=null;$('#rpOut').value='';$('#rpIn').value='';buildPrompt();$('#rpCheck').textContent='';changed();toast(T('Teks diganti'))};
 document.addEventListener('selectionchange',()=>{if(curTab!=='reph')return;const s=getSelection();if(!s.rangeCount||s.isCollapsed||!ed.contains(s.anchorNode))return;const t=s.toString().trim();if(!t)return;rpRange=s.getRangeAt(0).cloneRange();if($('#rpIn').value!==s.toString()){$('#rpIn').value=s.toString();buildPrompt()}});
 
 /* ---------- suggestions ---------- */
@@ -745,6 +753,7 @@ const HUB=[
  ['🧭','Apa nak tulis seterusnya?','Idea dan rangka bila buntu',()=>openTool('idea')],
  ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
  ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
+ ['🌐','Terjemah BM ↔ English','Ayat, perenggan atau seluruh dokumen',()=>{openTool('reph');$('#trBox').open=true;setTimeout(()=>$('#trBox').scrollIntoView({block:'center',behavior:'smooth'}),200)}],
  ['🔬','Nilai assignment (deep scan)','Laporan penuh dan penilaian ikut rubrik',()=>openTool('eval')],
  ['🔤','Semak ejaan & tatabahasa','BM dan English, serta senarai semak sebelum hantar',()=>openTool('proof')],
  ['🗂️','Mula assignment baharu','8 templat dengan panduan setiap bahagian',()=>$('#tplBtn').click()],
@@ -763,6 +772,7 @@ addEventListener('scroll',()=>{if(!selBar.hidden)selUpdate()},true);
 selBar.querySelectorAll('[data-sa]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0).cloneRange(),tx=s.toString();savedRange=r.cloneRange();const a=b.dataset.sa;selBar.hidden=true;
  if(a==='cite'){const e=r.cloneRange();e.collapse(false);s.removeAllRanges();pickRef(e);return}
  if(a==='reph'){openTool('reph');rpRange=r;$('#rpIn').value=tx;buildPrompt();toast(T('Ayat dah masuk. Sekarang tekan satu AI (langkah 2).'))}
+ else if(a==='tr'){openTool('reph');rpRange=r;$('#rpIn').value=tx;$('#rpTone').value=isEn(tx)?'tr_ms':'tr_en';buildPrompt();toast(T('Sedia untuk terjemah. Tekan satu AI (langkah 2), kemudian Tampal & Ganti.'))}
  else if(a==='kuliah'){openTool('kuliah');$('#kuIn').value=tx;toast(T('Teks dah masuk. Pilih tahap, kemudian tekan satu AI.'))}
  else if(a==='search'){openTool('search');$('#sMine').click()}
  else if(a==='nat'){openTool('nat');$('#natSel').click()}}});
@@ -1015,6 +1025,21 @@ function evPrompt(){const t=docText();if(words(t).length<30)return'';const en=$(
 wireAI('aiEv',evPrompt,'Tulis sekurang-kurangnya beberapa perenggan dahulu');wireCopy('#evCopy',evPrompt,'Tulis sekurang-kurangnya beberapa perenggan dahulu');
 TABDESC.eval='Deep scan seluruh assignment dan penilaian ikut rubrik pensyarah, sebelum hantar.';
 {const _s3=showTab;showTab=function(t){_s3(t);if(t==='eval'){$('#evQ').value=doc.brief||'';$('#evRub').value=doc.rubric||''}}}
+
+/* ---------- terjemah seluruh dokumen ---------- */
+function trBlocks(){return leafs().filter(p=>!p.closest('.toc')&&p.textContent.trim())}
+function trPrompt(){const B=trBlocks();if(!B.length)return'';const to=$('#trTo').value==='en';
+ const body=B.map((p,i)=>`[[${i+1}]] ${p.textContent.replace(/\s+/g,' ').trim()}`).join('\n');
+ return lang==='en'?`Translate each numbered line below into ${to?'English':'Malay (Bahasa Melayu)'} for a university assignment. Keep every marker such as [[1]] at the start of its line, one line per marker, in the same order. Keep the meaning, an academic tone, all numbers and in-text citations in brackets exactly as they are. Return only the translated lines.\n\n${body}`
+  :`Terjemah setiap baris bernombor di bawah ke ${to?'Bahasa Inggeris':'Bahasa Melayu'} untuk assignment universiti. Kekalkan setiap penanda seperti [[1]] di awal barisnya, satu baris untuk setiap penanda, dalam susunan yang sama. Kekalkan maksud, nada akademik, semua nombor dan sitasi dalam kurungan sama seperti asal. Beri hanya baris yang telah diterjemah.\n\n${body}`}
+wireAI('aiTr',trPrompt,'Dokumen masih kosong');
+$('#trPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}t=(t||'').trim();
+ if(!t){toast(T('Tak dapat baca jawapan yang disalin. Salin jawapan AI dahulu, kemudian cuba lagi.'));return}
+ const M={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*\[\[(\d+)\]\]\s*(.*)$/);if(m)M[+m[1]]=(M[+m[1]]?M[+m[1]]+' ':'')+m[2].trim()});
+ const keys=Object.keys(M);if(!keys.length){toast(/\[\[1\]\]/.test(t)?T('Yang disalin masih arahan, bukan jawapan AI.'):T('Format jawapan tidak dikenali. Pastikan setiap baris bermula dengan penanda seperti [[1]].'));return}
+ const src=trBlocks(),cnt=src.length;save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title=(doc.title||'')+($('#trTo').value==='en'?' (English)':' (Bahasa Melayu)');d.updated=Date.now();d.demo=false;docs.push(d);load(d);
+ const B=trBlocks();let n=0;B.forEach((p,i)=>{const v=M[i+1];if(v==null)return;const cm=citeMap(p);p.textContent=v;relinkCites(cm,p);p.classList.add('amflash');setTimeout(()=>p.classList.remove('amflash'),3200);n++});
+ changed();save();renderDocs();closeDrawers();toast(T('Salinan terjemahan dibuat: {n} daripada {c} bahagian diterjemah. Dokumen asal tidak berubah.',{n,c:cnt}))};
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
