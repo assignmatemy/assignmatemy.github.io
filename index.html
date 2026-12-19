@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=34">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -127,7 +127,7 @@
     <button class="sbtn" id="focusBtn">Fokus</button>
     <div class="menu"><button class="sbtn sun" id="expBtn">Eksport ▾</button>
       <div id="expMenu" hidden>
-        <button data-exp="doc">Word (.docx)</button>
+        <button data-exp="doc">Word (.docx)</button><button data-exp="ppt">PowerPoint (.pptx)</button>
         <button data-exp="html">Salin sebagai HTML</button>
         <button data-exp="text">Salin teks biasa</button>
         <button data-exp="print">Cetak / simpan PDF</button>
@@ -183,7 +183,7 @@
     <div class="tabwrap" id="tabwrap">
       <button class="tabarr l" id="tabL" type="button" aria-label="Tab sebelumnya">‹</button>
       <div class="tabs" id="tabs">
-      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur">Jurnal</button><button data-t="ai">Semak AI</button><button data-t="nat">Natural</button><button data-t="reph">Rephrase</button><button data-t="sug">Cadangan</button>
+      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur">Jurnal</button><button data-t="idea">Insight</button><button data-t="kuliah">Kuliah</button><button data-t="slide">Slide</button><button data-t="ai">Semak AI</button><button data-t="nat">Natural</button><button data-t="reph">Rephrase</button><button data-t="sug">Cadangan</button>
       </div>
       <button class="tabarr r" id="tabR" type="button" aria-label="Tab seterusnya">›</button>
     </div>
@@ -231,6 +231,39 @@
       <p class="pnote">Bandingkan tulisan anda dengan teks jurnal di atas untuk cari ayat yang terlalu sama. Ini bukan semakan plagiarisme penuh seperti Turnitin.</p>
       <button class="sbtn pri" id="jSim" style="width:100%">Semak persamaan</button>
       <div id="jSimRes" style="margin-top:10px"></div>
+    </div>
+    <div class="pbody" id="p-idea" hidden>
+      <div class="howto" data-en="&lt;b&gt;Insight: what to write next&lt;/b&gt;&lt;ol&gt;&lt;li&gt;In the document, tap inside the section you are writing&lt;/li&gt;&lt;li&gt;Choose &lt;b&gt;What you need&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap an AI. It gives &lt;b&gt;ideas and an outline&lt;/b&gt;, and you write it in your own words&lt;/li&gt;&lt;/ol&gt;"><b>Insight: apa nak tulis seterusnya</b><ol><li>Dalam dokumen, tekan di bahagian yang anda sedang tulis</li><li>Pilih <b>Apa yang anda perlukan</b></li><li>Tekan satu AI. AI akan beri <b>idea dan rangka</b>, anda tulis sendiri dengan ayat anda</li></ol></div>
+      <div class="f"><label for="idBrief">Soalan tugasan / arahan pensyarah (pilihan, tapi sangat membantu)</label><textarea id="idBrief" rows="3"></textarea></div>
+      <div class="ipos" id="idPos"></div>
+      <div class="f"><label for="idMode">Apa yang anda perlukan</label><select id="idMode"><option value="next">Apa nak tulis seterusnya</option><option value="points">Poin penting untuk bahagian ini</option><option value="questions">Soalan yang bahagian ini patut jawab</option><option value="gaps">Semak struktur: apa yang masih kurang</option></select></div>
+      <div class="f"><label for="idLang">Bahasa jawapan</label><select id="idLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div><div class="row aibtns"><a class="sbtn pri aiIdea" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiIdea" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiIdea" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiIdea" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
+      <button class="sbtn sm" id="idCopy" style="margin-top:8px">Salin arahan sahaja</button>
+      <p class="pnote">AI hanya beri idea, tidak menulis perenggan untuk anda. Semak setiap fakta dan cari rujukan sebenar di tab Cari.</p>
+      <h4>Panjang setiap bahagian</h4><div id="idStat"></div>
+    </div>
+    <div class="pbody" id="p-kuliah" hidden>
+      <div class="howto" data-en="&lt;b&gt;Lecture mode: understand it easily&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Select text in the document and tap &lt;b&gt;Grab selected text&lt;/b&gt;, or tap &lt;b&gt;This section&lt;/b&gt; / &lt;b&gt;Whole document&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Choose a level and extras such as a quiz&lt;/li&gt;&lt;li&gt;Tap an AI. It explains like a lecturer, in the simplest language&lt;/li&gt;&lt;/ol&gt;"><b>Mod Kuliah: faham dengan mudah</b><ol><li>Pilih teks dalam dokumen dan tekan <b>Ambil teks dipilih</b>, atau tekan <b>Bahagian ini</b> / <b>Seluruh dokumen</b></li><li>Pilih tahap dan tambahan seperti kuiz</li><li>Tekan satu AI. Ia akan terangkan seperti pensyarah, dalam bahasa paling mudah</li></ol></div>
+      <div class="row"><button class="sbtn sm" id="kuSel" type="button">Ambil teks dipilih</button><button class="sbtn sm" id="kuSec" type="button">Bahagian ini</button><button class="sbtn sm" id="kuAll" type="button">Seluruh dokumen</button></div>
+      <div class="f" style="margin-top:10px"><label for="kuIn">Teks untuk diterangkan</label><textarea id="kuIn" rows="5"></textarea></div>
+      <div class="f2"><div class="f"><label for="kuLvl">Tahap</label><select id="kuLvl"><option value="sekolah">Sekolah / asas</option><option value="diploma" selected>Diploma / matrik</option><option value="ijazah">Ijazah</option></select></div><div class="f"><label for="kuLang">Bahasa jawapan</label><select id="kuLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
+      <div class="kuopt"><label><input type="checkbox" id="kuEx" checked> Contoh kehidupan harian</label><label><input type="checkbox" id="kuQz" checked> Kuiz 5 soalan</label><label><input type="checkbox" id="kuFc"> Kad imbas untuk ulang kaji</label><label><input type="checkbox" id="kuPr"> Soalan pensyarah semasa pembentangan</label></div>
+      <div class="row aibtns"><a class="sbtn pri aiKu" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiKu" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiKu" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiKu" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
+      <button class="sbtn sm" id="kuCopy" style="margin-top:8px">Salin arahan sahaja</button>
+    </div>
+    <div class="pbody" id="p-slide" hidden>
+      <div class="howto" data-en="&lt;b&gt;Make slides from your document&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Make sure each section has a &lt;b&gt;heading&lt;/b&gt; (Heading 1 / Heading 2)&lt;/li&gt;&lt;li&gt;Choose a theme, then check the preview below&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Download PowerPoint&lt;/b&gt;. Open it in PowerPoint, Keynote or Google Slides&lt;/li&gt;&lt;/ol&gt;"><b>Jana slide dari dokumen</b><ol><li>Pastikan setiap bahagian ada <b>tajuk</b> (Tajuk 1 / Tajuk 2)</li><li>Pilih tema, kemudian semak pratonton di bawah</li><li>Tekan <b>Muat turun PowerPoint</b>. Fail boleh dibuka di PowerPoint, Keynote atau Google Slides</li></ol></div>
+      <div class="f"><label for="slTheme">Tema</label><select id="slTheme"><option value="blue">Biru AssignMate</option><option value="dark">Gelap</option><option value="light">Putih ringkas</option></select></div>
+      <div class="kuopt"><label><input type="checkbox" id="slRefs" checked> Slide rujukan</label><label><input type="checkbox" id="slNotes" checked> Nota penyampai</label><label><input type="checkbox" id="slEnd" checked> Slide terima kasih</label></div>
+      <button class="sbtn pri" id="slGo" style="width:100%;margin-top:10px">⬇️ Muat turun PowerPoint (.pptx)</button>
+      <div class="pnote" id="slInfo"></div>
+      <div id="slList"></div>
+      <h4>Poin lebih kemas dengan AI (pilihan)</h4>
+      <ol class="pnote" style="padding-left:18px"><li>Pilih bilangan slide dan tekan satu AI</li><li>Salin jawapan AI dan tampal di kotak bawah</li><li>Tekan <b>Guna jawapan AI</b>, kemudian muat turun</li></ol>
+      <div class="f2"><div class="f"><label for="slN">Bilangan slide</label><select id="slN"><option>6</option><option selected>8</option><option>10</option><option>12</option><option>15</option></select></div><div class="f"><label for="slLang">Bahasa jawapan</label><select id="slLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
+      <div class="row aibtns"><a class="sbtn pri aiSl" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiSl" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiSl" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiSl" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
+      <div class="f" style="margin-top:10px"><label for="slAi">Tampal jawapan AI di sini</label><textarea id="slAi" rows="5"></textarea></div>
+      <div class="row"><button class="sbtn pri sm" id="slUse" type="button">Guna jawapan AI</button><button class="sbtn sm" id="slAuto" type="button">Kembali ke slide automatik</button></div>
     </div>
     <div class="pbody" id="p-ai" hidden>
       <div class="howto" data-en="&lt;b&gt;How to read the score&lt;/b&gt;&lt;ol&gt;&lt;li&gt;A &lt;b&gt;lower&lt;/b&gt; score = more natural writing&lt;/li&gt;&lt;li&gt;&lt;span style=&quot;background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px&quot;&gt;Yellow&lt;/span&gt; phrases in the document are clichés&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; on a paragraph to correct it&lt;/li&gt;&lt;/ol&gt;"><b>Cara baca skor</b><ol><li>Skor <b>rendah</b> = tulisan lebih semula jadi</li><li>Frasa <span style="background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px">kuning</span> dalam dokumen ialah frasa klise</li><li>Tekan <b>Baiki</b> pada perenggan untuk betulkan terus</li></ol></div>
@@ -286,10 +319,10 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=33"></script>
-<script src="js/config.js?v=33"></script>
+<script src="js/i18n.js?v=34"></script>
+<script src="js/config.js?v=34"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=33"></script>
-<script src="js/app.js?v=33"></script>
+<script src="js/account.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
 </body>
 </html>

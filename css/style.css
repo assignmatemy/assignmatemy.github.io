@@ -329,3 +329,13 @@ html,body{max-width:100%;overflow-x:hidden}
 #ed img,#ed video,#ed iframe{max-width:100%;height:auto}
 #ed pre{white-space:pre-wrap}
 @media (max-width:700px){#ed table{width:100%!important;height:auto!important}#ed table[style],#ed td[style],#ed th[style]{margin-left:0!important}#ed td,#ed th{width:auto!important}#page{max-width:100%;box-sizing:border-box}}
+
+/* Insight, Kuliah, Slide */
+.ipos{background:#eef0ff;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0 10px;color:var(--deep)}
+.istat{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed #d6d9f0}.istat.sub3{padding-left:14px;color:#555}
+.tag.warn{background:#ffe9b3;color:#7a5600}
+.kuopt{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px;font-size:14px}.kuopt label{display:flex;gap:8px;align-items:center}
+#p-kuliah textarea,#p-slide textarea,#p-idea textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:2px solid var(--deep);border-radius:12px;padding:10px;resize:vertical}
+#p-idea h4,#p-slide h4{margin:16px 0 8px}
+.slcard{display:flex;gap:10px;border:2px solid var(--deep);border-radius:12px;padding:10px;margin:8px 0;background:#fff;font-size:13px}.slcard.big{background:var(--blue);color:#fff}.slcard ul{margin:4px 0 0;padding-left:18px}.slcard li{margin:2px 0}
+.sln{flex:none;width:24px;height:24px;border-radius:8px;background:var(--sun);color:var(--deep);font-weight:800;display:grid;place-items:center;font-size:12px}

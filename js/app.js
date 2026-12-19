@@ -298,7 +298,7 @@ $('#sugRun').onclick=runSug;
 
 /* ---------- tabs + drawers ---------- */
 let curTab='refs';
-function showTab(t){curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='sug')runSug();if(t==='nat')natPreview();if(t==='reph')buildPrompt()}
+function showTab(t){curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='sug')runSug();if(t==='nat')natPreview();if(t==='reph')buildPrompt();if(t==='idea')ideaRefresh();if(t==='slide')slidePreview()}
 $$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 {const tb=$('#tabs'),tw=$('#tabwrap');
  const upd=()=>{const max=tb.scrollWidth-tb.clientWidth-2;tw.classList.toggle('atstart',tb.scrollLeft<=2);tw.classList.toggle('atend',tb.scrollLeft>=max);$('#tabL').disabled=tb.scrollLeft<=2;$('#tabR').disabled=tb.scrollLeft>=max};
@@ -342,6 +342,7 @@ async function exportDocx(){
 function exportHtml(){const c=$('#page').cloneNode(true);c.querySelector('#demoNote')?.remove();c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const m=doc.thesis?'2.5cm 2.5cm 2.5cm 4cm':'2.5cm';
  return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(doc.title)}</title><style>@page{margin:${m}}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:${doc.thesis?2:1.5}}h1{font-size:18pt;text-align:center}h2{font-size:14pt}h3{font-size:12pt;font-style:italic}p{text-align:justify;margin:0 0 8pt}.cap{text-align:center}.sub{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt}img{max-width:100%}#biblio p{margin-left:2em;text-indent:-2em}.toc{border:1px dashed #bbb;padding:8pt}</style></head><body>${c.innerHTML}</body></html>`}
 $$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;$('#expMenu').hidden=true;if(window.AM_ACC?.isTrial?.()){AM_ACC.upsell();return}
+ if(k==='ppt'){showTab('slide');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools');return}
  if(k==='doc'){try{toast(T('Menyediakan fail Word…'));await exportDocx()}catch(e){console.error(e);toast(T('Fail Word tidak dapat dibuat. Cuba lagi.'))}}
  if(k==='html'||k==='text'){try{await navigator.clipboard.writeText(k==='html'?exportHtml():docText()+'\n\n'+$('#biblio').innerText);toast(T('Disalin. Tampal ke Word atau Google Docs.'))}catch(e){toast(T('Tidak dapat menyalin di paparan ini'))}}
  if(k==='print'){try{window.print()}catch(e){toast(T('Cetakan disekat di paparan ini'))}}});
@@ -466,6 +467,107 @@ $('#gBtn').onclick=async()=>{const ps=[...ed.querySelectorAll('h2,h3,p,li,td')].
   el.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{const x=items[b.dataset.gf];if(applyExact(x.p,x.err,x.rep)){b.closest('.item').remove();changed();toast(T('Dibetulkan'))}else toast(T('Teks itu sudah berubah. Semak semula.'))})}
  catch(err){el.innerHTML=`<p class="pnote">${T('Semakan tatabahasa tidak dapat dihubungi. Cuba lagi sebentar.')}</p>`}
  $('#gBtn').disabled=false};
+
+/* ---------- bahagian dokumen (untuk Insight, Kuliah, Slide) ---------- */
+function docSections(){const out=[];let cur={h:'',lvl:1,items:[]};const push=()=>{if(cur.h||cur.items.length)out.push(cur)};
+ for(const n of ed.children){if(n.matches('.toc,.cap'))continue;const tx=n.textContent.replace(/\s+/g,' ').trim();
+  if(n.tagName==='H1'||n.classList.contains('sub'))continue;
+  if(/^H[23]$/.test(n.tagName)){push();cur={h:tx,lvl:n.tagName==='H2'?2:3,el:n,items:[]};continue}
+  if(n.tagName==='UL'||n.tagName==='OL'){[...n.querySelectorAll('li')].forEach(li=>{const t=li.textContent.replace(/\s+/g,' ').trim();if(t)cur.items.push({k:'li',t})});continue}
+  if(n.tagName==='TABLE'){cur.items.push({k:'table',rows:[...n.rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\s+/g,' ').trim()))});continue}
+  const img=n.tagName==='IMG'?n:n.querySelector?.('img');if(img){cur.items.push({k:'img',src:img.src,w:img.naturalWidth||800,h:img.naturalHeight||600});if(!tx)continue}
+  if(tx)cur.items.push({k:'p',t:tx})}
+ push();return out}
+const docTitle=()=>ed.querySelector('h1')?.textContent.trim()||doc.title||'AssignMate';
+const secText=s=>s.items.map(i=>i.k==='table'?i.rows.map(r=>r.join(' | ')).join('\n'):i.k==='img'?'':(i.k==='li'?'• ':'')+i.t).filter(Boolean).join('\n');
+const wc=s=>words(secText(s)).length;
+function caretSection(){const secs=docSections();let node=savedRange&&ed.contains(savedRange.startContainer)?savedRange.startContainer:null;while(node&&node.parentNode!==ed)node=node.parentNode;
+ let h=null;for(let n=node;n;n=n.previousElementSibling)if(/^H[23]$/.test(n.tagName)){h=n;break}
+ return secs.find(s=>s.el&&s.el===h)||secs[secs.length-1]||null}
+function clip(t,n){return t.length>n?t.slice(0,n)+'\n[…]':t}
+function wireAI(cls,build,empty){$$('.'+cls).forEach(a=>{const set=()=>{const v=build(),[base,q]=AIURL[a.dataset.ai]||['#',''];a.href=v&&q&&v.length<3500?q+encodeURIComponent(v):base;return v};
+ a.addEventListener('pointerdown',set);a.addEventListener('click',e=>{const v=set();if(!v){e.preventDefault();toast(T(empty));return}
+  try{navigator.clipboard.writeText(v).then(()=>toast(T('Arahan disalin. Tampal (Ctrl+V) di laman AI jika kotak kosong, kemudian hantar.')),()=>{})}catch(x){}})})}
+function wireCopy(id,build,empty){$(id).onclick=async()=>{const v=build();if(!v){toast(T(empty));return}try{await navigator.clipboard.writeText(v);toast(T('Arahan disalin.'))}catch(e){toast(T('Pilih dan salin arahan secara manual'))}}}
+
+/* ---------- Insight ---------- */
+function ideaRefresh(){const s=caretSection(),secs=docSections().filter(x=>x.h);
+ $('#idBrief').value=doc.brief||'';
+ $('#idPos').innerHTML=s?`${T('Anda sedang di bahagian:')} <b>${esc(s.h||T('(tiada tajuk)'))}</b> · ${T('{n} perkataan',{n:wc(s)})}`:T('Tekan di dalam dokumen dahulu.');
+ $('#idStat').innerHTML=secs.length?secs.map(x=>{const n=wc(x),tag=n<60?`<span class="tag warn">${T('pendek')}</span>`:'';return`<div class="istat${x.lvl===3?' sub3':''}"><span>${esc(x.h)}</span><span>${n} ${tag}</span></div>`}).join(''):`<p class="pnote">${T('Tiada tajuk lagi. Guna Tajuk 1 / Tajuk 2 untuk setiap bahagian.')}</p>`}
+$('#idBrief').addEventListener('input',()=>{doc.brief=$('#idBrief').value;changed()});
+function ideaPrompt(){const s=caretSection(),secs=docSections(),en=$('#idLang').value==='en',md=$('#idMode').value;
+ if(!secs.length||!words(docText()).length)return'';
+ const outline=secs.filter(x=>x.h).map(x=>`${x.lvl===3?'   - ':'- '}${x.h} (${wc(x)} ${en?'words':'perkataan'})`).join('\n');
+ const brief=(doc.brief||'').trim(),sec=s?.h||'';
+ const task=en?{next:`Suggest what I should write next in the section "${sec}". Give 3 to 5 idea points as an outline (not full paragraphs), in a logical order, and for each point say what kind of evidence or source I should look for, with search keywords.`,points:`List the key points that the section "${sec}" should contain, as a short outline with one line of explanation each.`,questions:`List 5 to 8 questions that the section "${sec}" should answer, so I can check my writing is complete.`,gaps:`Check the overall structure of my document${brief?' against the assignment question':''}. Say which parts are missing, too short, in the wrong order or not answering the question, and what to add. Use bullet points.`}[md]
+  :{next:`Cadangkan apa yang patut saya tulis seterusnya dalam bahagian "${sec}". Beri 3 hingga 5 poin idea dalam bentuk rangka (bukan perenggan penuh), dalam susunan yang logik, dan bagi setiap poin nyatakan jenis bukti atau sumber yang perlu saya cari, beserta kata kunci carian.`,points:`Senaraikan poin penting yang patut ada dalam bahagian "${sec}", dalam bentuk rangka ringkas dengan satu baris penerangan bagi setiap poin.`,questions:`Senaraikan 5 hingga 8 soalan yang patut dijawab oleh bahagian "${sec}", supaya saya boleh semak tulisan saya lengkap.`,gaps:`Semak struktur keseluruhan dokumen saya${brief?' berbanding soalan tugasan':''}. Nyatakan bahagian yang tiada, terlalu pendek, susunan yang salah atau tidak menjawab soalan, dan apa yang perlu ditambah. Guna poin.`}[md];
+ const rule=en?'Do not write full paragraphs for me; I will write in my own words. Do not invent references or statistics; suggest search keywords instead. Answer in English.':'Jangan tulis perenggan penuh untuk saya; saya akan tulis dengan ayat sendiri. Jangan reka rujukan atau statistik; cadangkan kata kunci carian sahaja. Jawab dalam Bahasa Melayu.';
+ const ctx=md==='gaps'?clip(secs.map(x=>(x.h?`## ${x.h}\n`:'')+secText(x)).join('\n\n'),6000):clip(s?secText(s):'',3000);
+ return`${task} ${rule}\n\n${en?'Title':'Tajuk'}: ${docTitle()}\n${brief?`${en?'Assignment question / instructions':'Soalan tugasan / arahan pensyarah'}: ${clip(brief,800)}\n`:''}\n${en?'Outline':'Struktur'}:\n${outline||'-'}\n\n${md==='gaps'?(en?'Document':'Dokumen'):(en?'What I have written in this section':'Apa yang sudah saya tulis dalam bahagian ini')}:\n${ctx||'-'}`}
+wireAI('aiIdea',ideaPrompt,'Tulis sedikit dalam dokumen dan tekan di bahagian yang anda sedang tulis');wireCopy('#idCopy',ideaPrompt,'Tulis sedikit dalam dokumen dan tekan di bahagian yang anda sedang tulis');
+
+/* ---------- Mod Kuliah ---------- */
+$('#kuSel').onmousedown=e=>e.preventDefault();
+$('#kuSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}$('#kuIn').value=savedRange.toString()};
+$('#kuSec').onmousedown=e=>e.preventDefault();
+$('#kuSec').onclick=()=>{const s=caretSection();if(!s){toast(T('Tekan di dalam dokumen dahulu.'));return}$('#kuIn').value=(s.h?s.h+'\n':'')+secText(s)};
+$('#kuAll').onclick=()=>{$('#kuIn').value=docSections().map(x=>(x.h?x.h+'\n':'')+secText(x)).join('\n\n')};
+function kuPrompt(){let t=$('#kuIn').value.trim();if(!t)return'';const en=$('#kuLang').value==='en',lv=$('#kuLvl').value;t=clip(t,9000);
+ const L=en?{sekolah:'a secondary school student',diploma:'a diploma or matriculation student',ijazah:'a first-year degree student'}[lv]:{sekolah:'pelajar sekolah menengah',diploma:'pelajar diploma atau matrikulasi',ijazah:'pelajar ijazah tahun satu'}[lv];
+ const parts=en?['1. The main idea in 2 sentences','2. A step-by-step explanation in the simplest language, short sentences, no jargon (explain any term you must use)',$('#kuEx').checked&&'3. Two everyday-life examples or analogies','4. Key terms with their simple meaning','5. A 3-point summary to remember',$('#kuQz').checked&&'6. A 5-question multiple-choice quiz (A to D), with the answers and a one-line reason at the very end',$('#kuFc').checked&&'7. 8 flashcards in the form "Q: … / A: …" for revision',$('#kuPr').checked&&'8. 5 questions a lecturer might ask about this during a presentation, with short model answers']
+  :['1. Idea utama dalam 2 ayat','2. Penerangan langkah demi langkah dalam bahasa paling mudah, ayat pendek, tanpa jargon (terangkan istilah jika perlu guna)',$('#kuEx').checked&&'3. Dua contoh atau analogi dari kehidupan harian','4. Istilah penting dengan maksud mudah','5. Ringkasan 3 poin untuk diingat',$('#kuQz').checked&&'6. Kuiz 5 soalan aneka pilihan (A hingga D), dengan jawapan dan sebab satu baris di bahagian paling akhir',$('#kuFc').checked&&'7. 8 kad imbas dalam bentuk "S: … / J: …" untuk ulang kaji',$('#kuPr').checked&&'8. 5 soalan yang mungkin ditanya pensyarah semasa pembentangan, dengan jawapan contoh yang ringkas'];
+ return en?`You are a friendly, patient lecturer. Explain the text below to ${L} so they truly understand it. Use this structure:\n${parts.filter(Boolean).join('\n')}\nStay with the content of the text and do not add unrelated facts. If something in the text looks wrong or unclear, point it out politely. Answer in English.\n\nText:\n${t}`
+  :`Anda seorang pensyarah yang mesra dan sabar. Terangkan teks di bawah kepada ${L} supaya mereka betul-betul faham. Guna struktur ini:\n${parts.filter(Boolean).join('\n')}\nKekal dengan isi teks dan jangan tambah fakta yang tiada kaitan. Jika ada bahagian teks yang nampak salah atau kurang jelas, nyatakan dengan sopan. Jawab dalam Bahasa Melayu.\n\nTeks:\n${t}`}
+wireAI('aiKu',kuPrompt,'Masukkan teks untuk diterangkan dahulu');wireCopy('#kuCopy',kuPrompt,'Masukkan teks untuk diterangkan dahulu');
+
+/* ---------- Slide ---------- */
+let slAiSlides=null;
+function shortPoint(t){t=t.replace(/\s+/g,' ').trim();const s=(t.match(/^.+?[.!?](?=\s|$)/)||[t])[0];const w=s.split(' ');return w.length>22?w.slice(0,20).join(' ').replace(/[,;:]$/,'')+'…':s}
+function autoSlides(){const slides=[];
+ for(const s of docSections()){const pts=[],notes=[];let first=true;const flush=(force)=>{if(pts.length||force){slides.push({t:(s.h||T('Pengenalan'))+(first?'':' '+T('(samb.)')),b:pts.splice(0),n:notes.join('\n')});first=false}};
+  for(const it of s.items){if(it.k==='p'||it.k==='li'){pts.push(it.k==='li'?it.t:shortPoint(it.t));notes.push(it.t);if(pts.length>=6)flush()}
+   else if(it.k==='table'&&it.rows.length){flush();slides.push({t:s.h||T('Jadual'),table:it.rows.slice(0,14)});first=false}
+   else if(it.k==='img'){flush();slides.push({t:s.h||T('Rajah'),img:it});first=false}}
+  flush(first&&s.h&&s.lvl===2&&!s.items.length)}
+ return slides}
+function parseAiSlides(txt){const out=[];let cur=null;txt.split(/\r?\n/).forEach(l=>{const raw=l.trim().replace(/\*\*/g,'');if(!raw)return;
+ const m=raw.match(/^(?:#+\s*)?(?:slide|slaid)\s*\d*\s*[:.)\-–—]\s*(.+)$/i)||raw.match(/^#{1,3}\s+(.+)$/);
+ if(m){cur={t:m[1].trim(),b:[],n:''};out.push(cur);return}if(!cur)return;
+ const n=raw.match(/^(?:nota|notes?|speaker notes?|nota penyampai)\s*[:：]\s*(.*)$/i);if(n){cur.n=(cur.n?cur.n+' ':'')+n[1];cur.inN=true;return}
+ const b=raw.match(/^(?:[-•*▪●]|\d+[.)])\s+(.+)$/);if(b&&!cur.inN){cur.b.push(b[1]);return}
+ if(cur.inN)cur.n+=' '+raw;else cur.b.push(raw)});
+ return out.filter(s=>s.t&&(s.b.length||s.n)).map(s=>({t:s.t,b:s.b.slice(0,8),n:s.n}))}
+function slideList(){const base=slAiSlides||autoSlides(),list=[{title:true,t:docTitle(),b:[ed.querySelector('p.sub')?.textContent.trim()||'']},...base];
+ if($('#slRefs').checked){const refs=[...$('#biblio').querySelectorAll('p')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);for(let i=0;i<refs.length;i+=6)list.push({t:T('Rujukan')+(i?' '+T('(samb.)'):''),b:refs.slice(i,i+6),refs:true})}
+ if($('#slEnd').checked)list.push({end:true,t:T('Terima kasih'),b:[T('Soalan?')]});return list}
+function slidePreview(){const l=slideList();$('#slInfo').textContent=(slAiSlides?T('Menggunakan jawapan AI.')+' ':'')+T('{n} slide',{n:l.length});
+ $('#slList').innerHTML=l.map((s,i)=>`<div class="slcard${s.title||s.end?' big':''}"><div class="sln">${i+1}</div><div><b>${esc(s.t)}</b>${s.table?`<div class="pnote">${T('Jadual')} · ${s.table.length} ${T('baris')}</div>`:s.img?`<div class="pnote">${T('Gambar')}</div>`:`<ul>${(s.b||[]).filter(Boolean).slice(0,4).map(x=>`<li>${esc(x.length>90?x.slice(0,90)+'…':x)}</li>`).join('')}${(s.b||[]).length>4?`<li>…</li>`:''}</ul>`}</div></div>`).join('')}
+['slRefs','slEnd','slNotes','slTheme'].forEach(id=>$('#'+id).addEventListener('change',slidePreview));
+const THEMES={blue:{bg:'3346FF',fg:'FFFFFF',cbg:'FFFFFF',ct:'101436',tx:'2A2F55',ac:'FFCF3D'},dark:{bg:'101436',fg:'FFFFFF',cbg:'101436',ct:'FFFFFF',tx:'D9DCF2',ac:'FFCF3D'},light:{bg:'FFFFFF',fg:'101436',cbg:'FFFFFF',ct:'101436',tx:'333333',ac:'3346FF'}};
+async function makePptx(){await loadScript('js/vendor/pptxgenjs-4.0.1/pptxgen.bundle.js');const th=THEMES[$('#slTheme').value]||THEMES.blue,notes=$('#slNotes').checked;
+ const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.title=docTitle();const F='Arial';
+ for(const s of slideList()){const sl=P.addSlide();
+  if(s.title||s.end){sl.background={color:th.bg};sl.addShape(P.ShapeType.rect,{x:0.8,y:s.end?3.1:2.3,w:1.2,h:0.12,fill:{color:th.ac},line:{color:th.ac}});
+   sl.addText(s.t,{x:0.8,y:s.end?1.6:2.6,w:11.7,h:s.end?1.3:1.9,fontFace:F,fontSize:s.end?44:38,bold:true,color:th.fg,valign:s.end?'bottom':'top',fit:'shrink'});
+   if(s.b?.[0])sl.addText(s.b[0],{x:0.8,y:s.end?3.4:4.6,w:11.7,h:0.8,fontFace:F,fontSize:20,color:th.fg});continue}
+  sl.background={color:th.cbg};sl.addShape(P.ShapeType.rect,{x:0,y:0,w:0.18,h:7.5,fill:{color:th.ac},line:{color:th.ac}});
+  sl.addText(s.t,{x:0.6,y:0.35,w:12.1,h:0.95,fontFace:F,fontSize:28,bold:true,color:th.ct,fit:'shrink',valign:'middle'});
+  if(s.table){const rows=s.table.map((r,i)=>r.map(c=>({text:c.length>160?c.slice(0,160)+'…':c,options:{bold:i===0,fill:{color:i===0?th.ac:(th.cbg==='101436'?'1C2250':'F4F5FF')},color:i===0?'101436':th.tx}})));
+   sl.addTable(rows,{x:0.6,y:1.45,w:12.1,fontFace:F,fontSize:rows.length>8||rows[0].length>4?10:13,border:{type:'solid',pt:0.5,color:'9AA0C8'},valign:'top',autoPage:true,autoPageRepeatHeader:true})}
+  else if(s.img){const r=Math.min(12.1/s.img.w,5.6/s.img.h),w=s.img.w*r,h=s.img.h*r;try{sl.addImage({data:s.img.src,x:(13.33-w)/2,y:1.5,w,h})}catch(e){}}
+  else sl.addText((s.b||[]).map(x=>({text:x,options:{bullet:s.refs?false:{indent:18},breakLine:true,paraSpaceAfter:s.refs?6:10}})),{x:0.7,y:1.45,w:11.9,h:5.6,fontFace:F,fontSize:s.refs?13:20,color:th.tx,valign:'top',fit:'shrink'});
+  if(notes&&s.n)sl.addNotes(s.n)}
+ const name=(doc.title||'AssignMate').replace(/[^\p{L}\p{N} _.-]+/gu,'').trim().slice(0,60)||'AssignMate';await P.writeFile({fileName:name+'.pptx'})}
+$('#slGo').onclick=async()=>{save();if(window.AM_ACC?.isTrial?.()){AM_ACC.upsell();return}if(!docSections().some(s=>s.items.length)){toast(T('Dokumen masih kosong'));return}
+ $('#slGo').disabled=true;toast(T('Menyediakan slide…'));try{await makePptx()}catch(e){console.error(e);toast(T('Slide tidak dapat dibuat. Cuba lagi.'))}$('#slGo').disabled=false};
+function slPrompt(){const secs=docSections();if(!words(docText()).length)return'';const en=$('#slLang').value==='en',n=$('#slN').value;
+ const body=clip(secs.map(x=>(x.h?`## ${x.h}\n`:'')+secText(x)).join('\n\n'),12000);
+ return en?`Turn my assignment below into ${n} presentation slides (not counting the title slide). Use ONLY the content of my assignment; do not add new facts. Keep in-text citations such as (Author, Year) as they are. Each slide: a short title, 3 to 5 bullet points of no more than 12 words, and speaker notes of 2 to 3 sentences. Reply in English, in exactly this format and nothing else:\n\nSLIDE: Title\n- point\n- point\nNOTES: what to say\n\nTitle: ${docTitle()}\n\nAssignment:\n${body}`
+  :`Tukarkan assignment saya di bawah kepada ${n} slide pembentangan (tidak termasuk slide tajuk). Guna isi assignment saya SAHAJA; jangan tambah fakta baharu. Kekalkan sitasi dalam teks seperti (Pengarang, Tahun). Setiap slide: tajuk pendek, 3 hingga 5 poin tidak lebih 12 patah perkataan, dan nota penyampai 2 hingga 3 ayat. Jawab dalam Bahasa Melayu, ikut format ini sahaja tanpa teks lain:\n\nSLIDE: Tajuk\n- poin\n- poin\nNOTA: apa yang perlu dicakap\n\nTajuk: ${docTitle()}\n\nAssignment:\n${body}`}
+wireAI('aiSl',slPrompt,'Dokumen masih kosong');
+$('#slUse').onclick=()=>{const l=parseAiSlides($('#slAi').value);if(!l.length){toast(T('Format jawapan AI tidak dikenali. Pastikan setiap slide bermula dengan "SLIDE:".'));return}slAiSlides=l;slidePreview();toast(T('{n} slide dari jawapan AI',{n:l.length}));$('#slList').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#slAuto').onclick=()=>{slAiSlides=null;$('#slAi').value='';slidePreview()};
 
 /* ---------- panduan (tour) ---------- */
 const TOUR=[
