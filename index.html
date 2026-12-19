@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=62">
+<link rel="stylesheet" href="css/style.css?v=64">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -254,18 +254,32 @@
       <button class="sbtn sm" id="kuCopy" style="margin-top:8px">Salin arahan sahaja</button>
     </div>
     <div class="pbody" id="p-slide" hidden>
-      <div class="howto" data-en="&lt;b&gt;Make slides from your document&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Make sure each section has a &lt;b&gt;heading&lt;/b&gt; (Heading 1 / Heading 2)&lt;/li&gt;&lt;li&gt;Choose a theme, then check the preview below&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Download PowerPoint&lt;/b&gt;. Open it in PowerPoint, Keynote or Google Slides&lt;/li&gt;&lt;/ol&gt;"><b>Jana slide dari dokumen</b><ol><li>Pastikan setiap bahagian ada <b>tajuk</b> (Tajuk 1 / Tajuk 2)</li><li>Pilih tema, kemudian semak pratonton di bawah</li><li>Tekan <b>Muat turun PowerPoint</b>. Fail boleh dibuka di PowerPoint, Keynote atau Google Slides</li></ol></div>
-      <div class="f"><label for="slTheme">Tema</label><select id="slTheme"><option value="blue">Biru AssignMate</option><option value="dark">Gelap</option><option value="light">Putih ringkas</option></select></div>
+      <div class="howto" data-en="&lt;b&gt;Make slides (3 steps)&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Choose a theme&lt;/li&gt;&lt;li&gt;Check the preview: one slide for each heading in your assignment&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Download PowerPoint&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;"><b>Buat slide (3 langkah)</b><ol><li>Pilih tema</li><li>Semak pratonton: satu slide untuk setiap tajuk dalam assignment anda</li><li>Tekan <b>Muat turun PowerPoint</b></li></ol></div>
+      <h4>1. Pilih tema</h4>
+      <div class="thgrid" id="thGrid"></div>
+      <div class="thcustom" id="thCustom" hidden>
+        <label>Warna utama <input type="color" id="thMain" value="#3346ff"></label>
+        <label>Warna aksen <input type="color" id="thAcc" value="#ffcf3d"></label>
+        <label>Fon <select id="thFont"><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Trebuchet MS</option><option>Verdana</option><option>Times New Roman</option></select></label>
+      </div>
+      <div class="row" style="margin-top:10px;align-items:center"><label class="sbtn sm" for="slLogo" id="slLogoPick">🖼️ Tambah logo (pilihan)</label><input type="file" id="slLogo" accept="image/*" hidden><button class="sbtn sm" type="button" id="slLogoX" hidden>Buang logo</button></div>
       <div class="kuopt"><label><input type="checkbox" id="slRefs" checked> Slide rujukan</label><label><input type="checkbox" id="slNotes" checked> Nota penyampai</label><label><input type="checkbox" id="slEnd" checked> Slide terima kasih</label></div>
-      <button class="sbtn pri" id="slGo" style="width:100%;margin-top:10px">⬇️ Muat turun PowerPoint (.pptx)</button>
+      <h4>2. Pratonton</h4>
+      <div class="slaion" id="slAiOn" hidden><span>✨ Pratonton menggunakan jawapan AI.</span><button class="sbtn sm" type="button" id="slAuto">Kembali ke automatik</button></div>
       <div class="pnote" id="slInfo"></div>
-      <div id="slList"></div>
-      <details class="advopt"><summary>Pilihan: poin lebih kemas dengan AI</summary>
-      <ol class="pnote" style="padding-left:18px"><li>Pilih bilangan slide dan tekan satu AI</li><li>Salin jawapan AI dan tampal di kotak bawah</li><li>Tekan <b>Guna jawapan AI</b>, kemudian muat turun</li></ol>
-      <div class="f2"><div class="f"><label for="slN">Bilangan slide</label><select id="slN"><option>6</option><option selected>8</option><option>10</option><option>12</option><option>15</option></select></div><div class="f"><label for="slLang">Bahasa jawapan</label><select id="slLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
-      <div class="row aibtns"><a class="sbtn pri aiSl" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiSl" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiSl" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiSl" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
-      <div class="f" style="margin-top:10px"><label for="slAi">Tampal jawapan AI di sini</label><textarea id="slAi" rows="5"></textarea></div>
-      <div class="row"><button class="sbtn pri sm" id="slUse" type="button">Guna jawapan AI</button><button class="sbtn sm" id="slAuto" type="button">Kembali ke slide automatik</button></div></details>
+      <div id="slList" class="slgrid"></div>
+      <h4>3. Muat turun</h4>
+      <button class="sbtn pri" id="slGo" style="width:100%;min-height:48px;font-size:16px">⬇️ Muat turun PowerPoint (.pptx)</button>
+      <p class="pnote" style="margin-top:8px" data-en="Want your own PowerPoint theme? Open the file in PowerPoint, then &lt;b&gt;Design&lt;/b&gt; → choose a theme or &lt;b&gt;Designer&lt;/b&gt;. In Google Slides: &lt;b&gt;Theme&lt;/b&gt; → &lt;b&gt;Import theme&lt;/b&gt;.">Nak guna tema PowerPoint anda sendiri? Buka fail di PowerPoint, kemudian <b>Design</b> → pilih tema atau <b>Designer</b>. Di Google Slides: <b>Tema</b> → <b>Import tema</b>.</p>
+      <details class="advopt" id="slAiBox"><summary>✨ Nak poin lebih ringkas? Guna AI (pilihan)</summary>
+        <p class="pnote">Slide automatik ambil ayat pertama setiap perenggan. AI pula boleh ringkaskan seluruh assignment jadi bilangan slide yang anda pilih.</p>
+        <div class="f2"><div class="f"><label for="slN">Berapa slide anda nak?</label><select id="slN"><option>6</option><option selected>8</option><option>10</option><option>12</option><option>15</option></select></div><div class="f"><label for="slLang">Bahasa jawapan</label><select id="slLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div></div>
+        <p class="pnote"><b>a.</b> Tekan satu AI dan hantar di sana.</p>
+        <div class="row aibtns"><a class="sbtn pri aiSl" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="sbtn pri aiSl" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="sbtn pri aiSl" data-ai="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a><a class="sbtn pri aiSl" data-ai="copilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Copilot ↗</a></div>
+        <p class="pnote" style="margin-top:10px"><b>b.</b> Salin jawapan AI, kembali ke sini, kemudian tekan:</p>
+        <button class="sbtn pri" type="button" id="slPaste" style="width:100%">📋 Tampal jawapan AI</button>
+        <details class="advopt"><summary>Atau tampal sendiri</summary><div class="f" style="margin-top:8px"><label for="slAi">Tampal jawapan AI di sini</label><textarea id="slAi" rows="5"></textarea></div><button class="sbtn pri sm" id="slUse" type="button">Guna jawapan ini</button></details>
+      </details>
     </div>
     <div class="pbody" id="p-ai" hidden>
       <div class="howto" data-en="&lt;b&gt;How to read the score&lt;/b&gt;&lt;ol&gt;&lt;li&gt;A &lt;b&gt;lower&lt;/b&gt; score = more natural writing&lt;/li&gt;&lt;li&gt;&lt;span style=&quot;background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px&quot;&gt;Yellow&lt;/span&gt; phrases in the document are clichés&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; on a paragraph to correct it&lt;/li&gt;&lt;/ol&gt;"><b>Cara baca skor</b><ol><li>Skor <b>rendah</b> = tulisan lebih semula jadi</li><li>Frasa <span style="background:#ffcf3d;color:#101436;padding:0 3px;border-radius:3px">kuning</span> dalam dokumen ialah frasa klise</li><li>Tekan <b>Baiki</b> pada perenggan untuk betulkan terus</li></ol></div>
@@ -321,10 +335,10 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=62"></script>
-<script src="js/config.js?v=62"></script>
+<script src="js/i18n.js?v=64"></script>
+<script src="js/config.js?v=64"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=62"></script>
-<script src="js/app.js?v=62"></script>
+<script src="js/account.js?v=64"></script>
+<script src="js/app.js?v=64"></script>
 </body>
 </html>

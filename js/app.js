@@ -587,23 +587,42 @@ function parseAiSlides(txt){const out=[];let cur=null;txt.split(/\r?\n/).forEach
 function slideList(){const base=slAiSlides||autoSlides(),list=[{title:true,t:docTitle(),b:[ed.querySelector('p.sub')?.textContent.trim()||'']},...base];
  if($('#slRefs').checked){const refs=[...$('#biblio').querySelectorAll('p')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);for(let i=0;i<refs.length;i+=6)list.push({t:T('Rujukan')+(i?' '+T('(samb.)'):''),b:refs.slice(i,i+6),refs:true})}
  if($('#slEnd').checked)list.push({end:true,t:T('Terima kasih'),b:[T('Soalan?')]});return list}
-function slidePreview(){const l=slideList();$('#slInfo').textContent=(slAiSlides?T('Menggunakan jawapan AI.')+' ':'')+T('{n} slide',{n:l.length});
- $('#slList').innerHTML=l.map((s,i)=>`<div class="slcard${s.title||s.end?' big':''}"><div class="sln">${i+1}</div><div><b>${esc(s.t)}</b>${s.table?`<div class="pnote">${T('Jadual')} · ${s.table.length} ${T('baris')}</div>`:s.img?`<div class="pnote">${T('Gambar')}</div>`:`<ul>${(s.b||[]).filter(Boolean).slice(0,4).map(x=>`<li>${esc(x.length>90?x.slice(0,90)+'…':x)}</li>`).join('')}${(s.b||[]).length>4?`<li>…</li>`:''}</ul>`}</div></div>`).join('')}
-['slRefs','slEnd','slNotes','slTheme'].forEach(id=>$('#'+id).addEventListener('change',slidePreview));
-const THEMES={blue:{bg:'3346FF',fg:'FFFFFF',cbg:'FFFFFF',ct:'101436',tx:'2A2F55',ac:'FFCF3D'},dark:{bg:'101436',fg:'FFFFFF',cbg:'101436',ct:'FFFFFF',tx:'D9DCF2',ac:'FFCF3D'},light:{bg:'FFFFFF',fg:'101436',cbg:'FFFFFF',ct:'101436',tx:'333333',ac:'3346FF'}};
-async function makePptx(){await loadScript('js/vendor/pptxgenjs-4.0.1/pptxgen.bundle.js');const th=THEMES[$('#slTheme').value]||THEMES.blue,notes=$('#slNotes').checked;
- const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.title=docTitle();const F='Arial';
+const THEMES={blue:{n:'Biru',bg:'3346FF',fg:'FFFFFF',cbg:'FFFFFF',ct:'101436',tx:'2A2F55',ac:'FFCF3D'},dark:{n:'Gelap',bg:'101436',fg:'FFFFFF',cbg:'101436',ct:'FFFFFF',tx:'D9DCF2',ac:'FFCF3D'},light:{n:'Putih',bg:'FFFFFF',fg:'101436',cbg:'FFFFFF',ct:'101436',tx:'333333',ac:'3346FF'},green:{n:'Hijau',bg:'0F766E',fg:'FFFFFF',cbg:'F0FDF9',ct:'0F3D38',tx:'1F4F49',ac:'F59E0B'},pink:{n:'Merah jambu',bg:'BE185D',fg:'FFFFFF',cbg:'FFF5F9',ct:'4A0D2B',tx:'5B2140',ac:'FDE047'},purple:{n:'Ungu',bg:'5B21B6',fg:'FFFFFF',cbg:'FAF7FF',ct:'2E1065',tx:'3B2A63',ac:'34D399'},paper:{n:'Kertas klasik',bg:'F5EFE3',fg:'3B2F2F',cbg:'FBF8F1',ct:'3B2F2F',tx:'4A4040',ac:'B4532A',f:'Georgia'},mono:{n:'Hitam minimal',bg:'111111',fg:'FFFFFF',cbg:'FFFFFF',ct:'111111',tx:'333333',ac:'111111'}};
+const lum=h=>{const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const onCol=h=>lum(h)>.35?'101436':'FFFFFF';
+function curTheme(){const st=LS.get('am.slth',{k:'blue'});if(st.k!=='custom')return{...(THEMES[st.k]||THEMES.blue),k:st.k};
+ const m=(st.main||'#3346ff').slice(1).toUpperCase(),a=(st.acc||'#ffcf3d').slice(1).toUpperCase(),dark=lum(m)<.35;return{k:'custom',n:'Sendiri',bg:m,fg:onCol(m),cbg:'FFFFFF',ct:dark?m:'111111',tx:'333333',ac:a,f:st.font||'Arial'}}
+function thGrid(){const st=LS.get('am.slth',{k:'blue'});$('#thGrid').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" class="thb${st.k===k?' on':''}" data-th="${k}" aria-pressed="${st.k===k}"><span class="thm" style="background:#${t.bg};color:#${t.fg};font-family:${t.f||'Arial'}"><i style="background:#${t.ac}"></i>Aa</span><span>${T(t.n)}</span></button>`).join('')+`<button type="button" class="thb${st.k==='custom'?' on':''}" data-th="custom" aria-pressed="${st.k==='custom'}"><span class="thm thcus">🎨</span><span>${T('Buat sendiri')}</span></button>`;
+ $$('[data-th]').forEach(b=>b.onclick=()=>{const v=b.dataset.th,cur=LS.get('am.slth',{});LS.set('am.slth',{...cur,k:v});$('#thCustom').hidden=v!=='custom';thGrid();slidePreview()});
+ $('#thCustom').hidden=st.k!=='custom';if(st.main)$('#thMain').value=st.main;if(st.acc)$('#thAcc').value=st.acc;if(st.font)$('#thFont').value=st.font}
+['thMain','thAcc','thFont'].forEach(id=>$('#'+id).addEventListener('input',()=>{LS.set('am.slth',{k:'custom',main:$('#thMain').value,acc:$('#thAcc').value,font:$('#thFont').value});slidePreview()}));
+function logoUI(){const L=LS.get('am.sllogo',null);$('#slLogoX').hidden=!L;$('#slLogoPick').textContent=L?'🖼️ '+T('Tukar logo'):'🖼️ '+T('Tambah logo (pilihan)')}
+$('#slLogo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{const r=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);LS.set('am.sllogo',{src:c.toDataURL('image/png'),w:c.width,h:c.height});URL.revokeObjectURL(im.src);logoUI();slidePreview()};im.onerror=()=>toast(T('Gambar tidak dapat dibaca.'));im.src=URL.createObjectURL(f)};
+$('#slLogoX').onclick=()=>{LS.set('am.sllogo',null);logoUI();slidePreview()};
+function thumb(s,th,i,logo){const big=s.title||s.end,F=th.f||'Arial',lg=logo?`<img class="tlogo${big?' big':''}" src="${logo.src}" alt="">`:'';
+ if(big)return`<div class="sth" style="background:#${th.bg};color:#${th.fg};font-family:${F}"><span class="snum">${i+1}</span><i class="sbar" style="background:#${th.ac}"></i><b>${esc(s.t)}</b>${s.b?.[0]?`<small>${esc(s.b[0])}</small>`:''}${lg}</div>`;
+ const body=s.table?`<div class="sph">${T('Jadual')} · ${s.table.length} ${T('baris')}</div>`:s.img?`<div class="sph">${T('Gambar')}</div>`:`<ul>${(s.b||[]).filter(Boolean).slice(0,4).map(x=>`<li>${esc(x.length>70?x.slice(0,70)+'…':x)}</li>`).join('')}</ul>`;
+ return`<div class="sth c" style="background:#${th.cbg};color:#${th.tx};font-family:${F}"><span class="snum">${i+1}</span><i class="sside" style="background:#${th.ac}"></i><b style="color:#${th.ct}">${esc(s.t)}</b>${body}${lg}</div>`}
+function slidePreview(){const l=slideList(),th=curTheme(),logo=LS.get('am.sllogo',null),secs=docSections().filter(x=>x.h).length;
+ $('#slAiOn').hidden=!slAiSlides;
+ $('#slInfo').textContent=slAiSlides?T('{n} slide daripada jawapan AI.',{n:l.length}):T('Assignment anda jadi {n} slide: slide tajuk, satu untuk setiap tajuk ({h} tajuk), jadual atau gambar, rujukan dan penutup.',{n:l.length,h:secs});
+ $('#slList').innerHTML=l.map((s,i)=>thumb(s,th,i,logo)).join('')}
+['slRefs','slEnd','slNotes'].forEach(id=>$('#'+id).addEventListener('change',slidePreview));
+thGrid();logoUI();
+async function makePptx(){await loadScript('js/vendor/pptxgenjs-4.0.1/pptxgen.bundle.js');const th=curTheme(),notes=$('#slNotes').checked,logo=LS.get('am.sllogo',null),hdr=onCol(th.ac);
+ const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.title=docTitle();const F=th.f||'Arial';
+ const addLogo=(sl,big)=>{if(!logo)return;const H=big?1.0:0.5,W=H*logo.w/logo.h;try{sl.addImage({data:logo.src,x:13.33-W-(big?0.6:0.3),y:big?0.5:7.5-H-0.25,w:W,h:H})}catch(e){}};
  for(const s of slideList()){const sl=P.addSlide();
   if(s.title||s.end){sl.background={color:th.bg};sl.addShape(P.ShapeType.rect,{x:0.8,y:s.end?3.1:2.3,w:1.2,h:0.12,fill:{color:th.ac},line:{color:th.ac}});
    sl.addText(s.t,{x:0.8,y:s.end?1.6:2.6,w:11.7,h:s.end?1.3:1.9,fontFace:F,fontSize:s.end?44:38,bold:true,color:th.fg,valign:s.end?'bottom':'top',fit:'shrink'});
-   if(s.b?.[0])sl.addText(s.b[0],{x:0.8,y:s.end?3.4:4.6,w:11.7,h:0.8,fontFace:F,fontSize:20,color:th.fg});continue}
+   if(s.b?.[0])sl.addText(s.b[0],{x:0.8,y:s.end?3.4:4.6,w:11.7,h:0.8,fontFace:F,fontSize:20,color:th.fg});addLogo(sl,true);continue}
   sl.background={color:th.cbg};sl.addShape(P.ShapeType.rect,{x:0,y:0,w:0.18,h:7.5,fill:{color:th.ac},line:{color:th.ac}});
-  sl.addText(s.t,{x:0.6,y:0.35,w:12.1,h:0.95,fontFace:F,fontSize:28,bold:true,color:th.ct,fit:'shrink',valign:'middle'});
-  if(s.table){const rows=s.table.map((r,i)=>r.map(c=>({text:c.length>160?c.slice(0,160)+'…':c,options:{bold:i===0,fill:{color:i===0?th.ac:(th.cbg==='101436'?'1C2250':'F4F5FF')},color:i===0?'101436':th.tx}})));
+  sl.addText(s.t,{x:0.6,y:0.35,w:logo?11.2:12.1,h:0.95,fontFace:F,fontSize:28,bold:true,color:th.ct,fit:'shrink',valign:'middle'});
+  if(s.table){const alt=lum(th.cbg)<.35?'1C2250':'F4F5FF';const rows=s.table.map((r,i)=>r.map(c=>({text:c.length>160?c.slice(0,160)+'…':c,options:{bold:i===0,fill:{color:i===0?th.ac:alt},color:i===0?hdr:th.tx}})));
    sl.addTable(rows,{x:0.6,y:1.45,w:12.1,fontFace:F,fontSize:rows.length>8||rows[0].length>4?10:13,border:{type:'solid',pt:0.5,color:'9AA0C8'},valign:'top',autoPage:true,autoPageRepeatHeader:true})}
   else if(s.img){const r=Math.min(12.1/s.img.w,5.6/s.img.h),w=s.img.w*r,h=s.img.h*r;try{sl.addImage({data:s.img.src,x:(13.33-w)/2,y:1.5,w,h})}catch(e){}}
-  else sl.addText((s.b||[]).map(x=>({text:x,options:{bullet:s.refs?false:{indent:18},breakLine:true,paraSpaceAfter:s.refs?6:10}})),{x:0.7,y:1.45,w:11.9,h:5.6,fontFace:F,fontSize:s.refs?13:20,color:th.tx,valign:'top',fit:'shrink'});
-  if(notes&&s.n)sl.addNotes(s.n)}
+  else sl.addText((s.b||[]).map(x=>({text:x,options:{bullet:s.refs?false:{indent:18},breakLine:true,paraSpaceAfter:s.refs?6:10}})),{x:0.7,y:1.45,w:11.9,h:5.4,fontFace:F,fontSize:s.refs?13:20,color:th.tx,valign:'top',fit:'shrink'});
+  addLogo(sl,false);if(notes&&s.n)sl.addNotes(s.n)}
  const name=(doc.title||'AssignMate').replace(/[^\p{L}\p{N} _.-]+/gu,'').trim().slice(0,60)||'AssignMate';await P.writeFile({fileName:name+'.pptx'})}
 $('#slGo').onclick=async()=>{save();if(window.AM_ACC?.isTrial?.()){AM_ACC.upsell();return}if(!docSections().some(s=>s.items.length)){toast(T('Dokumen masih kosong'));return}
  $('#slGo').disabled=true;toast(T('Menyediakan slide…'));try{await makePptx()}catch(e){console.error(e);toast(T('Slide tidak dapat dibuat. Cuba lagi.'))}$('#slGo').disabled=false};
@@ -612,7 +631,12 @@ function slPrompt(){const secs=docSections();if(!words(docText()).length)return'
  return en?`Turn my assignment below into ${n} presentation slides (not counting the title slide). Use ONLY the content of my assignment; do not add new facts. Keep in-text citations such as (Author, Year) as they are. Each slide: a short title, 3 to 5 bullet points of no more than 12 words, and speaker notes of 2 to 3 sentences. Reply in English, in exactly this format and nothing else:\n\nSLIDE: Title\n- point\n- point\nNOTES: what to say\n\nTitle: ${docTitle()}\n\nAssignment:\n${body}`
   :`Tukarkan assignment saya di bawah kepada ${n} slide pembentangan (tidak termasuk slide tajuk). Guna isi assignment saya SAHAJA; jangan tambah fakta baharu. Kekalkan sitasi dalam teks seperti (Pengarang, Tahun). Setiap slide: tajuk pendek, 3 hingga 5 poin tidak lebih 12 patah perkataan, dan nota penyampai 2 hingga 3 ayat. Jawab dalam Bahasa Melayu, ikut format ini sahaja tanpa teks lain:\n\nSLIDE: Tajuk\n- poin\n- poin\nNOTA: apa yang perlu dicakap\n\nTajuk: ${docTitle()}\n\nAssignment:\n${body}`}
 wireAI('aiSl',slPrompt,'Dokumen masih kosong');
-$('#slUse').onclick=()=>{const l=parseAiSlides($('#slAi').value);if(!l.length){toast(T('Format jawapan AI tidak dikenali. Pastikan setiap slide bermula dengan "SLIDE:".'));return}slAiSlides=l;slidePreview();toast(T('{n} slide dari jawapan AI',{n:l.length}));$('#slList').scrollIntoView({behavior:'smooth',block:'start'})};
+function useAiSlides(txt){const l=parseAiSlides(txt);if(!l.length)return false;slAiSlides=l;slidePreview();toast(T('{n} slide dari jawapan AI',{n:l.length}));setTimeout(()=>$('#slList').scrollIntoView({behavior:'smooth',block:'start'}),100);return true}
+$('#slUse').onclick=()=>{if(!useAiSlides($('#slAi').value))toast(T('Format jawapan AI tidak dikenali. Pastikan setiap slide bermula dengan "SLIDE:".'))};
+$('#slPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}t=(t||'').trim();
+ if(!t){$('#slAi').closest('details').open=true;$('#slAi').focus();toast(T('Tak dapat baca jawapan yang disalin. Tampal dalam kotak, kemudian tekan Guna jawapan ini.'));return}
+ if(/^Tukarkan assignment saya|^Turn my assignment/.test(t)){toast(T('Yang disalin masih arahan, bukan jawapan AI. Di laman AI, tekan butang salin pada jawapannya dahulu.'));return}
+ if(!useAiSlides(t)){$('#slAi').value=t;$('#slAi').closest('details').open=true;toast(T('Format jawapan AI tidak dikenali. Pastikan setiap slide bermula dengan "SLIDE:".'))}};
 $('#slAuto').onclick=()=>{slAiSlides=null;$('#slAi').value='';slidePreview()};
 
 /* ---------- panduan (tour) ---------- */
