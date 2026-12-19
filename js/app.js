@@ -159,6 +159,7 @@ function cleanImport(html){const t=document.createElement('template');t.innerHTM
   else if(n.tagName==='A'&&!/^https?:/i.test(n.getAttribute('href')))n.removeAttribute('href');
   else if(/^H[4-6]$/.test(n.tagName)){const p=document.createElement('p'),b=document.createElement('b');b.append(...n.childNodes);p.append(b);n.replaceWith(p)}});
  R.querySelectorAll('p').forEach(p=>{if(!p.textContent.trim()&&!p.querySelector('img'))p.remove()});
+ R.querySelectorAll('p').forEach(p=>{const m=p.textContent.match(/^\s*(Jadual|Rajah|Table|Figure)\s+\d+(?!\.\d)\s*[:.\u2013-]\s*(.*)$/i);if(!m||p.closest('table'))return;const k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();p.className='cap';p.dataset.k=k;p.innerHTML=`<span class="capn" contenteditable="false">${esc(k)}:</span> ${esc(m[2])}`});
  const d=document.createElement('div');d.append(R);return d.innerHTML}
 function shrinkImg(ct,b64){return new Promise(ok=>{const im=new Image();im.onload=()=>{const max=1200,sc=Math.min(1,max/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>ok(`data:${ct};base64,${b64}`);im.src=`data:${ct};base64,${b64}`})}
 $('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -856,7 +857,7 @@ function tourPlace(){if(!tov)return;const st=tov._s,hole=tov.querySelector('.tho
  const th=tip.offsetHeight;let ty=y+h+12;if(ty+th>innerHeight-8)ty=y-th-12;if(ty<8)ty=Math.max(8,Math.min(innerHeight-th-8,y+h/2-th/2));
  let tx=Math.max(12,Math.min(innerWidth-W-12,x+w/2-W/2));if(h>innerHeight*.6&&w<innerWidth-W-40){tx=x+w+12>innerWidth-W-12?Math.max(12,x-W-12):x+w+12;ty=Math.max(12,Math.min(innerHeight-th-12,y+40))}
  tip.style.left=tx+'px';tip.style.top=ty+'px'}
-tour=function(i=0){const S=TSTEPS();i=Math.max(0,Math.min(S.length-1,i));const st=S[i],last=i===S.length-1;closeModal();
+tour=function(i=0){$('#panel').classList.remove('tcol');const S=TSTEPS();i=Math.max(0,Math.min(S.length-1,i));const st=S[i],last=i===S.length-1;closeModal();
  if(!tov){tov=document.createElement('div');tov.className='tov';tov.innerHTML='<div class="thole"></div><div class="ttip" role="dialog" aria-live="polite"></div>';document.body.appendChild(tov);addEventListener('resize',tourPlace);addEventListener('keydown',tourKey)}
  tov._s=st;getSelection().removeAllRanges();$('#selBar').hidden=true;
  if(st.demo){const p=[...ed.querySelectorAll('p')].find(x=>x.textContent.trim().length>40&&!x.closest('.toc'));if(p){p.scrollIntoView({block:'center'});const r=document.createRange();const t=textNodes(p)[0]||p;r.setStart(t,0);r.setEnd(t,Math.min((t.data||'').length,Math.max(20,((t.data||'').indexOf('.')+1)||60)));getSelection().addRange(r);setTimeout(()=>{selUpdate()},50)}}
@@ -1189,6 +1190,7 @@ async function dtRun(){await dtLibs();const S=ST(),t=dtTest;let title='',html=''
    const nx=tb.nextElementSibling;if(nx&&nx.classList.contains('pnote')){const q=document.createElement('p');q.innerHTML='<i>'+esc(L2('Nota. ','Note. '))+'</i>'+esc(nx.textContent);nodes.push(q)}});
   const p=document.createElement('p');p.textContent=interp;nodes.push(p);
   let at=top;nodes.forEach(n=>{if(at)at.after(n);else ed.appendChild(n);at=n});changed();toast(T('Keputusan dimasukkan ke dokumen.'))}}
+document.addEventListener('click',e=>{if(e.target.closest('.langbtn')&&DT)setTimeout(()=>{dtInfo();$('#dtRes').innerHTML=''},40)});
 TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, ujian-t, ANOVA, khi kuasa dua, regresi.';
 {const _s5=showTab;showTab=function(t){_s5(t);if(t==='data'&&(!DT||DT.__doc!==doc.id)){dtLoad();if(DT)DT.__doc=doc.id}}}
 
