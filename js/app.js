@@ -121,6 +121,7 @@ function addCaption(k){const p=document.createElement('p');p.className='cap';p.d
 $('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
 $('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertNode(d)};
 $('#thesisBtn').onclick=()=>{doc.thesis=!doc.thesis;$('#page').classList.toggle('thesis',doc.thesis);toast(T(doc.thesis?'Margin tesis: kiri 4 cm, langkau baris 2.0':'Margin biasa'));dirty()};
+function exitFocus(){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');$('#focusBtn').textContent=T('Fokus');toast(T('Mod Fokus ditutup supaya panel boleh dibuka.'))}
 $('#focusBtn').onclick=()=>{document.body.classList.toggle('focus');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus')};
 function renumber(){const c={};ed.querySelectorAll('.cap').forEach(p=>{const k=p.dataset.k||T('Rajah');c[k]=(c[k]||0)+1;let s=p.querySelector('.capn');if(!s){s=document.createElement('span');s.className='capn';s.contentEditable='false';p.prepend(s)}const t=`${k} ${c[k]}:`;if(s.textContent!==t)s.textContent=t})}
 function updateTOC(){const t=ed.querySelector('.toc');if(!t)return;const h=[...ed.querySelectorAll('h2,h3')].map(x=>`<div style="padding-left:${x.tagName==='H3'?18:0}px">${esc(x.textContent)}</div>`).join('');const html=`<b>${T('Kandungan')}</b>`+(h||`<div>${T('Tambah tajuk untuk isi kandungan')}</div>`);if(t.innerHTML!==html)t.innerHTML=html}
@@ -333,8 +334,8 @@ $$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
  setTimeout(upd,300)}
 function navOn(id){$$('.bnav button').forEach(b=>b.classList.toggle('on',b.id===id))}
 function closeDrawers(){$('#side').classList.remove('open');$('#panel').classList.remove('open');$('#dbg').classList.remove('open');navOn('bnEd')}
-$('#bnDocs').onclick=()=>{closeDrawers();$('#side').classList.add('open');$('#dbg').classList.add('open');navOn('bnDocs')};
-$('#bnTools').onclick=()=>{closeDrawers();$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')};
+$('#bnDocs').onclick=()=>{exitFocus();closeDrawers();$('#side').classList.add('open');$('#dbg').classList.add('open');navOn('bnDocs')};
+$('#bnTools').onclick=()=>{exitFocus();closeDrawers();$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')};
 $('#bnEd').onclick=()=>{const was=$('#side').classList.contains('open')||$('#panel').classList.contains('open');closeDrawers();if(was)return;
  ed.focus();const sel=getSelection();if(savedRange&&ed.contains(savedRange.startContainer)){sel.removeAllRanges();sel.addRange(savedRange)}else{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);(sel.focusNode&&sel.focusNode.parentElement||ed).scrollIntoView({block:'center',behavior:'smooth'})}
  toast(T('✍️ Tekan mana-mana ayat untuk mula menaip'))};$('#dbg').onclick=closeDrawers;
@@ -629,7 +630,7 @@ function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
 
 /* ---------- mudah untuk pengguna baharu: penerangan tab, menu "Apa nak buat?", bar teks dipilih ---------- */
 const TABDESC={refs:'Senarai sumber anda. Tekan Sitasi untuk letak (Pengarang, Tahun) dalam ayat.',search:'Cari jurnal dan buku untuk topik atau ayat anda, kemudian tambah ke senarai rujukan.',jur:'Muat naik PDF jurnal untuk diringkaskan oleh AI, atau semak ayat anda terlalu sama dengan jurnal.',idea:'Buntu? Dapatkan idea dan rangka untuk bahagian yang anda sedang tulis.',kuliah:'Tak faham sesuatu topik? AI terangkan dalam bahasa paling mudah, siap kuiz.',slide:'Tukar assignment anda jadi slide PowerPoint untuk pembentangan.',ai:'Skor 0 hingga 100: berapa banyak tulisan anda nampak macam ditulis AI. Rendah = bagus.',nat:'Buang frasa klise secara automatik, contohnya "Dalam era globalisasi ini".',reph:'Tulis semula ayat dengan AI percuma: sorot ayat, tekan AI, tampal jawapan, ganti.',sug:'Cadangan untuk ayat panjang, bahasa tak formal dan tatabahasa English.'};
-function openTool(t){showTab(t);if(innerWidth<900){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
+function openTool(t){exitFocus();showTab(t);if(innerWidth<900){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
 const _st=showTab;showTab=function(t){_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
@@ -648,7 +649,7 @@ const HUB=[
  ['📤','Muat turun Word','Siap? Eksport untuk dihantar',()=>{$('#expMenu').hidden=false;$('#expBtn').scrollIntoView({block:'nearest'})}]];
 function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">${T('Pilih satu. AssignMate akan bawa anda ke tempat yang betul.')}</p><div class="hub">${HUB.map(([ic,t,d],i)=>`<button type="button" class="hubi" data-h="${i}"><span class="hic">${ic}</span><span><b>${T(t)}</b><small>${T(d)}</small></span></button>`).join('')}</div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="hubTour">${T('Lawatan ringkas')}</button><button class="sbtn" id="hubX">${T('Tutup')}</button></div>`,b=>{
  b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{closeModal();HUB[x.dataset.h][3]()});b.querySelector('#hubX').onclick=closeModal;b.querySelector('#hubTour').onclick=()=>tour(0)})}
-$('#hubBtn').onclick=hub;$('#helpBtn').onclick=hub;
+$('#hubBtn').onclick=hub;$('#helpBtn').onclick=()=>{exitFocus();hub()};
 /* bar bila teks disorot */
 const selBar=$('#selBar');let selT;
 function selUpdate(){const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden;
@@ -704,7 +705,7 @@ const MORE=[['jur','📄','Jurnal'],['idea','🧭','Insight'],['kuliah','💡','
 moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="grid-template-columns:1fr">${MORE.map(([t,ic,n])=>`<button type="button" class="hubi" data-mt="${t}"><span class="hic">${ic}</span><span><b>${T(n)}</b><small>${T(TABDESC[t])}</small></span></button>`).join('')}</div>
  <div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="mtFull">${T('Tunjuk semua tab (Mod Penuh)')}</button><button class="sbtn" id="mtX">${T('Tutup')}</button></div>`,b=>{
  b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});b.querySelector('#mtX').onclick=closeModal;b.querySelector('#mtFull').onclick=()=>{closeModal();setMode('full')}});
-$('#docBtn').onclick=()=>{const o=!$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#dbg').classList.toggle('open',o)};
+$('#docBtn').onclick=()=>{exitFocus();const o=!$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#dbg').classList.toggle('open',o)};
 applyMode();
 
 /* ---------- lawatan interaktif (spotlight) ---------- */
