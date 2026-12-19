@@ -939,7 +939,10 @@ function smartUndo(){if(hist.length&&progT>=typeT)return appUndo();restore();doc
 ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&hist.length&&progT>=typeT){e.preventDefault();appUndo()}});
 {const b0=beginMark;beginMark=function(c){snapDocHist();return b0(c)};
  const c0=cite;cite=function(...a){snapDocHist();return c0.apply(this,a)};
- const m0=moveH;moveH=function(...a){snapDocHist();return m0.apply(this,a)}}
+ const m0=moveH;moveH=function(...a){snapDocHist();return m0.apply(this,a)};
+ const ac0=addCaption;addCaption=function(k){snapDocHist();const r=ac0(k);const c=[...ed.querySelectorAll('.cap')].pop();toast(T('{k} ditambah. Tekan Buat asal jika tersilap.',{k:T('Kapsyen')}),true);return r};
+ const ol0=olSnap;olSnap=function(){snapDocHist();return ol0()};
+ const it0=$('#insTable').onclick;$('#insTable').onclick=()=>{it0();toast(T('Jadual ditambah. Tekan Buat asal jika tersilap.'),true)}}
 
 /* ---------- Semak ejaan (proofread) ---------- */
 const BMR=[['dimana','di mana'],['disini','di sini'],['disana','di sana'],['disitu','di situ'],['kemana','ke mana'],['kesini','ke sini'],['kesana','ke sana'],['diatas','di atas'],['dibawah','di bawah'],['didalam','di dalam'],['diluar','di luar'],['diantara','di antara'],['disamping','di samping'],['disebalik','di sebalik'],['dihadapan','di hadapan'],['dibelakang','di belakang'],['keatas','ke atas'],['kebawah','ke bawah'],['kedalam','ke dalam'],['keluar negara','ke luar negara'],['samada','sama ada'],['walaubagaimanapun','walau bagaimanapun'],['dari pada','daripada'],['ke pada','kepada'],['di kalangan','dalam kalangan'],['kerna','kerana'],['mengunakan','menggunakan'],['pengunaan','penggunaan'],['mengambarkan','menggambarkan'],['mengalakkan','menggalakkan'],['menggunakkan','menggunakan'],['tekhnologi','teknologi'],['teknolgi','teknologi'],['sistim','sistem'],['analisa','analisis'],['kwaliti','kualiti'],['aktivity','aktiviti'],['obektif','objektif'],['merupakan adalah','merupakan'],['mempengaruh ','mempengaruhi '],['berkesanan','keberkesanan'],['diri sendir ','diri sendiri '],['sebahagain','sebahagian'],['kepentigan','kepentingan'],['pengetahuian','pengetahuan']].filter(([a,b])=>a!==b);
