@@ -434,3 +434,7 @@ details.advopt[open]>summary{margin-bottom:8px}
 .selhint button{border:0;background:none;font-size:14px;cursor:pointer;color:#5a4300;min-width:32px;min-height:32px;border-radius:8px}
 .selhint button:hover{background:#f2d36b55}
 @media print{.selhint{display:none!important}}
+
+.toast.hasbtn{display:flex;align-items:center;gap:12px;pointer-events:auto}
+.toast .tundo{flex:none;border:2px solid var(--deep);background:#fff;color:var(--deep);font:inherit;font-weight:800;font-size:13px;border-radius:10px;padding:6px 10px;cursor:pointer;min-height:34px}
+.toast .tundo:hover{background:var(--deep);color:#fff}

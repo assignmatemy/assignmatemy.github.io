@@ -22,7 +22,7 @@ function applyLang(){document.documentElement.lang=lang==='en'?'en':'ms';
  if(started){renderDocs();refresh();showTab(curTab);if(typeof applyMode==='function')applyMode()}window.AM_ACC?.render?.()}
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn')){lang=lang==='en'?'ms':'en';LS.set('am.lang',lang);applyLang();toast(lang==='en'?'Language: English':'Bahasa: Melayu')}});
 
-let toastT;function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastT);const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),Math.max(3200,m.length*60))}
+let toastT;function toast(m,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastT);const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');const sp=document.createElement('span');sp.textContent=m;t.appendChild(sp);if(undo&&window.AM_UNDO){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent=T('↺ Buat asal');b.onmousedown=e=>e.preventDefault();b.onclick=()=>{t.remove();window.AM_UNDO()};t.appendChild(b);t.classList.add('hasbtn')}document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),Math.max(3200,m.length*60))}
 function modal(html,bind){$('#modalBox').innerHTML=html;$('#modal').hidden=false;bind&&bind($('#modalBox'))}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
@@ -107,7 +107,7 @@ let savedRange=null;
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange()});
 function restore(){ed.focus();if(savedRange&&ed.contains(savedRange.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(savedRange)}}
 function changed(){ed.dispatchEvent(new Event('input'))}
-function insertNode(node){restore();const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode)){ed.appendChild(node)}else{const r=s.getRangeAt(0);r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);s.removeAllRanges();s.addRange(r)}changed()}
+function insertNode(node){window.AM_SNAP?.();restore();const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode)){ed.appendChild(node)}else{const r=s.getRangeAt(0);r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);s.removeAllRanges();s.addRange(r)}changed()}
 function curBlock(){let n=savedRange?.startContainer;while(n&&n.parentNode!==ed)n=n.parentNode;return n}
 $$('#tb button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 $$('[data-cmd]').forEach(b=>b.onclick=()=>{restore();document.execCommand(b.dataset.cmd,false,null);changed()});
@@ -688,7 +688,7 @@ function showDiff(before,close){const ranges=[],els=[];
  const tt=document.querySelector('.toast');if(tt&&!tt.dataset.hl){tt.dataset.hl=1;tt.textContent=tt.textContent.replace(/\s*$/,'')+(/[.!?]$/.test(tt.textContent.trim())?' ':'. ')+T('Bahagian yang berubah diserlah kuning.')}
  const first=ranges.length?(ranges[0].startContainer.nodeType===3?ranges[0].startContainer.parentElement:ranges[0].startContainer):uniq[0];
  setTimeout(()=>first&&first.scrollIntoView({behavior:'smooth',block:'center'}),close?260:0)}
-{const wrap=(f,close)=>function(...a){beginMark(close);return f.apply(this,a)};
+{const wrap=(f,close)=>function(...a){const t=a[0];if(!(t&&t.nodeType===1&&(t===ed||ed.contains(t))))return f.apply(this,a);beginMark(close);return f.apply(this,a)};
  naturalize=wrap(naturalize,true);applyFix=wrap(applyFix);applyExact=wrap(applyExact);setLevel=wrap(setLevel,true);
  const _lm=litMatrix;litMatrix=function(...a){beginMark(true);return _lm.apply(this,a)};
  const _mh=moveH;moveH=function(h,d){const r=_mh(h,d);setTimeout(()=>{h.classList.add('amflash');h.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{h.classList.remove('amflash');if(h.getAttribute('class')==='')h.removeAttribute('class')},3400)},60);return r}}
@@ -801,6 +801,21 @@ function selHintShow(){$('#selHint').hidden=!!LS.get('am.selused',0)}
 $('#selHintX').onclick=()=>{LS.set('am.selused',1);selHintShow()};
 selBar.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{if(!LS.get('am.selused',0)){LS.set('am.selused',1);selHintShow()}}));
 selHintShow();
+
+/* ---------- buat asal untuk semua tindakan app ---------- */
+const hist=[];let progT=0,typeT=0,progUntil=0;
+function snapDocHist(){const now=Date.now();if(now<progUntil)return;hist.push({html:ed.innerHTML,t:now});if(hist.length>40)hist.shift();progT=now;progUntil=now+150;
+ const mine=hist[hist.length-1];setTimeout(()=>{if(hist[hist.length-1]!==mine)return;if(mine.html===ed.innerHTML){hist.pop();progT=hist.length?hist[hist.length-1].t:0;return}const tt=document.querySelector('.toast');if(tt&&!tt.querySelector('.tundo')){const m=tt.querySelector('span')?.textContent||tt.textContent;toast(m,true)}},300)}
+window.AM_SNAP=snapDocHist;
+ed.addEventListener('input',()=>{if(Date.now()>progUntil)typeT=Date.now()});
+function appUndo(){if(!hist.length)return false;const h=hist.pop();ed.innerHTML=h.html;progT=hist.length?hist[hist.length-1].t:0;typeT=0;changed();if(typeof renderCites==='function')refresh();toast(T('Dibuat asal'));return true}
+window.AM_UNDO=appUndo;
+function smartUndo(){if(hist.length&&progT>=typeT)return appUndo();restore();document.execCommand('undo',false,null);changed();return true}
+{const ub=document.querySelector('[data-cmd="undo"]');if(ub)ub.onclick=()=>smartUndo()}
+ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&hist.length&&progT>=typeT){e.preventDefault();appUndo()}});
+{const b0=beginMark;beginMark=function(c){snapDocHist();return b0(c)};
+ const c0=cite;cite=function(...a){snapDocHist();return c0.apply(this,a)};
+ const m0=moveH;moveH=function(...a){snapDocHist();return m0.apply(this,a)}}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
