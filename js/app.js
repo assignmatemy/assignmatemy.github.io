@@ -203,7 +203,9 @@ $('#rDoiFill').onclick=async()=>{const d=$('#rDoi').value.trim().replace(/^https
 /* ---------- search ---------- */
 let sResults=[];
 $('#sMine').onmousedown=e=>e.preventDefault();
-$('#sMine').onclick=()=>{const tx=savedRange&&!savedRange.collapsed?savedRange.toString():'';if(!tx.trim()){toast(T('Pilih ayat dalam dokumen dahulu'));return}
+$('#sMine').onclick=()=>{let tx=savedRange&&!savedRange.collapsed?savedRange.toString():'';
+ if(!tx.trim()&&savedRange&&ed.contains(savedRange.startContainer)){let n=savedRange.startContainer;while(n&&n.parentNode!==ed&&!(n.nodeType===1&&/^(P|LI|TD)$/.test(n.tagName)))n=n.parentNode;const full=n?.textContent||'';if(full){const pre=(n.nodeType===1?(()=>{const r=document.createRange();r.selectNodeContents(n);r.setEnd(savedRange.startContainer,savedRange.startOffset);return r.toString().length})():0);const parts=full.split(/(?<=[.!?])\s+/);let acc=0;for(const p of parts){if(pre<=acc+p.length+1){tx=p;break}acc+=p.length+1}if(!tx)tx=parts[parts.length-1]}}
+ if(!tx.trim()){toast(T('Dalam dokumen, sorot (highlight) ayat anda dengan tetikus atau jari, atau tekan di dalam ayat itu. Kemudian tekan Guna ayat saya.'));return}
  const kw=[...new Set(words(tx).map(w=>w.toLowerCase()).filter(w=>w.length>=4&&!STOP.has(w)))].sort((a,b)=>b.length-a.length).slice(0,6);
  $('#sQ').value=kw.join(' ');$('#sForm').requestSubmit()};
 $('#sSort').onchange=()=>{if($('#sQ').value.trim())$('#sForm').requestSubmit()};
