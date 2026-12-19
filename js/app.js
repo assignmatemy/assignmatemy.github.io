@@ -117,7 +117,7 @@ function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p 
 /* ---------- state ---------- */
 const ed=$('#ed');let started=false;
 let DK='am.docs',docs=[],doc=null;
-function initDocs(){docs=LS.get(DK,null);if(!Array.isArray(docs)||!docs.length)docs=[sampleDoc()];doc=docs.find(d=>d.id===LS.get(DK+'.cur',''))||docs[0]}
+function initDocs(){docs=LS.get(DK,null);if(!Array.isArray(docs)||!docs.some(d=>!d.trash))docs=[...(Array.isArray(docs)?docs:[]),sampleDoc()];doc=docs.find(d=>d.id===LS.get(DK+'.cur','')&&!d.trash)||docs.find(d=>!d.trash);setTimeout(purgeTrash,4000)}
 /* Antara muka untuk account.js */
 window.AM_APP={
  setKey(k){DK=k},
@@ -142,7 +142,7 @@ $('#docTitle').addEventListener('input',dirty);
 function words(t){return t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu)||[]}
 let docQ='',docAll=false;
 function renderDocs(){const box=$('#docList'),fmt=t=>new Date(t).toLocaleDateString(lang==='en'?'en-GB':'ms-MY',{day:'numeric',month:'short'});
- const all=docs.slice().sort((a,b)=>b.updated-a.updated),q=docQ.trim().toLowerCase(),list=q?all.filter(d=>(d.title||'').toLowerCase().includes(q)):all,LIM=5,show=q||docAll?list:list.slice(0,LIM);
+ const all=docs.filter(d=>!d.trash).sort((a,b)=>b.updated-a.updated),q=docQ.trim().toLowerCase(),list=q?all.filter(d=>(d.title||'').toLowerCase().includes(q)):all,LIM=5,show=q||docAll?list:list.slice(0,LIM);
  if(!$('#docQ')&&all.length>LIM){box.insertAdjacentHTML('beforebegin',`<input id="docQ" class="inp docq" type="search" placeholder="${T('🔍 Cari dokumen…')}">`);$('#docQ').oninput=e=>{docQ=e.target.value;renderDocs()}}
  if($('#docQ'))$('#docQ').hidden=all.length<=LIM;
  box.innerHTML=show.map(d=>`<div class="dli${d.id===doc.id?' on':''}"><button class="dgo" data-id="${esc(d.id)}"><span class="dt">${esc(d.title)}</span><small>${d.id===doc.id?`<em>${T('Sedang dibuka')}</em> · `:''}${fmt(d.updated)} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button><button class="dm" data-dm="${esc(d.id)}" aria-label="${T('Lagi')}">⋯</button></div>`).join('')
@@ -150,8 +150,9 @@ function renderDocs(){const box=$('#docList'),fmt=t=>new Date(t).toLocaleDateStr
   +(!q&&list.length>LIM?`<button class="sbtn sm docmore" id="docMore">${docAll?T('Tunjuk 5 terbaru sahaja'):T('Lihat semua dokumen ({n})',{n:list.length})}</button>`:'');
  $$('#docList .dgo').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers()});
  $$('#docList .dm').forEach(b=>b.onclick=()=>docMenu(docs.find(d=>d.id===b.dataset.dm)));
- if($('#docMore'))$('#docMore').onclick=()=>{docAll=!docAll;renderDocs()}}
-function docMenu(d){if(!d)return;modal(`<h3>${esc(d.title)}</h3><div style="display:grid;gap:8px;margin-top:10px">${d.id!==doc.id?`<button class="sbtn pri" data-dmx="open">${T('Buka')}</button>`:''}<button class="sbtn" data-dmx="dup">📄 ${T('Buat salinan')}</button><button class="sbtn" data-dmx="del" style="color:var(--acc)">🗑️ ${T('Padam dokumen ini')}</button><button class="sbtn" data-dmx="x">${T('Batal')}</button></div>`,b=>b.querySelectorAll('[data-dmx]').forEach(x=>x.onclick=()=>{const v=x.dataset.dmx;closeModal();if(v==='x')return;if(d.id!==doc.id){save();load(d)}if(v==='dup')$('#dupDoc').click();else if(v==='del')$('#delDoc').click();else closeDrawers()}))}
+ if($('#docMore'))$('#docMore').onclick=()=>{docAll=!docAll;renderDocs()};
+ const tn=docs.filter(d=>d.trash).length;let tb=$('#trashBtn');if(!tb){tb=document.createElement('button');tb.id='trashBtn';tb.type='button';tb.className='sbtn sm trashbtn';box.after(tb);tb.onclick=trashModal}tb.hidden=!tn;tb.textContent=T('🗑️ Tong sampah ({n})',{n:tn})}
+function docMenu(d){if(!d)return;modal(`<h3>${esc(d.title)}</h3><div style="display:grid;gap:8px;margin-top:10px">${d.id!==doc.id?`<button class="sbtn pri" data-dmx="open">${T('Buka')}</button>`:''}<button class="sbtn" data-dmx="dup">📄 ${T('Buat salinan')}</button><button class="sbtn" data-dmx="del" style="color:var(--acc)">🗑️ ${T('Pindah ke Tong sampah')}</button><button class="sbtn" data-dmx="x">${T('Batal')}</button></div>`,b=>b.querySelectorAll('[data-dmx]').forEach(x=>x.onclick=()=>{const v=x.dataset.dmx;closeModal();if(v==='x')return;if(d.id!==doc.id){save();load(d)}if(v==='dup')$('#dupDoc').click();else if(v==='del')$('#delDoc').click();else closeDrawers()}))}
 function cleanImport(html){const t=document.createElement('template');t.innerHTML=html;const R=t.content;
  R.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(n=>n.remove());
  R.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||a.name==='id'||a.name==='class'||a.name==='style')n.removeAttribute(a.name)});
@@ -208,7 +209,17 @@ $('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
 function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
 $('#newDoc').onclick=()=>modal(`<h3>${T('Dokumen baharu')}</h3><div class="hub" style="grid-template-columns:1fr;margin-top:8px"><button type="button" class="hubi" id="ndWord"><span class="hic">📂</span><span><b>${T('Buka fail Word saya')}</b><small>${T('Sambung assignment yang dah ditulis (.docx)')}</small></span></button><button type="button" class="hubi" id="ndTpl"><span class="hic">🗂️</span><span><b>${T('Guna templat')}</b><small>${T('Struktur bab siap: tugasan, esei, laporan, tesis dan lain-lain')}</small></span></button><button type="button" class="hubi" id="ndBlank"><span class="hic">📄</span><span><b>${T('Dokumen kosong')}</b><small>${T('Mula dari kertas kosong')}</small></span></button></div>`,b=>{b.querySelector('#ndWord').onclick=()=>{closeModal();openWord()};b.querySelector('#ndTpl').onclick=()=>{closeModal();$('#tplBtn').click()};b.querySelector('#ndBlank').onclick=()=>{closeModal();newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);closeDrawers()}});
 $('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save();toast(T('Salinan dibuat dan dibuka.'))};
-$('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{const g=LS.get(DK+'.gone',[]);if(!g.includes(doc.id)){g.push(doc.id);LS.set(DK+'.gone',g.slice(-500))}window.AM_ACC?.remove?.(doc.id);docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
+function hardDelete(d){const g=LS.get(DK+'.gone',[]);if(!g.includes(d.id)){g.push(d.id);LS.set(DK+'.gone',g.slice(-500))}window.AM_ACC?.remove?.(d.id);docs=docs.filter(x=>x!==d);LS.set(DK,docs)}
+function purgeTrash(){const lim=Date.now()-30*864e5;docs.filter(d=>d.trash&&d.trash<lim).forEach(hardDelete);renderDocs()}
+function toastAct(m,lbl,fn){toast(m);const t=document.querySelector('.toast');if(!t)return;const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent=lbl;b.onclick=()=>{t.remove();fn()};t.appendChild(b)}
+function restoreDoc(d){save();delete d.trash;d.updated=Date.now();LS.set(DK,docs);window.AM_ACC?.push?.(d);load(d);toast(T('“{t}” dipulihkan.',{t:d.title}))}
+$('#delDoc').onclick=()=>{save();const d=doc;d.trash=Date.now();d.updated=Date.now();LS.set(DK,docs);window.AM_ACC?.push?.(d);let nx=docs.filter(x=>!x.trash).sort((a,b)=>b.updated-a.updated)[0];if(!nx){nx=sampleDoc();docs.push(nx)}load(nx);LS.set(DK,docs);
+ toastAct(T('“{t}” dipindah ke Tong sampah.',{t:d.title}),T('↺ Pulihkan'),()=>restoreDoc(d))};
+function trashModal(){const L=docs.filter(d=>d.trash).sort((a,b)=>b.trash-a.trash);if(!L.length){closeModal();renderDocs();return}
+ modal(`<h3>🗑️ ${T('Tong sampah')}</h3><p class="pnote">${T('Dokumen di sini dipadam kekal selepas 30 hari.')}</p><div style="display:grid;gap:8px;margin-top:10px">${L.map((d,i)=>{const left=Math.max(0,30-Math.floor((Date.now()-d.trash)/864e5));return`<div class="trow"><div style="min-width:0"><b>${esc(d.title)}</b><small>${T('Dipadam kekal dalam {n} hari',{n:left})}</small></div><button class="sbtn sm pri" data-tr="${i}">${T('Pulihkan')}</button><button class="sbtn sm" data-tx="${i}" aria-label="${T('Padam kekal')}">✕</button></div>`}).join('')}</div><button class="sbtn" id="trClose" style="margin-top:12px;width:100%">${T('Tutup')}</button>`,b=>{
+ b.querySelectorAll('[data-tr]').forEach(x=>x.onclick=()=>{closeModal();restoreDoc(L[x.dataset.tr]);closeDrawers()});
+ b.querySelectorAll('[data-tx]').forEach(x=>x.onclick=()=>{const d=L[x.dataset.tx];confirmBox(T('Padam “{t}” secara kekal? Ia tidak boleh dipulihkan lagi.',{t:d.title}),T('Padam kekal'),()=>{hardDelete(d);renderDocs();trashModal()})});
+ b.querySelector('#trClose').onclick=closeModal})}
 $('#tplBtn').onclick=()=>modal(`<h3>${T('Pilih templat')}</h3><p class="pnote">${T('Templat dibuka sebagai dokumen baharu, dengan panduan kelabu di bawah setiap tajuk. Panduan hilang bila anda mula menaip.')}</p><div class="f"><label for="tTitle">${T('Tajuk')}</label><input id="tTitle" value="${esc(T('Tajuk tugasan'))}"></div>${Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-k="${k}"><b>${t.n[LI()]}</b><span class="pnote">${t.d[LI()]}</span></button>`).join('')}<button class="sbtn" id="tC">${T('Tutup')}</button>`,b=>{b.querySelectorAll('.tpl').forEach(x=>x.onclick=()=>{const ti=b.querySelector('#tTitle').value.trim()||T('Tajuk tugasan');closeModal();newDoc(ti,tplHtml(x.dataset.k,ti))});b.querySelector('#tC').onclick=closeModal});
 
 /* ---------- selection + toolbar ---------- */

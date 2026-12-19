@@ -62,4 +62,5 @@ window.AM_DICT={
 ,"Tukar alat ▾":"Switch tool ▾"
 ,"Mod Mudah: {n} alat utama sahaja":"Simple mode: {n} main tools only","Tunjuk semua {n} alat":"Show all {n} tools","Mod Penuh: semua {n} alat ditunjuk":"Full mode: all {n} tools shown","Tunjuk alat utama sahaja":"Show main tools only"
 ,"Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.":"Device storage is nearly full. Your work is still saved to your account, but delete old documents or large images so it is also saved on this device."
+,"🗑️ Tong sampah ({n})":"🗑️ Trash ({n})","“{t}” dipulihkan.":"“{t}” restored.","“{t}” dipindah ke Tong sampah.":"“{t}” moved to Trash.","↺ Pulihkan":"↺ Restore","Tong sampah":"Trash","Dokumen di sini dipadam kekal selepas 30 hari.":"Documents here are deleted for good after 30 days.","Dipadam kekal dalam {n} hari":"Deleted for good in {n} days","Pulihkan":"Restore","Padam kekal":"Delete for good","Padam “{t}” secara kekal? Ia tidak boleh dipulihkan lagi.":"Delete “{t}” for good? It can't be restored.","Pindah ke Tong sampah":"Move to Trash"
 };
