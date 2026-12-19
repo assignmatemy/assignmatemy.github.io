@@ -69,6 +69,31 @@ $('#docTitle').addEventListener('input',dirty);
 function words(t){return t.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu)||[]}
 function renderDocs(){$('#docList').innerHTML=docs.slice().sort((a,b)=>b.updated-a.updated).map(d=>`<button data-id="${esc(d.id)}" class="${d.id===doc.id?'on':''}">${esc(d.title)}<small>${new Date(d.updated).toLocaleDateString(lang==='en'?'en-GB':'ms-MY')} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button>`).join('');
  $$('#docList button').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers()})}
+function cleanImport(html){const t=document.createElement('template');t.innerHTML=html;const R=t.content;
+ R.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(n=>n.remove());
+ R.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||a.name==='id'||a.name==='class'||a.name==='style')n.removeAttribute(a.name)});
+  if(n.tagName==='A'&&!n.getAttribute('href'))n.replaceWith(...n.childNodes);
+  else if(n.tagName==='A'&&!/^https?:/i.test(n.getAttribute('href')))n.removeAttribute('href');
+  else if(/^H[4-6]$/.test(n.tagName)){const p=document.createElement('p'),b=document.createElement('b');b.append(...n.childNodes);p.append(b);n.replaceWith(p)}});
+ R.querySelectorAll('p').forEach(p=>{if(!p.textContent.trim()&&!p.querySelector('img'))p.remove()});
+ const d=document.createElement('div');d.append(R);return d.innerHTML}
+function shrinkImg(ct,b64){return new Promise(ok=>{const im=new Image();im.onload=()=>{const max=1200,sc=Math.min(1,max/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>ok(`data:${ct};base64,${b64}`);im.src=`data:${ct};base64,${b64}`})}
+$('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>15*1024*1024){toast(T('Fail terlalu besar. Maksimum 15 MB.'));return}
+ const name=f.name.replace(/\.[^.]+$/,'').slice(0,120)||T('Dokumen baharu');
+ try{let html='';
+  if(/\.docx$/i.test(f.name)){toast(T('Membuka fail…'));if(!window.mammoth)await loadScript('js/vendor/mammoth-1.13.0/mammoth.browser.min.js');
+   const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{styleMap:["p[style-name='Title'] => h1:fresh","p[style-name='Tajuk'] => h1:fresh","p[style-name='Heading 1'] => h2:fresh","p[style-name='Heading 2'] => h3:fresh","p[style-name='Heading 3'] => h3:fresh"],
+    convertImage:mammoth.images.imgElement(img=>img.read('base64').then(b=>shrinkImg(img.contentType,b)).then(src=>({src})))});
+   html=cleanImport(r.value)}
+  else if(/\.(txt|md)$/i.test(f.name)||f.type==='text/plain'){const t=await f.text();html=t.split(/\r?\n\s*\r?\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\r?\n/g,'<br>')}</p>`).join('')}
+  else if(/\.doc$/i.test(f.name)){toast(T('Fail .doc lama tidak disokong. Buka dalam Word dan simpan sebagai .docx dahulu.'));return}
+  else{toast(T('Jenis fail tidak disokong. Guna .docx atau .txt.'));return}
+  if(!html.trim()){toast(T('Fail ini kosong atau tidak dapat dibaca.'));return}
+  if(!/<h1[\s>]/.test(html))html=`<h1>${esc(name)}</h1>`+html;
+  const h1=(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1],ttl=h1?h1.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim().slice(0,120):'';
+  newDoc(ttl||name,html);closeDrawers();toast(T('Fail dibuka ✓ Sitasi dalam fail asal kekal sebagai teks biasa.'))}
+ catch(err){console.error(err);toast(T('Fail tidak dapat dibuka. Pastikan ia fail Word (.docx) yang sah.'))}};
 function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
 $('#newDoc').onclick=()=>newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);
 $('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save()};
@@ -333,7 +358,7 @@ const TOUR=[
 ['👋','Selamat datang ke AssignMate','Studio untuk menulis tugasan, laporan dan tesis. Semua kerja disimpan sendiri dalam peranti ini.'],
 ['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
 ['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
-['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu atau pilih templat: tugasan, laporan atau tesis 5 bab.'],
+['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu, pilih templat (tugasan, laporan, tesis 5 bab) atau buka fail Word yang dah ditulis.'],
 ['🧰','Alat','Tekan Alat untuk rujukan & sitasi, cari jurnal, semak gaya AI, baiki ayat, rephrase dan cadangan. Setiap alat ada kotak Cara guna.'],
 ['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.doc) untuk muat turun. Tekan ? di atas untuk lihat panduan ini semula.']];
 function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;

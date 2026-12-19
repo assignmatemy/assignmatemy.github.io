@@ -313,3 +313,4 @@ a.sbtn.pri{color:#fff}
 .tabwrap::before{left:0;background:linear-gradient(90deg,var(--card) 55%,transparent)}
 .tabwrap::after{right:0;background:linear-gradient(270deg,var(--card) 55%,transparent)}
 .tabwrap.atstart::before,.tabwrap.atend::after{opacity:0}
+.openf{display:flex;width:100%;margin-top:8px;align-items:center;justify-content:center;cursor:pointer;background:var(--sun);color:var(--deep);border-color:var(--sun)}
