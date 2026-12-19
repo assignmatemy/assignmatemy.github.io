@@ -59,4 +59,5 @@ window.AM_DICT={
 ,"+ Dokumen baharu":"+ New document","🔍 Cari dokumen…":"🔍 Search documents…","Tiada dokumen bernama “{q}”.":"No document called “{q}”.","Tunjuk 5 terbaru sahaja":"Show the 5 latest only","Lihat semua dokumen ({n})":"See all documents ({n})"
 ,"+ Tambah bab baharu":"+ Add a new section","Tunjuk subtopik":"Show subtopics","Tekan tajuk untuk pergi ke bab itu. Nombor di sebelah bab ialah bilangan subtopik; tekan untuk tunjuk. Tekan ⋯ untuk alih, tukar nama atau padam.":"Tap a heading to go to that section. The number beside a chapter is how many subtopics it has; tap it to show them. Tap ⋯ to move, rename or delete."
 ,"{k} ditambah. Tekan Buat asal jika tersilap.":"{k} added. Tap Undo if it was a mistake.","Jadual ditambah. Tekan Buat asal jika tersilap.":"Table added. Tap Undo if it was a mistake."
+,"Tukar alat ▾":"Switch tool ▾"
 };

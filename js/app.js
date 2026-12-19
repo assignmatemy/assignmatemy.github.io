@@ -1189,6 +1189,14 @@ async function dtRun(){await dtLibs();const S=ST(),t=dtTest;let title='',html=''
 TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, ujian-t, ANOVA, khi kuasa dua, regresi.';
 {const _s5=showTab;showTab=function(t){_s5(t);if(t==='data'&&(!DT||DT.__doc!==doc.id)){dtLoad();if(DT)DT.__doc=doc.id}}}
 
+/* ---------- bar alat ringkas ---------- */
+{const ICO={refs:'📌',search:'🔎',reph:'✏️',proof:'🔤',eval:'🔬',nat:'🧹',jur:'📄',idea:'🧭',kuliah:'💡',slide:'🖥️',ai:'📊',sug:'🔤',data:'📈'};let tbReady=false;setTimeout(()=>tbReady=true,1200);
+ const P=$('#panel');
+ function tbFill(t){const b=$(`#tabs button[data-t="${t}"]`);$('#tbIcon').textContent=ICO[t]||'🛠️';$('#tbName').textContent=b?b.textContent.trim():t;const v=LS.get('am.tabv',{});$('#tbDesc').textContent=(v[t]||0)<=2?T(TABDESC[t]||''):'';$('#tbDesc').hidden=!$('#tbDesc').textContent}
+ window.AM_TBFILL=()=>tbFill(curTab);
+ const _s6=showTab;showTab=function(t){_s6(t);tbFill(t);if(tbReady){P.classList.add('tcol');P.scrollTop=0}};
+ $('#tbSwitch').onclick=()=>{P.classList.remove('tcol');P.scrollTop=0;setTimeout(()=>$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest'}),50)};
+ tbFill(curTab||'refs');document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>tbFill(curTab),30)})}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
