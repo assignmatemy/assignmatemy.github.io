@@ -50,9 +50,10 @@ function initDocs(){docs=LS.get(DK,null);if(!Array.isArray(docs)||!docs.length)d
 /* Antara muka untuk account.js */
 window.AM_APP={
  setKey(k){DK=k},
- merge(rows){let local=LS.get(DK,null);if(!Array.isArray(local))local=[];const by=Object.fromEntries(local.map(d=>[d.id,d]));
-  (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id)return;const l=by[d.id];if(!l||(d.updated||0)>(l.updated||0))by[d.id]=d});
+ merge(rows){let local=LS.get(DK,null);if(!Array.isArray(local))local=[];const gone=new Set(LS.get(DK+'.gone',[]));const by=Object.fromEntries(local.filter(d=>!gone.has(d.id)).map(d=>[d.id,d]));
+  (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id)return;if(d.deleted||gone.has(d.id)){delete by[d.id];return}const l=by[d.id];if(!l||(d.updated||0)>(l.updated||0))by[d.id]=d});
   LS.set(DK,Object.values(by))},
+ gone(){return new Set(LS.get(DK+'.gone',[]))},
  all(){return LS.get(DK,[])},
  isStarted(){return started},
  key(){return DK}
@@ -98,7 +99,7 @@ $('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
 function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
 $('#newDoc').onclick=()=>newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);
 $('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save()};
-$('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{window.AM_ACC?.remove?.(doc.id);docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
+$('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{const g=LS.get(DK+'.gone',[]);if(!g.includes(doc.id)){g.push(doc.id);LS.set(DK+'.gone',g.slice(-500))}window.AM_ACC?.remove?.(doc.id);docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
 $('#tplBtn').onclick=()=>modal(`<h3>${T('Pilih templat')}</h3><p class="pnote">${T('Templat dibuka sebagai dokumen baharu.')}</p><div class="f"><label for="tTitle">${T('Tajuk')}</label><input id="tTitle" value="${esc(T('Tajuk tugasan'))}"></div>${Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-k="${k}"><b>${t.n[LI()]}</b><span class="pnote">${t.d[LI()]}</span></button>`).join('')}<button class="sbtn" id="tC">${T('Tutup')}</button>`,b=>{b.querySelectorAll('.tpl').forEach(x=>x.onclick=()=>{const ti=b.querySelector('#tTitle').value.trim()||T('Tajuk tugasan');closeModal();newDoc(ti,tplHtml(x.dataset.k,ti))});b.querySelector('#tC').onclick=closeModal});
 
 /* ---------- selection + toolbar ---------- */

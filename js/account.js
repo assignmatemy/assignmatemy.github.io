@@ -87,17 +87,24 @@ async function syncDown() {
   if (!error) window.AM_APP?.merge(data);
   // hantar dokumen tempatan yang belum ada di awan
   const remote = new Set((data || []).map(r => r.data?.id));
-  (window.AM_APP?.all() || []).filter(d => !remote.has(d.id) && !d.demo).forEach(d => push(d, true));
+  const gone = window.AM_APP?.gone?.() || new Set();
+  (window.AM_APP?.all() || []).filter(d => !remote.has(d.id) && !d.demo && !gone.has(d.id) && !d.deleted).forEach(d => push(d, true));
 }
 const timers = {};
 function push(doc, now) {
-  if (!allowed() || !doc?.id) return;
+  if (!allowed() || !doc?.id || doc.deleted || window.AM_APP?.gone?.().has(doc.id)) return;
   clearTimeout(timers[doc.id]);
   const go = () => sb.from('am_documents').upsert({ user_id: state.user.id, id: doc.id, title: doc.title, data: doc, updated_at: new Date(doc.updated || Date.now()).toISOString() })
     .then(({ error }) => { const s = $('#saved'); if (s && error) { s.textContent = T('Disimpan dalam peranti'); } });
   if (now) go(); else timers[doc.id] = setTimeout(go, 1500);
 }
-function remove(id) { if (allowed()) sb.from('am_documents').delete().eq('user_id', state.user.id).eq('id', id); }
+function remove(id) {
+  clearTimeout(timers[id]);
+  if (!allowed() || !id) return;
+  // Simpan tanda "dipadam" (bukan padam baris) supaya peranti lain juga buang dokumen ini.
+  sb.from('am_documents').upsert({ user_id: state.user.id, id, title: '', data: { id, deleted: true, updated: Date.now() }, updated_at: new Date().toISOString() })
+    .then(({ error } = {}) => { if (error) sb.from('am_documents').delete().eq('user_id', state.user.id).eq('id', id).then(() => {}); });
+}
 
 /* ---------- pintu masuk studio ---------- */
 function gate() {

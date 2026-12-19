@@ -415,3 +415,8 @@ details.advopt[open]>summary{margin-bottom:8px}
 .dropov b{font-size:26px}.dropov span{font-size:15px;opacity:.9}
 .hubi.big{min-height:72px}.hubi.big b{font-size:16px}
 #demoNote .row{gap:8px;flex-wrap:wrap}
+
+/* senarai dokumen: tajuk panjang dipotong, tiada skrol ke tepi */
+.side{overflow-x:hidden}
+#docList button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;box-sizing:border-box}
+#docList button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
