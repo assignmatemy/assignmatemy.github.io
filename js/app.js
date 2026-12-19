@@ -131,7 +131,7 @@ window.AM_APP={
 };
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
 function unnest(){ed.querySelectorAll('td table,th table').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
-function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
+function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
 function save(){doc.html=ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
@@ -623,7 +623,7 @@ $('#jSim').onclick=()=>{const src=$('#jText').value;if(words(src).length<30){toa
  const res=[];let total=0;paras().concat([...ed.querySelectorAll('td')]).forEach(p=>p.textContent.split(/(?<=[.!?])\s+/).forEach(s=>{const w=words(s).map(x=>x.toLowerCase());if(w.length<8)return;total++;let hit=0,tot=0;for(let i=0;i+5<=w.length;i++){tot++;if(grams.has(w.slice(i,i+5).join(' ')))hit++}const pct=tot?Math.round(hit/tot*100):0;if(pct>=25)res.push({p,s:s.trim(),pct})}));
  res.sort((a,b)=>b.pct-a.pct);const el=$('#jSimRes');
  el.innerHTML=`<div class="kv"><div><b>${res.length} / ${total}</b><span>${T('ayat terlalu sama')}</span></div><div><b>${total?Math.round(res.length/total*100):0}%</b><span>${T('bahagian dokumen')}</span></div></div>`+
-  (res.length?res.slice(0,30).map((x,i)=>`<div class="item"><span class="tag">${T('{n}% sama',{n:x.pct})}</span><q>${esc(x.s.slice(0,180))}${x.s.length>180?'…':''}</q><div class="row"><button class="sbtn sm" data-sg2="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-sr2="${i}">${T('Rephrase')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada ayat yang terlalu sama. Bagus!')}</p>`);
+  (res.length?res.slice(0,30).map((x,i)=>`<div class="item"><span class="tag">${T('{n}% sama',{n:x.pct})}</span><q>${esc(x.s.slice(0,180))}${x.s.length>180?'…':''}</q><div class="row"><button class="sbtn sm" data-sg2="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-sr2="${i}">${T('Tulis semula')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada ayat yang terlalu sama. Bagus!')}</p>`);
  el.querySelectorAll('[data-sg2]').forEach(b=>b.onclick=()=>{res[b.dataset.sg2].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
  el.querySelectorAll('[data-sr2]').forEach(b=>b.onclick=()=>{const x=res[b.dataset.sr2];rpRange=findRange(x.p,x.s);$('#rpIn').value=x.s;$('#rpTone').value='parafrasa';buildPrompt();showTab('reph');if(!rpRange)toast(T('Pilih ayat itu dalam dokumen dan tekan Ambil teks dipilih sebelum Ganti.'))})};
 
@@ -801,7 +801,7 @@ const HUB=[
  ['📊','Semak skor gaya AI','Tengok bahagian yang nampak macam AI',()=>openTool('ai')],
  ['📄','Ringkas jurnal PDF','Muat naik PDF, dapat ringkasan',()=>openTool('jur')],
  ['🧭','Apa nak tulis seterusnya?','Idea dan rangka bila buntu',()=>openTool('idea')],
- ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
+ ['💡','Faham topik dengan mudah','Diterangkan macam pensyarah, siap kuiz',()=>openTool('kuliah')],
  ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
  ['🌐','Terjemah BM ↔ English','Ayat, perenggan atau seluruh dokumen',()=>{openTool('reph');$('#trBox').open=true;setTimeout(()=>$('#trBox').scrollIntoView({block:'center',behavior:'smooth'}),200)}],
  ['🎤','Skrip pembentangan','AI tulis skrip ikut tempoh, siap soalan',()=>{openTool('slide');setTimeout(()=>$('#scMin').scrollIntoView({block:'center',behavior:'smooth'}),250)}],
@@ -858,7 +858,7 @@ function showDiff(before,close){const ranges=[],els=[];
 
 /* ---------- Mod Mudah / Mod Penuh ---------- */
 const moreBtn=document.createElement('button');moreBtn.type='button';moreBtn.className='morebtn';moreBtn.textContent=T('+ Lagi alat');$('#tabs').appendChild(moreBtn);
-const SIMPLE_LBL={reph:['Rephrase','Tulis semula'],nat:['Natural','Buang klise']};
+const SIMPLE_LBL={reph:['Tulis semula','Tulis semula'],nat:['Buang klise','Buang klise']};
 function isSimple(){return LS.get('am.mode')!=='full'}
 function applyMode(){const s=isSimple();document.body.classList.toggle('simple',s);
  Object.entries(SIMPLE_LBL).forEach(([t,[full,simp]])=>{const b=$(`#tabs button[data-t="${t}"]`);if(b)b.textContent=T(s?simp:full)});
@@ -866,7 +866,7 @@ function applyMode(){const s=isSimple();document.body.classList.toggle('simple',
  if(!s){$('#side').classList.remove('open');$('#dbg').classList.remove('open')}}
 function setMode(m){LS.set('am.mode',m);applyMode();toast(T(m==='full'?'Mod Penuh: semua alat dan butang format ditunjuk.':'Mod Mudah: hanya alat utama ditunjuk. Alat lain dalam "+ Lagi alat".'))}
 $('#modeBtn').onclick=()=>setMode(isSimple()?'full':'simple');
-const MORE=[['jur','📄','Jurnal'],['idea','🧭','Insight'],['kuliah','💡','Kuliah'],['slide','🖥️','Slide'],['ai','📊','Semak AI'],['data','📈','Analisis data'],['sug','🔤','Cadangan']];
+const MORE=[['jur','📄','Ringkas jurnal'],['idea','🧭','Idea seterusnya'],['kuliah','💡','Terangkan topik'],['slide','🖥️','Slide'],['ai','📊','Semak gaya AI'],['data','📈','Analisis data'],['sug','🔤','Cadangan ayat']];
 moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="grid-template-columns:1fr">${MORE.map(([t,ic,n])=>`<button type="button" class="hubi" data-mt="${t}"><span class="hic">${ic}</span><span><b>${T(n)}</b><small>${T(TABDESC[t])}</small></span></button>`).join('')}</div>
  <div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="mtFull">${T('Tunjuk semua tab (Mod Penuh)')}</button><button class="sbtn" id="mtX">${T('Tutup')}</button></div>`,b=>{
  b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});b.querySelector('#mtX').onclick=closeModal;b.querySelector('#mtFull').onclick=()=>{closeModal();setMode('full')}});
@@ -947,7 +947,7 @@ function startChooser(){modal(`<h3>${T('Macam mana nak mula?')}</h3><p class="pn
  <button type="button" class="hubi big" id="scOpen"><span class="hic">📂</span><span><b>${T('Buka assignment saya')}</b><small>${T('Muat naik fail Word (.docx) yang dah ditulis, kemudian semak, sitasi dan baiki di sini')}</small></span></button>
  <button type="button" class="hubi big" id="scTpl"><span class="hic">🗂️</span><span><b>${T('Mula assignment baharu')}</b><small>${T('8 templat: tugasan, esei, laporan, amali, artikel jurnal, proposal FYP, kajian literatur, tesis')}</small></span></button>
  <button type="button" class="hubi big" id="scDemo"><span class="hic">✍️</span><span><b>${T('Cuba dokumen contoh dahulu')}</b><small>${T('Main-main dengan setiap alat tanpa risiko')}</small></span></button></div>
- <p class="pnote" style="margin-top:10px">${T('Tip: anda juga boleh seret fail Word terus ke atas kertas.')}</p>`,b=>{
+ <button type="button" class="sbtn" id="scTour" style="width:100%;margin-top:10px">👀 ${T('Tunjuk lawatan 1 minit dulu')}</button>`,b=>{b.querySelector('#scTour').onclick=()=>{closeModal();tour(0)};
  b.querySelector('#scOpen').onclick=()=>{closeModal();openWord()};b.querySelector('#scTpl').onclick=()=>{closeModal();$('#tplBtn').click()};b.querySelector('#scDemo').onclick=closeModal})}
 {const _te=tourEnd;tourEnd=function(){const first=tov&&!LS.get('am.start',0);_te();if(first){LS.set('am.start',1);setTimeout(startChooser,250)}}}
 /* seret & lepas fail Word */
@@ -960,7 +960,7 @@ addEventListener('drop',e=>{if(!isFile(e)||$('#studio').hidden)return;e.preventD
  const dt=new DataTransfer();dt.items.add(f);$('#openFile').files=dt.files;$('#openFile').dispatchEvent(new Event('change'))});
 
 /* tip sorot ayat: tunjuk sehingga pengguna guna bar sorot atau tutup */
-function selHintShow(){$('#selHint').hidden=!!LS.get('am.selused',0)}
+function selHintShow(){$('#selHint').hidden=!!LS.get('am.selused',0)||!!doc?.demo}
 $('#selHintX').onclick=()=>{LS.set('am.selused',1);selHintShow()};
 selBar.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{if(!LS.get('am.selused',0)){LS.set('am.selused',1);selHintShow()}}));
 selHintShow();
@@ -1040,7 +1040,7 @@ function deepScan(){const F=[],secs=docSections(),text=docText(),total=words(tex
   if(!hs.some(s=>/kesimpulan|conclusion|rumusan|penutup|summary/i.test(s.h)))add('s',2,T('Tiada bahagian Kesimpulan.'))}
  hs.forEach((s,i)=>{let n=words(secText(s)).length;if(s.lvl===2)for(let j=i+1;j<hs.length&&hs[j].lvl===3;j++)n+=words(secText(hs[j])).length;
   const hasSub=s.lvl===2&&hs[i+1]?.lvl===3;if(!n&&!hasSub)add('s',3,T('Bahagian kosong: "{t}"',{t:s.h}),s.el);
-  const w=(s.el?.dataset.w||'').split('-').map(Number);if(n&&w.length===2&&w[1]){if(n<w[0])add('s',1,T('"{t}" pendek: {n} daripada sasaran {a}–{b} perkataan.',{t:s.h,n,a:w[0],b:w[1]}),s.el,['idea',T('Insight')]);else if(n>w[1]*1.3)add('s',1,T('"{t}" panjang: {n} perkataan (sasaran {a}–{b}).',{t:s.h,n,a:w[0],b:w[1]}),s.el)}});
+  const w=(s.el?.dataset.w||'').split('-').map(Number);if(n&&w.length===2&&w[1]){if(n<w[0])add('s',1,T('"{t}" pendek: {n} daripada sasaran {a}–{b} perkataan.',{t:s.h,n,a:w[0],b:w[1]}),s.el,['idea',T('Idea seterusnya')]);else if(n>w[1]*1.3)add('s',1,T('"{t}" panjang: {n} perkataan (sasaran {a}–{b}).',{t:s.h,n,a:w[0],b:w[1]}),s.el)}});
  // sitasi & rujukan
  const cites=[...ed.querySelectorAll('.cite')],ids=new Set(doc.refs.map(r=>r.id)),cited=new Set();cites.forEach(c=>(c.dataset.ids||'').split(',').filter(Boolean).forEach(x=>cited.add(x)));
  if(!doc.refs.length)add('c',3,T('Tiada rujukan langsung.'),null,['refs',T('Tambah rujukan')]);
@@ -1245,7 +1245,7 @@ document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Ke
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
  $('#landing').hidden=st||acc;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);
- if(st&&!started){started=true;initDocs();load(doc);if(!LS.get('am.tour',0))setTimeout(()=>tour(0),350)}if(!acc)scrollTo(0,0)}
+ if(st&&!started){started=true;initDocs();load(doc);if(!LS.get('am.start',0)){LS.set('am.start',1);LS.set('am.tour',1);setTimeout(startChooser,350)}}if(!acc)scrollTo(0,0)}
 window.AM_ROUTE=route;
 addEventListener('hashchange',route);applyLang();if(!window.AM_ACC)route();
 addEventListener('beforeunload',()=>{if(started)save()});
