@@ -823,7 +823,7 @@ const SIMPLE_LBL={reph:['Rephrase','Tulis semula'],nat:['Natural','Buang klise']
 function isSimple(){return LS.get('am.mode')!=='full'}
 function applyMode(){const s=isSimple();document.body.classList.toggle('simple',s);
  Object.entries(SIMPLE_LBL).forEach(([t,[full,simp]])=>{const b=$(`#tabs button[data-t="${t}"]`);if(b)b.textContent=T(s?simp:full)});
- moreBtn.textContent=T('+ Lagi alat');$('#modeBtn').innerHTML=s?`${T('Mod Mudah')} · <u>${T('tukar ke Mod Penuh')}</u>`:`${T('Mod Penuh')} · <u>${T('tukar ke Mod Mudah')}</u>`;
+ moreBtn.textContent=T('+ Lagi alat');const nAll=$$('#tabs button[data-t]').length,nMain=$$('#tabs button[data-t]:not(.adv)').length;$('#modeBtn').innerHTML=s?`${T('Mod Mudah: {n} alat utama sahaja',{n:nMain})} · <u>${T('Tunjuk semua {n} alat',{n:nAll})}</u>`:`${T('Mod Penuh: semua {n} alat ditunjuk',{n:nAll})} · <u>${T('Tunjuk alat utama sahaja')}</u>`;
  if(!s){$('#side').classList.remove('open');$('#dbg').classList.remove('open')}}
 function setMode(m){LS.set('am.mode',m);applyMode();toast(T(m==='full'?'Mod Penuh: semua alat dan butang format ditunjuk.':'Mod Mudah: hanya alat utama ditunjuk. Alat lain dalam "+ Lagi alat".'))}
 $('#modeBtn').onclick=()=>setMode(isSimple()?'full':'simple');

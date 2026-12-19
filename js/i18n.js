@@ -60,4 +60,5 @@ window.AM_DICT={
 ,"+ Tambah bab baharu":"+ Add a new section","Tunjuk subtopik":"Show subtopics","Tekan tajuk untuk pergi ke bab itu. Nombor di sebelah bab ialah bilangan subtopik; tekan untuk tunjuk. Tekan ⋯ untuk alih, tukar nama atau padam.":"Tap a heading to go to that section. The number beside a chapter is how many subtopics it has; tap it to show them. Tap ⋯ to move, rename or delete."
 ,"{k} ditambah. Tekan Buat asal jika tersilap.":"{k} added. Tap Undo if it was a mistake.","Jadual ditambah. Tekan Buat asal jika tersilap.":"Table added. Tap Undo if it was a mistake."
 ,"Tukar alat ▾":"Switch tool ▾"
+,"Mod Mudah: {n} alat utama sahaja":"Simple mode: {n} main tools only","Tunjuk semua {n} alat":"Show all {n} tools","Mod Penuh: semua {n} alat ditunjuk":"Full mode: all {n} tools shown","Tunjuk alat utama sahaja":"Show main tools only"
 };
