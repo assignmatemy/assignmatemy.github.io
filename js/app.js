@@ -35,13 +35,84 @@ refs:[
 {id:'r2',type:'jurnal',authors:'Dunlosky, John; Rawson, Katherine A.; Marsh, Elizabeth J.; Nathan, Mitchell J.; Willingham, Daniel T.',year:'2013',title:"Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology",source:'Psychological Science in the Public Interest',vol:'14',iss:'1',pages:'4–58',doi:'10.1177/1529100612453266'}],
 html:`<h1>Teknik Belajar Berkesan dalam Kalangan Pelajar Universiti</h1><p class="sub">Draf tugasan individu</p><div class="toc" contenteditable="false"></div><h2>1 Pengenalan</h2><p>Ramai pelajar universiti menghabiskan masa yang lama untuk membaca semula nota, tetapi hasilnya tidak selalu sepadan dengan usaha yang diberikan. Kajian psikologi kognitif menunjukkan bahawa cara belajar lebih penting daripada tempoh belajar. Pelajar yang menguji diri sendiri mengingati bahan lebih lama berbanding pelajar yang hanya membaca semula <span class="cite" contenteditable="false" data-ids="r1"></span>.</p><p>Dalam era globalisasi ini, teknik belajar memainkan peranan yang penting dalam kejayaan akademik pelajar. Tambahan pula, tidak dapat dinafikan bahawa pelajar perlu menguasai kemahiran belajar yang berkesan. Di samping itu, kemahiran ini bukan sahaja meningkatkan pencapaian malah membentuk disiplin diri yang holistik.</p><h2>2 Teknik yang disokong kajian</h2><p>Satu ulasan besar menilai sepuluh teknik belajar dan mendapati latihan menguji diri serta latihan berjarak mempunyai kegunaan yang tinggi, manakala menggariskan teks dan membaca semula mempunyai kegunaan yang rendah <span class="cite" contenteditable="false" data-ids="r2"></span>.</p><table><tr><th>Teknik</th><th>Kegunaan</th></tr><tr><td>Latihan menguji diri</td><td>Tinggi</td></tr><tr><td>Latihan berjarak</td><td>Tinggi</td></tr><tr><td>Membaca semula</td><td>Rendah</td></tr></table><p class="cap" data-k="Jadual"><span class="capn" contenteditable="false">Jadual 1:</span> Ringkasan kegunaan teknik belajar</p><h2>3 Kesimpulan</h2><p>Teruskan hujah anda di sini.</p>`}}
 const TPL={
-tugasan:{n:['Tugasan pendek','Short assignment'],d:['Pengenalan, isi, kesimpulan','Introduction, body, conclusion'],h:[['Pengenalan','Isi utama','Perbincangan','Kesimpulan'],['Introduction','Main points','Discussion','Conclusion']]},
-laporan:{n:['Laporan','Report'],d:['Abstrak hingga cadangan','Abstract to recommendations'],h:[['Abstrak','Pengenalan','Metodologi','Dapatan','Perbincangan','Kesimpulan dan cadangan'],['Abstract','Introduction','Methodology','Findings','Discussion','Conclusion and recommendations']]},
-tesis:{n:['Tesis 5 bab','5-chapter thesis'],d:['Bab 1 hingga Bab 5','Chapter 1 to Chapter 5'],h:[['Bab 1: Pengenalan','Bab 2: Kajian literatur','Bab 3: Metodologi kajian','Bab 4: Dapatan kajian','Bab 5: Perbincangan, cadangan dan kesimpulan'],['Chapter 1: Introduction','Chapter 2: Literature review','Chapter 3: Research methodology','Chapter 4: Findings','Chapter 5: Discussion, recommendations and conclusion']],
- sub:[{0:['Latar belakang kajian','Pernyataan masalah','Objektif kajian','Persoalan kajian','Kepentingan kajian','Skop dan batasan kajian'],2:['Reka bentuk kajian','Populasi dan sampel','Instrumen kajian','Kaedah analisis data']},{0:['Background of the study','Problem statement','Research objectives','Research questions','Significance of the study','Scope and limitations'],2:['Research design','Population and sample','Research instrument','Data analysis']}]}};
+tugasan:{n:['Tugasan pendek','Short assignment'],d:['Pengenalan, isi, perbincangan, kesimpulan','Introduction, body, discussion, conclusion'],s:[
+ {h:['Pengenalan','Introduction'],g:['Perkenalkan topik, beri latar belakang ringkas, dan nyatakan apa yang akan dibincangkan.','Introduce the topic, give brief background, and say what you will discuss.'],w:[150,300]},
+ {h:['Isi utama','Main points'],g:['Huraikan 2 hingga 4 poin utama. Satu poin satu perenggan, dan sokong setiap poin dengan sumber.','Explain 2 to 4 main points. One point per paragraph, each supported by a source.'],w:[400,800]},
+ {h:['Perbincangan','Discussion'],g:['Bandingkan pandangan, beri contoh, dan nyatakan pendapat anda yang disokong bukti.','Compare views, give examples, and state your evidence-based opinion.'],w:[200,400]},
+ {h:['Kesimpulan','Conclusion'],g:['Rumuskan poin utama dan jawab soalan tugasan. Jangan tambah idea baharu.','Summarise the main points and answer the assignment question. Do not add new ideas.'],w:[100,200]}]},
+esei:{n:['Esei','Essay'],d:['Pengenalan, 3 hujah, kesimpulan','Introduction, 3 arguments, conclusion'],s:[
+ {h:['Pengenalan','Introduction'],g:['Mulakan dengan ayat yang menarik, beri latar ringkas, dan akhiri dengan hujah utama (tesis) esei anda.','Open with an engaging sentence, give brief background, and end with your main argument (thesis).'],w:[150,250]},
+ {h:['Hujah pertama','First argument'],g:['Ayat topik, huraian, bukti dengan sitasi, dan kaitkan semula dengan hujah utama.','Topic sentence, explanation, evidence with citations, and link back to your thesis.'],w:[200,350]},
+ {h:['Hujah kedua','Second argument'],g:['Ayat topik, huraian, bukti dengan sitasi, dan kaitkan semula dengan hujah utama.','Topic sentence, explanation, evidence with citations, and link back to your thesis.'],w:[200,350]},
+ {h:['Hujah ketiga','Third argument'],g:['Ayat topik, huraian, bukti dengan sitasi, dan kaitkan semula dengan hujah utama.','Topic sentence, explanation, evidence with citations, and link back to your thesis.'],w:[200,350]},
+ {h:['Kesimpulan','Conclusion'],g:['Ulang hujah utama dengan ayat lain, rumuskan ketiga-tiga hujah, dan tutup dengan implikasi.','Restate your thesis in new words, sum up the three arguments, and close with an implication.'],w:[100,200]}]},
+laporan:{n:['Laporan','Report'],d:['Abstrak hingga cadangan','Abstract to recommendations'],s:[
+ {h:['Abstrak','Abstract'],g:['Dalam satu perenggan: tujuan, kaedah, dapatan utama dan kesimpulan.','In one paragraph: purpose, method, key findings and conclusion.'],w:[150,250]},
+ {h:['Pengenalan','Introduction'],g:['Latar belakang, masalah atau isu, dan objektif laporan.','Background, the problem or issue, and the aims of the report.'],w:[300,500]},
+ {h:['Metodologi','Methodology'],g:['Bagaimana maklumat dikumpul: sumber, responden, alat dan langkah.','How the information was gathered: sources, respondents, tools and steps.'],w:[200,400]},
+ {h:['Dapatan','Findings'],g:['Bentangkan apa yang ditemui, guna jadual atau rajah. Jangan tafsir lagi di sini.','Present what you found, with tables or figures. Do not interpret yet.'],w:[300,600]},
+ {h:['Perbincangan','Discussion'],g:['Terangkan maksud dapatan, bandingkan dengan sumber lain, dan nyatakan batasan.','Explain what the findings mean, compare with other sources, and note limitations.'],w:[300,600]},
+ {h:['Kesimpulan dan cadangan','Conclusion and recommendations'],g:['Rumuskan dapatan utama, kemudian beri cadangan yang jelas dan boleh dilaksanakan.','Sum up the key findings, then give clear, practical recommendations.'],w:[150,300]}]},
+amali:{n:['Laporan amali / makmal','Lab / practical report'],d:['Objektif, kaedah, keputusan, perbincangan','Aim, method, results, discussion'],s:[
+ {h:['Objektif','Objective'],g:['Nyatakan apa yang ingin dicapai atau diuji dalam amali ini.','State what the practical aims to achieve or test.'],w:[30,80]},
+ {h:['Pengenalan dan teori','Introduction and theory'],g:['Terangkan konsep atau teori yang berkaitan, dengan sitasi.','Explain the relevant concepts or theory, with citations.'],w:[150,400]},
+ {h:['Bahan dan radas','Materials and apparatus'],g:['Senaraikan bahan dan radas yang digunakan.','List the materials and apparatus used.'],w:[30,150]},
+ {h:['Kaedah','Method'],g:['Terangkan langkah demi langkah apa yang dilakukan, dalam bentuk lepas.','Describe step by step what was done, in the past tense.'],w:[100,300]},
+ {h:['Keputusan','Results'],g:['Bentangkan data dalam jadual atau graf yang berlabel. Jangan tafsir lagi di sini.','Present the data in labelled tables or graphs. Do not interpret yet.'],w:[80,300]},
+ {h:['Perbincangan','Discussion'],g:['Tafsir keputusan, bandingkan dengan teori, dan bincangkan punca ralat.','Interpret the results, compare with theory, and discuss sources of error.'],w:[200,500]},
+ {h:['Kesimpulan','Conclusion'],g:['Jawab objektif: adakah ia tercapai, dan apa yang dipelajari.','Answer the objective: was it met, and what was learned.'],w:[50,150]}]},
+jurnal:{n:['Artikel jurnal (IMRaD)','Journal article (IMRaD)'],d:['Abstrak, pengenalan, kaedah, dapatan, perbincangan','Abstract, introduction, methods, results, discussion'],s:[
+ {h:['Abstrak','Abstract'],g:['Satu perenggan: tujuan, kaedah, dapatan utama dan sumbangan kajian.','One paragraph: aim, method, key findings and contribution.'],w:[150,250],nonum:1},
+ {h:['Kata kunci','Keywords'],g:['3 hingga 6 kata kunci, dipisahkan dengan koma.','3 to 6 keywords, separated by commas.'],w:[3,12],nonum:1},
+ {h:['Pengenalan','Introduction'],g:['Latar belakang, jurang kajian (apa yang belum diketahui), dan objektif kajian ini.','Background, the research gap (what is not yet known), and this study\'s aim.'],w:[500,900]},
+ {h:['Kajian literatur','Literature review'],g:['Susun ikut tema. Bandingkan kajian lepas, dan tunjukkan jurang yang kajian ini isi.','Organise by theme. Compare past studies and show the gap this study fills.'],w:[800,1500]},
+ {h:['Metodologi','Methodology'],g:['Reka bentuk, peserta atau sampel, instrumen, prosedur dan analisis data.','Design, participants or sample, instruments, procedure and data analysis.'],w:[400,800]},
+ {h:['Dapatan','Results'],g:['Bentangkan dapatan ikut objektif, dengan jadual atau rajah. Jangan tafsir lagi.','Report findings by objective, with tables or figures. No interpretation yet.'],w:[500,1000]},
+ {h:['Perbincangan','Discussion'],g:['Tafsir dapatan, bandingkan dengan kajian lepas, nyatakan implikasi dan batasan.','Interpret the findings, compare with past studies, and state implications and limitations.'],w:[600,1200]},
+ {h:['Kesimpulan','Conclusion'],g:['Rumuskan sumbangan utama kajian dan cadangan kajian akan datang.','Sum up the main contribution and suggest future research.'],w:[200,400]}]},
+proposal:{n:['Kertas cadangan (proposal FYP)','Research proposal (FYP)'],d:['Pengenalan, literatur, metodologi, jadual kerja','Introduction, literature, methodology, timeline'],s:[
+ {h:['Pengenalan','Introduction'],w:[800,1500],sub:[
+  {h:['Latar belakang kajian','Background of the study'],g:['Konteks topik dan mengapa ia penting sekarang.','The context of the topic and why it matters now.']},
+  {h:['Pernyataan masalah','Problem statement'],g:['Masalah utama, bukti ia wujud, kesannya, dan jurang yang belum dikaji.','The main problem, evidence it exists, its impact, and the gap not yet studied.']},
+  {h:['Objektif kajian','Research objectives'],g:['3 hingga 4 objektif, bermula dengan kata kerja seperti mengenal pasti, menganalisis, menilai.','3 to 4 objectives, starting with verbs such as identify, analyse, evaluate.']},
+  {h:['Persoalan kajian','Research questions'],g:['Satu soalan untuk setiap objektif.','One question for each objective.']},
+  {h:['Kepentingan kajian','Significance of the study'],g:['Siapa yang mendapat manfaat dan bagaimana.','Who benefits and how.']}]},
+ {h:['Kajian literatur','Literature review'],g:['Ringkaskan kajian lepas ikut tema dan tunjukkan jurang kajian. Guna Jadual sorotan literatur.','Summarise past studies by theme and show the gap. Use the Literature review table.'],w:[1000,2000]},
+ {h:['Metodologi','Methodology'],w:[600,1200],sub:[
+  {h:['Reka bentuk kajian','Research design'],g:['Kuantitatif, kualitatif atau gabungan, dan sebabnya.','Quantitative, qualitative or mixed, and why.']},
+  {h:['Populasi dan sampel','Population and sample'],g:['Siapa responden, berapa ramai, dan cara mereka dipilih.','Who the respondents are, how many, and how they are chosen.']},
+  {h:['Instrumen kajian','Research instrument'],g:['Soal selidik, temu bual atau pemerhatian, dan cara kesahan diuji.','Questionnaire, interview or observation, and how validity is checked.']},
+  {h:['Kaedah analisis data','Data analysis'],g:['Contohnya statistik deskriptif dengan SPSS, atau analisis tematik.','For example descriptive statistics in SPSS, or thematic analysis.']}]},
+ {h:['Jadual kerja','Timeline'],g:['Senaraikan aktiviti dan minggu atau bulan ia akan dibuat. Tekan Jadual di bar atas.','List each activity and the week or month it will happen. Tap Table in the top bar.'],w:[30,200]},
+ {h:['Jangkaan hasil','Expected outcomes'],g:['Apa yang anda jangka akan ditemui, dan sumbangan kajian.','What you expect to find, and the study\'s contribution.'],w:[150,300]}]},
+litrev:{n:['Kajian literatur','Literature review'],d:['Ikut tema, jurang kajian, kesimpulan','By theme, research gap, conclusion'],s:[
+ {h:['Pengenalan','Introduction'],g:['Skop sorotan: topik, tempoh tahun, dan cara sumber dicari.','Scope of the review: topic, years covered, and how sources were found.'],w:[150,300]},
+ {h:['Tema pertama','First theme'],g:['Bandingkan beberapa kajian dalam tema ini: persamaan, perbezaan dan sebabnya.','Compare several studies on this theme: similarities, differences and why.'],w:[300,600]},
+ {h:['Tema kedua','Second theme'],g:['Bandingkan beberapa kajian dalam tema ini: persamaan, perbezaan dan sebabnya.','Compare several studies on this theme: similarities, differences and why.'],w:[300,600]},
+ {h:['Tema ketiga','Third theme'],g:['Bandingkan beberapa kajian dalam tema ini: persamaan, perbezaan dan sebabnya.','Compare several studies on this theme: similarities, differences and why.'],w:[300,600]},
+ {h:['Jurang kajian','Research gap'],g:['Apa yang masih belum dikaji atau tidak konsisten dalam kajian lepas.','What is still unstudied or inconsistent in past research.'],w:[150,300]},
+ {h:['Kesimpulan','Conclusion'],g:['Rumuskan apa yang diketahui dan apa yang perlu dikaji seterusnya.','Sum up what is known and what needs studying next.'],w:[100,250]}]},
+tesis:{n:['Tesis 5 bab','5-chapter thesis'],d:['Bab 1 hingga Bab 5, dengan subtopik','Chapters 1 to 5, with subsections'],s:[
+ {h:['Bab 1: Pengenalan','Chapter 1: Introduction'],w:[2000,4000],sub:[
+  {h:['Latar belakang kajian','Background of the study'],g:['Konteks topik dan mengapa ia penting sekarang.','The context of the topic and why it matters now.']},
+  {h:['Pernyataan masalah','Problem statement'],g:['Masalah utama, bukti ia wujud, kesannya, dan jurang yang belum dikaji.','The main problem, evidence it exists, its impact, and the gap not yet studied.']},
+  {h:['Objektif kajian','Research objectives'],g:['3 hingga 4 objektif, bermula dengan kata kerja seperti mengenal pasti, menganalisis, menilai.','3 to 4 objectives, starting with verbs such as identify, analyse, evaluate.']},
+  {h:['Persoalan kajian','Research questions'],g:['Satu soalan untuk setiap objektif.','One question for each objective.']},
+  {h:['Kepentingan kajian','Significance of the study'],g:['Siapa yang mendapat manfaat dan bagaimana.','Who benefits and how.']},
+  {h:['Skop dan batasan kajian','Scope and limitations'],g:['Apa yang dikaji dan tidak dikaji, serta batasannya.','What is and is not covered, and the limitations.']}]},
+ {h:['Bab 2: Kajian literatur','Chapter 2: Literature review'],g:['Susun ikut tema atau pemboleh ubah. Bandingkan kajian lepas, terangkan teori, dan akhiri dengan jurang kajian serta kerangka konsep.','Organise by theme or variable. Compare past studies, explain the theory, and end with the gap and conceptual framework.'],w:[4000,8000]},
+ {h:['Bab 3: Metodologi kajian','Chapter 3: Research methodology'],w:[2000,4000],sub:[
+  {h:['Reka bentuk kajian','Research design'],g:['Kuantitatif, kualitatif atau gabungan, dan sebabnya.','Quantitative, qualitative or mixed, and why.']},
+  {h:['Populasi dan sampel','Population and sample'],g:['Siapa responden, berapa ramai, dan cara mereka dipilih.','Who the respondents are, how many, and how they were chosen.']},
+  {h:['Instrumen kajian','Research instrument'],g:['Soal selidik, temu bual atau pemerhatian, serta kesahan dan kebolehpercayaan.','Questionnaire, interview or observation, plus validity and reliability.']},
+  {h:['Kaedah analisis data','Data analysis'],g:['Contohnya statistik deskriptif dengan SPSS, atau analisis tematik.','For example descriptive statistics in SPSS, or thematic analysis.']}]},
+ {h:['Bab 4: Dapatan kajian','Chapter 4: Findings'],g:['Bentangkan dapatan ikut objektif atau persoalan kajian, dengan jadual dan rajah berlabel.','Present findings by objective or research question, with labelled tables and figures.'],w:[3000,6000]},
+ {h:['Bab 5: Perbincangan, cadangan dan kesimpulan','Chapter 5: Discussion, recommendations and conclusion'],g:['Bincangkan dapatan berbanding kajian lepas, nyatakan implikasi, cadangan kajian akan datang, dan kesimpulan.','Discuss findings against past studies, state implications, future research and the conclusion.'],w:[2000,4000]}]}};
 const LI=()=>lang==='en'?1:0;
-function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p class="sub">${T('Nama · No. matrik · Kursus')}</p><div class="toc" contenteditable="false"></div>`;
- t.h[L].forEach((x,i)=>{h+=`<h2>${i+1} ${esc(x)}</h2><p><br></p>`;(t.sub?.[L]?.[i]||[]).forEach((s,j)=>{h+=`<h3>${i+1}.${j+1} ${esc(s)}</h3><p><br></p>`})});return h}
+function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p class="sub">${T('Nama · No. matrik · Kursus')}</p><div class="toc" contenteditable="false"></div>`;let n=0;
+ const para=g=>g?`<p class="hint" data-hint="${esc(g[L])}"><br></p>`:'<p><br></p>';
+ t.s.forEach(sec=>{const num=sec.nonum?'':`${++n} `;h+=`<h2${sec.w?` data-w="${sec.w[0]}-${sec.w[1]}"`:''}>${num}${esc(sec.h[L])}</h2>`;
+  if(sec.sub){(sec.g?h+=para(sec.g):0);sec.sub.forEach((s,j)=>{h+=`<h3>${n}.${j+1} ${esc(s.h[L])}</h3>${para(s.g)}`})}else h+=para(sec.g)});return h}
 
 /* ---------- state ---------- */
 const ed=$('#ed');let started=false;
@@ -64,7 +135,7 @@ function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title
 function save(){doc.html=ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
-ed.addEventListener('input',()=>{dirty();refresh()});
+ed.addEventListener('input',()=>{ed.querySelectorAll('p.hint').forEach(p=>{if(p.textContent.trim()||p.querySelector('img,table,span.cite'))p.classList.remove('hint')});dirty();refresh()});
 $('#docTitle').addEventListener('input',dirty);
 
 /* ---------- docs list ---------- */
@@ -100,7 +171,7 @@ function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa
 $('#newDoc').onclick=()=>newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);
 $('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save()};
 $('#delDoc').onclick=()=>confirmBox(T('Padam “{t}”? Tindakan ini tidak boleh dibuat asal.',{t:doc.title}),T('Padam'),()=>{const g=LS.get(DK+'.gone',[]);if(!g.includes(doc.id)){g.push(doc.id);LS.set(DK+'.gone',g.slice(-500))}window.AM_ACC?.remove?.(doc.id);docs=docs.filter(d=>d!==doc);if(!docs.length)docs=[sampleDoc()];load(docs[0]);save()});
-$('#tplBtn').onclick=()=>modal(`<h3>${T('Pilih templat')}</h3><p class="pnote">${T('Templat dibuka sebagai dokumen baharu.')}</p><div class="f"><label for="tTitle">${T('Tajuk')}</label><input id="tTitle" value="${esc(T('Tajuk tugasan'))}"></div>${Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-k="${k}"><b>${t.n[LI()]}</b><span class="pnote">${t.d[LI()]}</span></button>`).join('')}<button class="sbtn" id="tC">${T('Tutup')}</button>`,b=>{b.querySelectorAll('.tpl').forEach(x=>x.onclick=()=>{const ti=b.querySelector('#tTitle').value.trim()||T('Tajuk tugasan');closeModal();newDoc(ti,tplHtml(x.dataset.k,ti))});b.querySelector('#tC').onclick=closeModal});
+$('#tplBtn').onclick=()=>modal(`<h3>${T('Pilih templat')}</h3><p class="pnote">${T('Templat dibuka sebagai dokumen baharu, dengan panduan kelabu di bawah setiap tajuk. Panduan hilang bila anda mula menaip.')}</p><div class="f"><label for="tTitle">${T('Tajuk')}</label><input id="tTitle" value="${esc(T('Tajuk tugasan'))}"></div>${Object.entries(TPL).map(([k,t])=>`<button class="tpl" data-k="${k}"><b>${t.n[LI()]}</b><span class="pnote">${t.d[LI()]}</span></button>`).join('')}<button class="sbtn" id="tC">${T('Tutup')}</button>`,b=>{b.querySelectorAll('.tpl').forEach(x=>x.onclick=()=>{const ti=b.querySelector('#tTitle').value.trim()||T('Tajuk tugasan');closeModal();newDoc(ti,tplHtml(x.dataset.k,ti))});b.querySelector('#tC').onclick=closeModal});
 
 /* ---------- selection + toolbar ---------- */
 let savedRange=null;
@@ -350,7 +421,7 @@ async function exportDocx(){
  if(!window.docx)await loadScript(V+'index.iife.js');
  if(!window.docxMath)await loadScript(V+'math.iife.js');
  if(!window.docxHtml)await loadScript(V+'html.iife.js');
- const c=$('#page').cloneNode(true);c.querySelector('#demoNote')?.remove();c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
+ const c=$('#page').cloneNode(true);c.querySelectorAll('#demoNote,#selHint,.selhint').forEach(n=>n.remove());c.querySelectorAll('[data-hint]').forEach(n=>{n.removeAttribute('data-hint');n.classList.remove('hint')});c.querySelectorAll('.flash,.amflash').forEach(n=>n.classList.remove('flash','amflash'));c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
  const lh=doc.thesis?2:1.5;
  const css=`body{font-family:"Times New Roman";font-size:12pt}h1{font-size:18pt;font-weight:bold;text-align:center;color:#000}h2{font-size:14pt;font-weight:bold;color:#000}h3{font-size:12pt;font-weight:bold;font-style:italic;color:#000}p,li{text-align:justify;line-height:${lh};margin:0 0 8pt}h1{margin:0 0 4pt}h2{margin:16pt 0 6pt}h3{margin:12pt 0 4pt}.toc{margin:6pt 0 12pt}.sub,.cap{text-align:center}.capn{font-weight:bold}.cite{color:#000}#biblio p{text-align:left;margin-left:0.5in;text-indent:-0.5in}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}.toc{border:1px dashed #999;padding:6px}`;
  const children=docxHtml.htmlToContent(c.innerHTML,{stylesheet:css,maxImageWidth:doc.thesis?560:600});
@@ -360,7 +431,7 @@ async function exportDocx(){
  const blob=await D.Packer.toBlob(d);
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=((doc.title||T('tugasan')).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'AssignMate')+'.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
  toast(T('Fail Word (.docx) dimuat turun ✓'))}
-function exportHtml(){const c=$('#page').cloneNode(true);c.querySelector('#demoNote')?.remove();c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const m=doc.thesis?'2.5cm 2.5cm 2.5cm 4cm':'2.5cm';
+function exportHtml(){const c=$('#page').cloneNode(true);c.querySelectorAll('#demoNote,#selHint,.selhint').forEach(n=>n.remove());c.querySelectorAll('[data-hint]').forEach(n=>{n.removeAttribute('data-hint');n.classList.remove('hint')});c.querySelectorAll('.flash,.amflash').forEach(n=>n.classList.remove('flash','amflash'));c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const m=doc.thesis?'2.5cm 2.5cm 2.5cm 4cm':'2.5cm';
  return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(doc.title)}</title><style>@page{margin:${m}}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:${doc.thesis?2:1.5}}h1{font-size:18pt;text-align:center}h2{font-size:14pt}h3{font-size:12pt;font-style:italic}p{text-align:justify;margin:0 0 8pt}.cap{text-align:center}.sub{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt}img{max-width:100%}#biblio p{margin-left:2em;text-indent:-2em}.toc{border:1px dashed #bbb;padding:8pt}</style></head><body>${c.innerHTML}</body></html>`}
 $$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;$('#expMenu').hidden=true;if(window.AM_ACC?.isTrial?.()){AM_ACC.upsell();return}
  if(k==='ppt'){showTab('slide');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools');return}
@@ -540,7 +611,12 @@ function wireCopy(id,build,empty){$(id).onclick=async()=>{const v=build();if(!v)
 function ideaRefresh(){const s=caretSection(),secs=docSections().filter(x=>x.h);
  $('#idBrief').value=doc.brief||'';
  $('#idPos').innerHTML=s?`${T('Anda sedang di bahagian:')} <b>${esc(s.h||T('(tiada tajuk)'))}</b> · ${T('{n} perkataan',{n:wc(s)})}`:T('Tekan di dalam dokumen dahulu.');
- $('#idStat').innerHTML=secs.length?secs.map(x=>{const n=wc(x),tag=n<60?`<span class="tag warn">${T('pendek')}</span>`:'';return`<div class="istat${x.lvl===3?' sub3':''}"><span>${esc(x.h)}</span><span>${n} ${tag}</span></div>`}).join(''):`<p class="pnote">${T('Tiada tajuk lagi. Guna Tajuk 1 / Tajuk 2 untuk setiap bahagian.')}</p>`}
+ const tot=secs.map((x,i)=>{if(x.lvl!==2)return wc(x);let n=wc(x);for(let j=i+1;j<secs.length&&secs[j].lvl===3;j++)n+=wc(secs[j]);return n});
+ const anyW=secs.some(x=>x.el?.dataset.w);
+ $('#idStat').innerHTML=secs.length?(anyW?`<p class="pnote">${T('Sasaran ialah panduan umum. Ikut syarat pensyarah atau universiti anda.')}</p>`:'')+secs.map((x,i)=>{const n=tot[i],w=(x.el?.dataset.w||'').split('-').map(Number);let tag='',tgt='';
+  if(w.length===2&&w[1]){tgt=` / ${w[0]}–${w[1]}`;tag=n<w[0]?`<span class="tag warn">${T('pendek')}</span>`:n>w[1]?`<span class="tag warn">${T('panjang')}</span>`:`<span class="tag ok">✓</span>`}
+  else if(x.lvl!==2||!secs[i+1]||secs[i+1].lvl!==3)tag=n<60?`<span class="tag warn">${T('pendek')}</span>`:'';
+  return`<div class="istat${x.lvl===3?' sub3':''}"><span>${esc(x.h)}</span><span>${n}${tgt} ${tag}</span></div>`}).join(''):`<p class="pnote">${T('Tiada tajuk lagi. Guna Tajuk 1 / Tajuk 2 untuk setiap bahagian.')}</p>`}
 $('#idBrief').addEventListener('input',()=>{doc.brief=$('#idBrief').value;changed()});
 function ideaPrompt(){const s=caretSection(),secs=docSections(),en=$('#idLang').value==='en',md=$('#idMode').value;
  if(!secs.length||!words(docText()).length)return'';
@@ -670,7 +746,7 @@ const HUB=[
  ['💡','Faham topik dengan mudah','Mod Kuliah, siap kuiz',()=>openTool('kuliah')],
  ['🖥️','Jana slide pembentangan','Terus jadi fail PowerPoint',()=>openTool('slide')],
  ['🔤','Semak ejaan & tatabahasa','BM dan English, serta senarai semak sebelum hantar',()=>openTool('proof')],
- ['🗂️','Mula assignment baharu','Templat tugasan, laporan, tesis 5 bab',()=>$('#tplBtn').click()],
+ ['🗂️','Mula assignment baharu','8 templat dengan panduan setiap bahagian',()=>$('#tplBtn').click()],
  ['📤','Muat turun Word','Siap? Eksport untuk dihantar',()=>{$('#expMenu').hidden=false;$('#expBtn').scrollIntoView({block:'nearest'})}]];
 function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">${T('Pilih satu. AssignMate akan bawa anda ke tempat yang betul.')}</p><div class="hub">${HUB.map(([ic,t,d],i)=>`<button type="button" class="hubi" data-h="${i}"><span class="hic">${ic}</span><span><b>${T(t)}</b><small>${T(d)}</small></span></button>`).join('')}</div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="hubTour">${T('Lawatan ringkas')}</button><button class="sbtn" id="hubX">${T('Tutup')}</button></div>`,b=>{
  b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{closeModal();HUB[x.dataset.h][3]()});b.querySelector('#hubX').onclick=closeModal;b.querySelector('#hubTour').onclick=()=>tour(0)})}
@@ -806,7 +882,7 @@ function openWord(){exitFocus();$('#openFile').click()}
 $('#demoOpen').onclick=openWord;$('#demoTpl').onclick=()=>{exitFocus();$('#tplBtn').click()};
 function startChooser(){modal(`<h3>${T('Macam mana nak mula?')}</h3><p class="pnote">${T('Pilih satu. Anda boleh tukar bila-bila masa.')}</p><div class="hub" style="grid-template-columns:1fr">
  <button type="button" class="hubi big" id="scOpen"><span class="hic">📂</span><span><b>${T('Buka assignment saya')}</b><small>${T('Muat naik fail Word (.docx) yang dah ditulis, kemudian semak, sitasi dan baiki di sini')}</small></span></button>
- <button type="button" class="hubi big" id="scTpl"><span class="hic">🗂️</span><span><b>${T('Mula assignment baharu')}</b><small>${T('Pilih templat: tugasan, laporan atau tesis 5 bab')}</small></span></button>
+ <button type="button" class="hubi big" id="scTpl"><span class="hic">🗂️</span><span><b>${T('Mula assignment baharu')}</b><small>${T('8 templat: tugasan, esei, laporan, amali, artikel jurnal, proposal FYP, kajian literatur, tesis')}</small></span></button>
  <button type="button" class="hubi big" id="scDemo"><span class="hic">✍️</span><span><b>${T('Cuba dokumen contoh dahulu')}</b><small>${T('Main-main dengan setiap alat tanpa risiko')}</small></span></button></div>
  <p class="pnote" style="margin-top:10px">${T('Tip: anda juga boleh seret fail Word terus ke atas kertas.')}</p>`,b=>{
  b.querySelector('#scOpen').onclick=()=>{closeModal();openWord()};b.querySelector('#scTpl').onclick=()=>{closeModal();$('#tplBtn').click()};b.querySelector('#scDemo').onclick=closeModal})}

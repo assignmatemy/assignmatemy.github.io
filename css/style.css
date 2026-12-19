@@ -461,3 +461,10 @@ details.advopt[open]>summary{margin-bottom:8px}
 .sth .snum{position:absolute;right:5px;top:3px;font-size:8px;opacity:.6;font-family:'Plus Jakarta Sans',sans-serif}
 .sth .tlogo{position:absolute;right:6px;bottom:5px;max-height:12px;max-width:40px}.sth .tlogo.big{top:14px;bottom:auto;max-height:20px}
 .slaion{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#eef0ff;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin-bottom:6px}
+
+/* panduan kelabu dalam templat */
+#ed p.hint{position:relative}
+#ed p.hint::before{content:attr(data-hint);position:absolute;left:0;right:0;top:0;color:#8a90b8;font-style:italic;pointer-events:none;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:.86em;line-height:1.5}
+@media print{#ed p.hint::before{content:none}}
+.tag.ok{background:#d9f5e8;color:#0d6b43}
+@media print{#demoNote,.selbar,.toast{display:none!important}}
