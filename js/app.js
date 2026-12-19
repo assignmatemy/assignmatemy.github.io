@@ -795,6 +795,12 @@ addEventListener('dragleave',e=>{if(!isFile(e))return;dragN=Math.max(0,dragN-1);
 addEventListener('drop',e=>{if(!isFile(e)||$('#studio').hidden)return;e.preventDefault();dragN=0;ov.hidden=true;const f=e.dataTransfer.files[0];if(!f)return;
  if(!/\.(docx|txt|md)$/i.test(f.name)){toast(T('Hanya fail Word (.docx) atau teks (.txt) boleh dibuka.'));return}
  const dt=new DataTransfer();dt.items.add(f);$('#openFile').files=dt.files;$('#openFile').dispatchEvent(new Event('change'))});
+
+/* tip sorot ayat: tunjuk sehingga pengguna guna bar sorot atau tutup */
+function selHintShow(){$('#selHint').hidden=!!LS.get('am.selused',0)}
+$('#selHintX').onclick=()=>{LS.set('am.selused',1);selHintShow()};
+selBar.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{if(!LS.get('am.selused',0)){LS.set('am.selused',1);selHintShow()}}));
+selHintShow();
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
