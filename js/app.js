@@ -22,7 +22,7 @@ function applyLang(){document.documentElement.lang=lang==='en'?'en':'ms';
  if(started){renderDocs();refresh();showTab(curTab)}window.AM_ACC?.render?.()}
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn')){lang=lang==='en'?'ms':'en';LS.set('am.lang',lang);applyLang();toast(lang==='en'?'Language: English':'Bahasa: Melayu')}});
 
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+let toastT;function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastT);const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),Math.max(3200,m.length*60))}
 function modal(html,bind){$('#modalBox').innerHTML=html;$('#modal').hidden=false;bind&&bind($('#modalBox'))}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
