@@ -321,3 +321,11 @@ details.abs{margin:4px 0 8px;font-size:13px}details.abs summary{cursor:pointer;f
 #p-jur h4{margin:16px 0 8px}
 
 @media (max-width:700px){#ed table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}#ed table>tbody{display:table;width:100%}#ed td,#ed th{min-width:6em;font-size:.9em}#ed td:first-child,#ed th:first-child{min-width:2.5em}}
+
+/* jangan biar halaman bergerak ke tepi di telefon */
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+#ed{overflow-wrap:break-word;word-wrap:break-word;min-width:0}
+#ed img,#ed video,#ed iframe{max-width:100%;height:auto}
+#ed pre{white-space:pre-wrap}
+@media (max-width:700px){#ed table{width:100%!important;height:auto!important}#ed table[style],#ed td[style],#ed th[style]{margin-left:0!important}#ed td,#ed th{width:auto!important}#page{max-width:100%;box-sizing:border-box}}
