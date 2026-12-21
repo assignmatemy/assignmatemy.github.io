@@ -1324,6 +1324,8 @@ document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Ke
  if(!started||!doc||Date.now()-hidAt<15000||!window.AM_ACC?.pull)return;const me=doc,r=await AM_ACC.pull(me.id);if(!r||r.deleted||doc!==me)return;
  if((r.updated||0)>(me.updated||0)+2000){if(!pending){const i=docs.indexOf(me);if(i>=0)docs[i]=r;LS.set(DK,docs);load(r);toast(T('Dokumen dikemas kini dengan versi terbaru dari peranti lain.'))}
   else{const c={...r,id:uid(),title:(r.title||'')+' '+T('(versi peranti lain)'),updated:Date.now()};docs.push(c);LS.set(DK,docs);window.AM_ACC?.push?.(c,true);renderDocs();toast(T('Dokumen ini juga diedit di peranti lain. Versi tersebut disimpan sebagai salinan dalam Dokumen saya.'))}}})}
+{const dt=$('#docTitle');let before='';dt.addEventListener('focus',()=>{before=dt.value;setTimeout(()=>dt.select(),0)});dt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dt.blur()}else if(e.key==='Escape'){dt.value=before;dt.blur()}});
+ dt.addEventListener('blur',()=>{if(!dt.value.trim())dt.value=before||T('Tanpa tajuk');if(dt.value!==before){doc.title=dt.value.trim();dirty();renderDocs();toast(T('Nama dokumen ditukar.'))}})}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}

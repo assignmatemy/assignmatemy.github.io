@@ -110,7 +110,8 @@ body.in-studio{background:var(--bg)}
 .top{display:flex;align-items:center;gap:10px;padding:0 14px;height:60px;background:var(--deep);color:#fff;position:sticky;top:0;z-index:20}
 .top .brand{font-size:17px;flex:none}
 .top .logo{width:30px;height:30px;font-size:14px}
-#docTitle{border:1px solid transparent;background:#ffffff14;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:16px;flex:1;min-width:80px;max-width:420px}
+.dtwrap{position:relative;flex:1;min-width:80px;max-width:420px;display:flex;align-items:center;cursor:text}.dtwrap .dtpen{position:absolute;left:11px;opacity:.6;pointer-events:none}
+#docTitle{border:1px solid transparent;background:#ffffff14;color:#fff;padding:8px 12px 8px 34px;border-radius:10px;font-weight:700;font-size:16px;width:100%;min-width:0;text-overflow:ellipsis}#docTitle:hover{border-color:#ffffff40}
 #docTitle:focus{border-color:var(--sun);outline:none}
 #saved{font-size:13px;color:var(--mint);flex:none;display:flex;align-items:center;gap:6px}
 #saved::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
