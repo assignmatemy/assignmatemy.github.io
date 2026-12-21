@@ -634,3 +634,15 @@ body.in-studio .ichoice button.on{background:light-dark(#eef2ff,#1e2440);color:v
 body.in-studio .bnav{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px #0000002a}
 body.in-studio .bnav button{color:var(--ink)}
 body.in-studio .bnav button.on{background:var(--blue);color:#fff}
+/* panel Alat & Dokumen: lebih padat, kurang sesak */
+body.in-studio .panel .sbtn,body.in-studio .side .sbtn{font-size:13.5px;min-height:38px;padding:0 12px}
+body.in-studio .panel .sbtn.sm,body.in-studio .side .sbtn.sm{font-size:13px;min-height:34px;padding:0 10px}
+body.in-studio .panel .pnote,body.in-studio .side .pnote{font-size:12.5px}
+body.in-studio .howto{font-size:13px;padding:10px 12px;line-height:1.5}body.in-studio .howto>b:first-child{font-size:13.5px}
+body.in-studio .panel .f label,body.in-studio .panel label,body.in-studio .idlbl{font-size:13px}
+body.in-studio .panel textarea,body.in-studio .panel select,body.in-studio .panel .inp,body.in-studio .panel input[type=text]{font-size:14px}
+body.in-studio .side h4,body.in-studio .panel h4{font-size:11.5px}
+body.in-studio .dli{font-size:14px}body.in-studio .dli .dgo{padding:8px 4px 8px 12px}body.in-studio .dli small{font-size:12px}
+body.in-studio .ol .olgo{font-size:13.5px;padding:7px 10px}body.in-studio .ol li.l3 .olgo{font-size:12.5px}body.in-studio .ol button{min-height:36px}
+body.in-studio .ichoice button{min-height:56px;padding:8px 10px}body.in-studio .ichoice button b{font-size:13px}body.in-studio .ichoice button span{font-size:17px}
+body.in-studio .side{padding:14px}
