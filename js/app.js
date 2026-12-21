@@ -368,7 +368,7 @@ let sResults=[];
 $('#sMine').onmousedown=e=>e.preventDefault();
 $('#sMine').onclick=()=>{let tx=savedRange&&!savedRange.collapsed?savedRange.toString():'';
  if(!tx.trim()&&savedRange&&ed.contains(savedRange.startContainer)){let n=savedRange.startContainer;while(n&&n.parentNode!==ed&&!(n.nodeType===1&&/^(P|LI|TD)$/.test(n.tagName)))n=n.parentNode;const full=n?.textContent||'';if(full){const pre=(n.nodeType===1?(()=>{const r=document.createRange();r.selectNodeContents(n);r.setEnd(savedRange.startContainer,savedRange.startOffset);return r.toString().length})():0);const parts=full.split(/(?<=[.!?])\s+/);let acc=0;for(const p of parts){if(pre<=acc+p.length+1){tx=p;break}acc+=p.length+1}if(!tx)tx=parts[parts.length-1]}}
- if(!tx.trim()){toast(T('Dalam dokumen, sorot (highlight) ayat anda dengan tetikus atau jari, atau tekan di dalam ayat itu. Kemudian tekan Guna ayat saya.'));return}
+ if(!tx.trim()){toast(T('Dalam dokumen, pilih (select) ayat anda dengan tetikus atau jari, atau tekan di dalam ayat itu. Kemudian tekan Guna ayat saya.'));return}
  const kw=[...new Set(words(tx).map(w=>w.toLowerCase()).filter(w=>w.length>=4&&!STOP.has(w)))].sort((a,b)=>b.length-a.length).slice(0,6);
  $('#sQ').value=kw.join(' ');$('#sForm').requestSubmit()};
 $('#sSort').onchange=()=>{if($('#sQ').value.trim())$('#sForm').requestSubmit()};
@@ -436,7 +436,7 @@ function buildPrompt(){const t=$('#rpIn').value.trim(),tn=$('#rpTone').value,lg=
   $('#rpPrompt').value=`Tulis semula teks berikut dengan ${tone}${ln}. Kekalkan maksud asal, semua nombor, istilah teknikal dan sitasi dalam kurungan tanpa perubahan. Jangan tambah fakta, angka atau sumber baharu. Elakkan frasa klise seperti "dalam era globalisasi ini" atau "memainkan peranan penting". Beri hanya teks yang telah ditulis semula.\n\nTeks:\n${t}`}}
 const AIURL={chatgpt:['https://chatgpt.com/','https://chatgpt.com/?q='],claude:['https://claude.ai/new','https://claude.ai/new?q='],gemini:['https://gemini.google.com/app',''],copilot:['https://copilot.microsoft.com/','']};
 $$('.aibtn').forEach(a=>{a.addEventListener('pointerdown',()=>{buildPrompt();const v=$('#rpPrompt').value,[base,q]=AIURL[a.dataset.ai]||['#',''];a.href=v&&q&&v.length<3500?q+encodeURIComponent(v):base});
- a.addEventListener('click',e=>{buildPrompt();const v=$('#rpPrompt').value;if(!v){e.preventDefault();toast(T('Ambil teks dipilih dahulu'));return}
+ a.addEventListener('click',e=>{buildPrompt();const v=$('#rpPrompt').value;if(!v){e.preventDefault();toast(T('Guna teks dipilih dahulu'));return}
   const [base,q]=AIURL[a.dataset.ai]||['#',''];a.href=q&&v.length<3500?q+encodeURIComponent(v):base;
   try{navigator.clipboard.writeText(v).then(()=>toast(T('Arahan disalin. Tampal (Ctrl+V) di laman AI jika kotak kosong, kemudian hantar.')),()=>{})}catch(x){}})});
 ['rpIn','rpTone','rpLang'].forEach(i=>$('#'+i).addEventListener('input',buildPrompt));$('#rpTone').onchange=buildPrompt;$('#rpLang').onchange=buildPrompt;
@@ -461,7 +461,7 @@ $('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){toast(T('Tamp
  const inT=$('#rpIn').value.trim(),nm=x=>x.replace(/\s+/g,' ').trim();let r=rpRange&&ed.contains(rpRange.startContainer)&&!rpRange.collapsed&&(!inT||nm(rpRange.toString())===nm(inT))?rpRange:null;
  if(!r&&inT)r=findMulti(inT);
  if(!r&&savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer))r=savedRange.cloneRange();
- if(!r){toast(T('Pilih (sorot) ayat dalam dokumen yang nak diganti, kemudian tekan Ganti sekali lagi'));return}
+ if(!r){toast(T('Pilih ayat dalam dokumen yang nak diganti, kemudian tekan Ganti sekali lagi'));return}
  const cmap=citeMap(r.cloneContents()); const s=getSelection();ed.focus();s.removeAllRanges();s.addRange(r);const ps=b.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
  if(ps.length>1)document.execCommand('insertHTML',false,ps.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join(''));else document.execCommand('insertText',false,b);
  relinkCites(cmap);rpRange=null;$('#rpOut').value='';$('#rpIn').value='';buildPrompt();$('#rpCheck').textContent='';changed();toast(T('Teks diganti'))};
@@ -689,7 +689,7 @@ $('#jSim').onclick=()=>{const src=$('#jText').value;if(words(src).length<30){toa
  el.innerHTML=`<div class="kv"><div><b>${res.length} / ${total}</b><span>${T('ayat terlalu sama')}</span></div><div><b>${total?Math.round(res.length/total*100):0}%</b><span>${T('bahagian dokumen')}</span></div></div>`+
   (res.length?res.slice(0,30).map((x,i)=>`<div class="item"><span class="tag">${T('{n}% sama',{n:x.pct})}</span><q>${esc(x.s.slice(0,180))}${x.s.length>180?'…':''}</q><div class="row"><button class="sbtn sm" data-sg2="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-sr2="${i}">${T('Tulis semula')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada ayat yang terlalu sama. Bagus!')}</p>`);
  el.querySelectorAll('[data-sg2]').forEach(b=>b.onclick=()=>{res[b.dataset.sg2].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
- el.querySelectorAll('[data-sr2]').forEach(b=>b.onclick=()=>{const x=res[b.dataset.sr2];rpRange=findRange(x.p,x.s);$('#rpIn').value=x.s;$('#rpTone').value='parafrasa';buildPrompt();showTab('reph');if(!rpRange)toast(T('Pilih ayat itu dalam dokumen dan tekan Ambil teks dipilih sebelum Ganti.'))})};
+ el.querySelectorAll('[data-sr2]').forEach(b=>b.onclick=()=>{const x=res[b.dataset.sr2];rpRange=findRange(x.p,x.s);$('#rpIn').value=x.s;$('#rpTone').value='parafrasa';buildPrompt();showTab('reph');if(!rpRange)toast(T('Pilih ayat itu dalam dokumen dan tekan Guna teks dipilih sebelum Ganti.'))})};
 
 /* tatabahasa English (LanguageTool) */
 function applyExact(p,a,r){const g=findRange(p,a);if(!g)return false;g.deleteContents();g.insertNode(document.createTextNode(r));p.normalize();return true}
@@ -851,7 +851,7 @@ const TOUR=[
 ['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
 ['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
 ['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu, pilih templat (tugasan, laporan, tesis 5 bab) atau buka fail Word yang dah ditulis.'],
-['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: sorot (highlight) ayat dalam dokumen, dan butang Tulis semula, Terangkan, Cari rujukan dan Buang klise akan keluar.'],
+['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, dan butang Tulis semula, Terangkan, Cari rujukan dan Buang klise akan keluar.'],
 ['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.docx) untuk muat turun. Tak pasti nak buat apa? Tekan ? di atas atau ✨ Apa nak buat? untuk menu langkah demi langkah.']];
 function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
  modal(`<div class="tour"><div class="tico">${ic}</div><div class="pnote">${i+1} / ${TOUR.length}</div><h3>${T(h)}</h3><p>${T(d)}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="sbtn" id="tBack">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri" id="tNext">${T(last?'Mula menulis ✍️':'Seterusnya →')}</button></div></div>`,b=>{
@@ -860,15 +860,15 @@ function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
 
 
 /* ---------- mudah untuk pengguna baharu: penerangan tab, menu "Apa nak buat?", bar teks dipilih ---------- */
-const TABDESC={refs:'Senarai sumber anda. Tekan Sitasi untuk letak (Pengarang, Tahun) dalam ayat.',search:'Cari jurnal dan buku untuk topik atau ayat anda, kemudian tambah ke senarai rujukan.',jur:'Muat naik PDF jurnal untuk diringkaskan oleh AI, atau semak ayat anda terlalu sama dengan jurnal.',idea:'Buntu? Dapatkan idea dan rangka untuk bahagian yang anda sedang tulis.',kuliah:'Tak faham sesuatu topik? AI terangkan dalam bahasa paling mudah, siap kuiz.',slide:'Tukar assignment anda jadi slide PowerPoint untuk pembentangan.',ai:'Skor 0 hingga 100: berapa banyak tulisan anda nampak macam ditulis AI. Rendah = bagus.',nat:'Buang frasa klise secara automatik, contohnya "Dalam era globalisasi ini".',reph:'Tulis semula ayat dengan AI percuma: sorot ayat, tekan AI, tampal jawapan, ganti.',sug:'Cadangan untuk ayat panjang, frasa berjela, bahasa tak formal dan ayat pasif.'};
+const TABDESC={refs:'Senarai sumber anda. Tekan Sitasi untuk letak (Pengarang, Tahun) dalam ayat.',search:'Cari jurnal dan buku untuk topik atau ayat anda, kemudian tambah ke senarai rujukan.',jur:'Muat naik PDF jurnal untuk diringkaskan oleh AI, atau semak ayat anda terlalu sama dengan jurnal.',idea:'Buntu? Dapatkan idea dan rangka untuk bahagian yang anda sedang tulis.',kuliah:'Tak faham sesuatu topik? AI terangkan dalam bahasa paling mudah, siap kuiz.',slide:'Tukar assignment anda jadi slide PowerPoint untuk pembentangan.',ai:'Skor 0 hingga 100: berapa banyak tulisan anda nampak macam ditulis AI. Rendah = bagus.',nat:'Buang frasa klise secara automatik, contohnya "Dalam era globalisasi ini".',reph:'Tulis semula ayat dengan AI percuma: pilih ayat, tekan AI, tampal jawapan, ganti.',sug:'Cadangan untuk ayat panjang, frasa berjela, bahasa tak formal dan ayat pasif.'};
 function openTool(t){exitFocus();showTab(t);if(innerWidth<1101){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
 const _st=showTab;showTab=function(t){_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
  ['📂','Buka assignment saya (Word)','Muat naik fail .docx dan baiki di sini',()=>openWord()],
- ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();toast(T('Sorot ayat dalam dokumen, kemudian tekan 📌 Sitasi pada bar yang keluar.'))}],
+ ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();toast(T('Pilih ayat dalam dokumen, kemudian tekan 📌 Sitasi pada bar yang keluar.'))}],
  ['🔎','Cari jurnal atau buku','Cari sumber untuk topik anda',()=>{openTool('search');setTimeout(()=>$('#sQ').focus(),200)}],
- ['✏️','Natural writing','Tulis semula ayat supaya natural, dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Sorot ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
+ ['✏️','Natural writing','Tulis semula ayat supaya natural, dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Pilih ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
  ['🧹','Buang frasa klise','Buat tulisan lebih natural',()=>openTool('nat')],
  ['📊','Semak skor gaya AI','Tengok bahagian yang nampak macam AI',()=>openTool('ai')],
  ['📄','Ringkas jurnal PDF','Muat naik PDF, dapat ringkasan',()=>openTool('jur')],
@@ -951,7 +951,7 @@ const TSTEPS=()=>{const mob=innerWidth<1101,simple=document.body.classList.conta
  {ic:'👋',h:'Selamat datang ke AssignMate',d:'Lawatan 1 minit ini tunjuk setiap bahagian app. Tekan Seterusnya untuk mula.'},
  {t:'#page',h:'Ini kertas anda',d:'Tekan mana-mana ayat untuk mula menaip. Teks contoh ini boleh dipadam. Semua kerja disimpan sendiri.'},
  {t:'#tb',h:'Bar format',d:'Tajuk, tebal, senarai, jadual, gambar dan kapsyen. Sama macam Microsoft Word.'},
- {t:'#selBar',demo:true,h:'Tip paling penting: sorot ayat',d:'Bila anda sorot (highlight) ayat dalam dokumen, bar ini keluar. Tekan Tulis semula, Terangkan, Cari rujukan atau Buang klise.'},
+ {t:'#selBar',demo:true,h:'Tip paling penting: pilih ayat',d:'Bila anda pilih (select) ayat dalam dokumen, bar ini keluar. Tekan Tulis semula, Terangkan, Cari rujukan atau Buang klise.'},
  mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:simple?'Semua alat ada di sini. Mod Mudah tunjuk alat utama sahaja. Alat lain ada dalam + Lagi alat.':'Semua alat ada di sini. Leret atau tekan anak panah untuk lihat semua tab.'},
  mob?{t:'#bnTools',h:'Rujukan & sitasi',d:'Dalam Alat → Rujukan: tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'}:{t:'#refList',h:'Rujukan & sitasi',d:'Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan di sini. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'},
  {t:mob?'#helpBtn':'#hubBtn',h:'Tak tahu nak buat apa?',d:mob?'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.':'Tekan butang ini untuk menu langkah demi langkah dalam bahasa mudah. App akan bawa anda ke tempat yang betul.'},
@@ -982,7 +982,7 @@ tour=function(i=0){$('#panel').classList.remove('tcol');const S=TSTEPS();i=Math.
 /* ---------- proses dipendekkan ---------- */
 let lastAi=0;$$('.aibtn').forEach(a=>a.addEventListener('click',()=>{lastAi=Date.now()}));
 $('#rpPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}t=(t||'').trim();$('#rpPaste').classList.remove('pulse');
- if(!$('#rpIn').value.trim()){toast(T('Sorot ayat dalam dokumen dahulu (langkah 1).'));return}
+ if(!$('#rpIn').value.trim()){toast(T('Pilih ayat dalam dokumen dahulu (langkah 1).'));return}
  if(!t){$('#rpManual').open=true;$('#rpOut').focus();toast(T('Tak dapat baca jawapan yang disalin. Tampal dalam kotak (tekan lama → Tampal), kemudian tekan Ganti dalam dokumen.'));return}
  const pr=$('#rpPrompt').value.trim();if(pr&&(t===pr||t.slice(0,60)===pr.slice(0,60))){toast(T('Yang disalin masih arahan, bukan jawapan AI. Di laman AI, tekan butang salin pada jawapannya dahulu.'));return}
  if(t===$('#rpIn').value.trim()){toast(T('Yang disalin sama dengan ayat asal. Salin jawapan AI dahulu.'));return}
@@ -991,8 +991,8 @@ $('#rpPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readTex
  $('#rpApply').click()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!lastAi||Date.now()-lastAi>20*60e3)return;if(!$('#rpIn').value.trim()||$('#rpOut').value.trim())return;
  openTool('reph');$('#rpPaste').classList.add('pulse');setTimeout(()=>$('#rpPaste').scrollIntoView({block:'center',behavior:'smooth'}),200);toast(T('Dah salin jawapan AI? Tekan 📋 Tampal & Ganti.'))});
-/* sitasi terus dari bar sorot */
-function pickRef(atRange){if(!doc.refs.length){modal(`<h3>${T('Belum ada rujukan')}</h3><p class="pnote">${T('Tambah rujukan dahulu, kemudian sorot ayat dan tekan Sitasi semula.')}</p><div class="row" style="margin-top:10px"><button class="sbtn pri" id="prAdd">${T('+ Tambah rujukan')}</button><button class="sbtn" id="prX">${T('Tutup')}</button></div>`,b=>{b.querySelector('#prX').onclick=closeModal;b.querySelector('#prAdd').onclick=()=>{closeModal();addRefMenu()}});return}
+/* sitasi terus dari bar pilihan */
+function pickRef(atRange){if(!doc.refs.length){modal(`<h3>${T('Belum ada rujukan')}</h3><p class="pnote">${T('Tambah rujukan dahulu, kemudian pilih ayat dan tekan Sitasi semula.')}</p><div class="row" style="margin-top:10px"><button class="sbtn pri" id="prAdd">${T('+ Tambah rujukan')}</button><button class="sbtn" id="prX">${T('Tutup')}</button></div>`,b=>{b.querySelector('#prX').onclick=closeModal;b.querySelector('#prAdd').onclick=()=>{closeModal();addRefMenu()}});return}
  const st=$('#citeStyle').value;
  modal(`<h3>${T('Pilih sumber untuk disitasi')}</h3>${doc.refs.length>6?`<input class="inp" id="prQ" placeholder="${T('Cari nama atau tajuk…')}" style="width:100%;margin:6px 0 8px">`:''}<div class="hub" style="grid-template-columns:1fr" id="prL">${doc.refs.map(r=>`<button type="button" class="hubi" data-pr="${esc(r.id)}"><span class="hic">📌</span><span><b>${shortName(r,st)}, ${esc(r.year||T('t.t.'))}</b><small>${esc((r.title||'').slice(0,90))}</small></span></button>`).join('')}</div><button class="sbtn" id="prX" style="margin-top:10px">${T('Batal')}</button>`,b=>{
   b.querySelector('#prX').onclick=closeModal;const q=b.querySelector('#prQ');if(q)q.oninput=()=>{const v=q.value.toLowerCase();b.querySelectorAll('[data-pr]').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(v))};
@@ -1033,7 +1033,7 @@ addEventListener('drop',e=>{if(!isFile(e)||$('#studio').hidden)return;e.preventD
  if(!/\.(docx|txt|md)$/i.test(f.name)){toast(T('Hanya fail Word (.docx) atau teks (.txt) boleh dibuka.'));return}
  const dt=new DataTransfer();dt.items.add(f);$('#openFile').files=dt.files;$('#openFile').dispatchEvent(new Event('change'))});
 
-/* tip sorot ayat: tunjuk sehingga pengguna guna bar sorot atau tutup */
+/* tip pilih ayat: tunjuk sehingga pengguna guna bar pilihan atau tutup */
 function selHintShow(){$('#selHint').hidden=!!LS.get('am.selused',0)||!!doc?.demo}
 $('#selHintX').onclick=()=>{LS.set('am.selused',1);selHintShow()};
 selBar.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{if(!LS.get('am.selused',0)){LS.set('am.selused',1);selHintShow()}}));
@@ -1099,7 +1099,7 @@ $('#prRun').onclick=async()=>{const btn=$('#prRun');btn.disabled=true;btn.textCo
 $('#prAi').onmousedown=e=>e.preventDefault();
 $('#prAi').onclick=()=>{let tx='',r=null;if(savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer)){tx=savedRange.toString();r=savedRange.cloneRange()}
  else{const s=caretSection();if(s)tx=s.items.filter(i=>i.k==='p'||i.k==='li').map(i=>i.t).join('\n\n')}
- if(!tx.trim()){toast(T('Sorot bahagian dalam dokumen dahulu, atau tekan di dalam satu bahagian.'));return}
+ if(!tx.trim()){toast(T('Pilih bahagian dalam dokumen dahulu, atau tekan di dalam satu bahagian.'));return}
  showTab('reph');rpRange=r;$('#rpIn').value=tx;$('#rpTone').value='proof';buildPrompt();toast(T('Sedia. Tekan satu AI (langkah 2), kemudian Tampal & Ganti.'))};
 TABDESC.proof='Semak ejaan, tatabahasa dan tanda baca, serta senarai semak sebelum hantar.';
 
@@ -1317,10 +1317,10 @@ TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, 
 document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.')));
 /* ---------- landing: lihat di dalam studio ---------- */
 {const S=[
- ['sel',['Sorot ayat, terus bertindak','Highlight, then act'],['Sorot mana-mana ayat dalam dokumen dan bar alat terus muncul. Tak perlu cari menu.','Highlight any sentence in your document and a toolbar appears. No menus to hunt through.'],[['Sitasi diletak sebelum noktah, ikut gaya APA','Cite: the citation goes before the full stop, APA style'],['Tulis semula, terjemah atau terangkan ayat tu','Rewrite, translate or explain that sentence'],['Cari rujukan yang menyokong ayat anda','Find sources that support your sentence']]],
+ ['sel',['Pilih ayat, terus bertindak','Select, then act'],['Pilih mana-mana ayat dalam dokumen dan bar alat terus muncul. Tak perlu cari menu.','Select any sentence in your document and a toolbar appears. No menus to hunt through.'],[['Sitasi diletak sebelum noktah, ikut gaya APA','Cite: the citation goes before the full stop, APA style'],['Tulis semula, terjemah atau terangkan ayat tu','Rewrite, translate or explain that sentence'],['Cari rujukan yang menyokong ayat anda','Find sources that support your sentence']]],
  ['refs',['Rujukan & sitasi','References & citations'],['Senarai rujukan dibina sendiri. Tukar gaya sekali, semua sitasi ikut.','Your reference list builds itself. Change the style once and every citation follows.'],[['APA 7, Harvard dan MLA','APA 7, Harvard and MLA'],['Tambah dari DOI, ISBN, carian atau borang','Add from a DOI, ISBN, search or a form'],['"📍 Di mana?" tunjuk tempat setiap sumber dipetik','"📍 Where?" shows where each source is cited']]],
- ['search',['Cari rujukan percuma','Find sources for free'],['Cari jurnal dan buku ikut topik, kemudian tambah dan sitasi dengan satu klik.','Search journals and books by topic, then add and cite them in one tap.'],[['Jurnal dan buku daripada OpenAlex','Journals and books from OpenAlex'],['Butang "Guna ayat saya" untuk cari sumber bagi ayat anda','"Use my writing" finds sources for your own sentence'],['Pautan terus ke Google Scholar','Direct links to Google Scholar']]],
- ['reph',['Natural writing dengan AI percuma','Natural writing with free AI'],['Arahan siap untuk ChatGPT, Claude, Gemini atau Copilot. Jawapan masuk tepat di ayat asal.','Ready-made prompts for ChatGPT, Claude, Gemini or Copilot. The answer lands exactly where the original sentence was.'],[['3 langkah: sorot, hantar ke AI, Tampal & Ganti','3 steps: highlight, send to AI, Paste & Replace'],['Nombor dan sitasi disemak supaya tak berubah','Numbers and citations are checked so they stay the same'],['Terjemah BM ↔ English, ayat atau seluruh dokumen','Translate Malay ↔ English, one sentence or the whole document']]],
+ ['search',['Cari rujukan percuma','Find sources for free'],['Cari jurnal dan buku ikut topik, kemudian tambah dan sitasi dengan satu klik.','Search journals and books by topic, then add and cite them in one tap.'],[['Jurnal dan buku daripada OpenAlex','Journals and books from OpenAlex'],['Butang "Guna teks dipilih" untuk cari sumber bagi ayat anda','"Use selection" finds sources for your own sentence'],['Pautan terus ke Google Scholar','Direct links to Google Scholar']]],
+ ['reph',['Natural writing dengan AI percuma','Natural writing with free AI'],['Arahan siap untuk ChatGPT, Claude, Gemini atau Copilot. Jawapan masuk tepat di ayat asal.','Ready-made prompts for ChatGPT, Claude, Gemini or Copilot. The answer lands exactly where the original sentence was.'],[['3 langkah: pilih, hantar ke AI, Tampal & Ganti','3 steps: select, send to AI, Paste & Replace'],['Nombor dan sitasi disemak supaya tak berubah','Numbers and citations are checked so they stay the same'],['Terjemah BM ↔ English, ayat atau seluruh dokumen','Translate Malay ↔ English, one sentence or the whole document']]],
  ['proof',['Semak ejaan & tatabahasa','Spelling & grammar check'],['Satu tekan untuk semak seluruh dokumen dalam BM dan English.','One tap checks the whole document in Malay and English.'],[['Kesilapan BM biasa dan tanda baca','Common Malay errors and punctuation'],['Tatabahasa English (British)','English grammar (British)'],['"Betulkan semua" dan senarai semak sebelum hantar','"Fix all" and a before-you-submit checklist']]],
  ['eval',['Nilai sebelum hantar','Evaluate before you submit'],['Deep scan memberi skor kesediaan dan 3 perkara paling penting untuk dibaiki.','A deep scan gives a readiness score and the 3 most important things to fix.'],[['Skor /100 untuk struktur, sitasi dan bahasa','Score out of 100 for structure, citations and language'],['Butang terus ke bahagian yang perlu dibaiki','Buttons that take you straight to what needs fixing'],['Penilaian ikut rubrik pensyarah dengan AI','Rubric-based evaluation with AI']]],
  ['ai',['Pemeriksa gaya AI','AI-style checker'],['Skor 0–100 menunjukkan sejauh mana tulisan anda berbunyi seperti dijana AI.','A 0–100 score shows how much your writing sounds AI-generated.'],[['Frasa robotik diserlah terus dalam dokumen','Robotic phrases are highlighted in the document'],['Senarai perenggan paling bermasalah','A list of the paragraphs that need the most work'],['Buang klise dengan satu klik','Remove clichés in one tap']]],
