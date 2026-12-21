@@ -24,7 +24,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=105">
+<link rel="stylesheet" href="css/style.css?v=106">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -170,20 +170,12 @@
 
 <div class="trialbar" id="trialBar" hidden></div>
 
-<div class="tbw"><div class="tb" id="tb">
-  <button data-cmd="undo" title="Buat asal">↺</button><button data-cmd="redo" title="Buat semula">↻</button><span class="sep"></span>
-  <select id="fmtBlock" title="Gaya"><option value="p">Normal</option><option value="h1">Tajuk utama</option><option value="h2">Tajuk 1</option><option value="h3">Tajuk 2</option></select>
-  <select id="fontName" class="adv" title="Fon"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Cambria</option></select>
-  <select id="fontSize" title="Saiz"><option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option></select><span class="sep"></span>
-  <button data-cmd="bold" title="Tebal"><b>B</b></button><button data-cmd="italic" title="Condong"><i>I</i></button><button data-cmd="underline" title="Garis bawah"><u>U</u></button><button class="adv" data-cmd="strikeThrough" title="Garis tengah"><s>S</s></button><button class="adv" data-cmd="superscript" title="Superskrip">x²</button><button class="adv" data-cmd="subscript" title="Subskrip">x₂</button>
-  <label class="ib adv" title="Warna teks">A<input type="color" id="fore" value="#000000"></label><label class="ib adv" title="Serlah">▮<input type="color" id="back" value="#ffcf3d"></label><span class="sep"></span>
-  <button class="adv" data-cmd="justifyLeft" title="Kiri">⇤</button><button data-cmd="justifyCenter" title="Tengah">≡</button><button class="adv" data-cmd="justifyRight" title="Kanan">⇥</button><button data-cmd="justifyFull" title="Justifikasi">☰</button>
-  <button data-cmd="insertUnorderedList" title="Senarai">•</button><button data-cmd="insertOrderedList" title="Senarai bernombor">1.</button><button class="adv" data-cmd="outdent" title="Kurang inden">⇠</button><button class="adv" data-cmd="indent" title="Tambah inden">⇢</button><span class="sep"></span>
-  <button id="insTable" title="Jadual">Jadual</button>
-  <label class="ib" title="Gambar">Gambar<input type="file" id="insImg" accept="image/*" hidden></label>
-  <button id="insCap" title="Kapsyen">Kapsyen</button>
-  <button id="insToc" title="Jadual kandungan">Kandungan</button>
-  <button id="thesisBtn" title="Margin, jarak baris, pemisah halaman, nombor halaman">Susun atur</button><button id="frBtn" title="Cari & ganti (Ctrl+F)">Cari & ganti</button>
+<div class="tbw"><div class="rtabs" id="rtabs" role="tablist"><button type="button" data-rb="home" class="on">Utama</button><button type="button" data-rb="ins">Sisip</button><button type="button" data-rb="lay">Susun atur</button></div><div class="tb" id="tb">
+  <div class="rg" data-rg="home"><button data-cmd="undo" title="Buat asal">↺</button><button data-cmd="redo" title="Buat semula">↻</button><span class="sep"></span><select id="fmtBlock" title="Gaya"><option value="p">Normal</option><option value="h1">Tajuk utama</option><option value="h2">Tajuk 1</option><option value="h3">Tajuk 2</option></select><select id="fontName" title="Fon"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Georgia</option><option>Cambria</option></select><select id="fontSize" title="Saiz"><option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option></select><span class="sep"></span><button data-cmd="bold" title="Tebal"><b>B</b></button><button data-cmd="italic" title="Condong"><i>I</i></button><button data-cmd="underline" title="Garis bawah"><u>U</u></button><button data-cmd="strikeThrough" title="Garis tengah"><s>S</s></button><button data-cmd="superscript" title="Superskrip">x²</button><button data-cmd="subscript" title="Subskrip">x₂</button>
+  <label class="ib" title="Warna teks">A<input type="color" id="fore" value="#000000"></label><label class="ib" title="Serlah">▮<input type="color" id="back" value="#ffcf3d"></label><button data-cmd="removeFormat" title="Buang format">T̸</button><span class="sep"></span><button data-cmd="justifyLeft" title="Kiri">⇤</button><button data-cmd="justifyCenter" title="Tengah">≡</button><button data-cmd="justifyRight" title="Kanan">⇥</button><button data-cmd="justifyFull" title="Justifikasi">☰</button>
+  <button data-cmd="insertUnorderedList" title="Senarai">•</button><button data-cmd="insertOrderedList" title="Senarai bernombor">1.</button><button data-cmd="outdent" title="Kurang inden">⇠</button><button data-cmd="indent" title="Tambah inden">⇢</button><span class="sep"></span><button id="frBtn" title="Cari & ganti (Ctrl+F)">🔍</button></div>
+  <div class="rg" data-rg="ins" hidden><button id="insTable" title="Jadual">▦ Jadual</button><label class="ib" title="Gambar">🖼️ Gambar<input type="file" id="insImg" accept="image/*" hidden></label><button id="insCap" title="Kapsyen">🏷️ Kapsyen</button><button id="insToc" title="Jadual kandungan">📑 Kandungan</button><button id="insCite" title="Sitasi di kursor">📌 Sitasi</button><button id="insPb" title="Pemisah halaman (Ctrl+Enter)">📄 Pemisah halaman</button></div>
+  <div class="rg" data-rg="lay" hidden><button id="lyThesisQ" title="Margin kiri 4 cm, jarak baris 2.0">🎓 Format tesis</button><span class="sep"></span><label class="rl">Margin <select id="rbMg"><option value="biasa">Biasa (2.5 cm)</option><option value="tesis">Tesis (kiri 4 cm)</option><option value="sempit">Sempit (1.27 cm)</option></select></label><label class="rl">Jarak baris <select id="rbLs"><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option></select></label><label class="rl">Selepas perenggan <select id="rbPs"><option value="0">0 pt</option><option value="6">6 pt</option><option value="8">8 pt</option><option value="12">12 pt</option></select></label><label class="rl"><input type="checkbox" id="rbPn"> Nombor halaman</label><span class="sep"></span><button id="thesisBtn" title="Margin, jarak baris, pemisah halaman, nombor halaman">⚙️ Semua tetapan</button></div>
 </div></div>
 
 <div class="grid">
@@ -445,11 +437,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=105"></script>
-<script src="js/config.js?v=105"></script>
+<script src="js/i18n.js?v=106"></script>
+<script src="js/config.js?v=106"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=105"></script>
-<script src="js/stats.js?v=105"></script>
-<script src="js/app.js?v=105"></script>
+<script src="js/account.js?v=106"></script>
+<script src="js/stats.js?v=106"></script>
+<script src="js/app.js?v=106"></script>
 </body>
 </html>

@@ -381,7 +381,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .morebtn{display:none}
 body.simple .morebtn{display:inline-flex;border:2px dashed #c8cdf0!important;background:#fff!important;color:var(--blue)!important}
 body.simple #tabs button.adv:not(.on){display:none}
-body.simple .tb .adv{display:none}
+
 #docBtn{display:none}
 @media(min-width:1101px){
  body.simple #docBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -564,3 +564,14 @@ details.evcat[open]>summary{margin-bottom:6px}
 @media(min-width:701px){.tb{flex-wrap:wrap;overflow:visible;row-gap:2px;justify-content:flex-start}.tb button,.tb label.ib{padding:0 7px}.tb .sep{margin:0 3px}}
 /* telefon: tunjuk ada lagi butang di kanan */
 @media(max-width:700px){.tbw{position:sticky}.tbw::after{content:"";position:absolute;right:13px;top:11px;bottom:1px;width:28px;border-radius:0 16px 16px 0;background:linear-gradient(90deg,transparent,var(--card));pointer-events:none}}
+
+/* ribbon */
+.rtabs{display:flex;gap:2px;padding:0 6px;margin-bottom:-1px;position:relative;z-index:1}
+.rtabs button{border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--mute);padding:8px 14px 9px;border-bottom:3px solid transparent;cursor:pointer;border-radius:10px 10px 0 0}
+.rtabs button.on{color:var(--ink);border-bottom-color:var(--blue);background:var(--card)}
+.rtabs button:hover{color:var(--ink)}
+.tb>.rg{display:flex;gap:2px;align-items:center;flex:none}
+.tb>.rg[hidden]{display:none}
+.tb .rl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 6px;white-space:nowrap;flex:none}
+.tb .rl select{min-height:34px;border:0;border-radius:10px;background:var(--bg2);padding:0 6px;font:inherit;font-size:13px}
+@media(min-width:701px){.tb>.rg{flex-wrap:wrap;flex:1 1 auto;row-gap:2px}}

@@ -247,7 +247,7 @@ function addCaption(k){const p=document.createElement('p');p.className='cap';p.d
 $('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
 $('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertNode(d)};
 function lay(d=doc){return{mg:d.mg||(d.thesis?'tesis':'biasa'),ls:+(d.ls||(d.thesis?2:1.5)),ps:d.ps??8,pn:d.pn!==false}}
-function applyLayout(d=doc){if(!d)return;const L=lay(d),P=$('#page');P.classList.toggle('thesis',L.mg==='tesis');P.classList.toggle('mg-sempit',L.mg==='sempit');P.style.lineHeight=L.ls;P.style.setProperty('--ps',L.ps+'pt');ed.querySelectorAll('.pbr').forEach(x=>x.dataset.l=T('Pemisah halaman'))}
+function applyLayout(d=doc){if(!d)return;const L=lay(d),P=$('#page');if($('#rbMg')){$('#rbMg').value=L.mg;$('#rbLs').value=String(L.ls);$('#rbPs').value=String(L.ps);$('#rbPn').checked=L.pn}P.classList.toggle('thesis',L.mg==='tesis');P.classList.toggle('mg-sempit',L.mg==='sempit');P.style.lineHeight=L.ls;P.style.setProperty('--ps',L.ps+'pt');ed.querySelectorAll('.pbr').forEach(x=>x.dataset.l=T('Pemisah halaman'))}
 const MARG={biasa:[2.5,2.5,2.5,2.5],tesis:[2.5,2.5,2.5,4],sempit:[1.27,1.27,1.27,1.27]};
 function insertPageBreak(){snapDocHist();let r=savedRange&&ed.contains(savedRange.startContainer)?savedRange:null;let blk=r?r.startContainer:null;while(blk&&blk.parentNode!==ed)blk=blk.parentNode;
  const pb=document.createElement('div');pb.className='pbr';pb.contentEditable='false';pb.dataset.l=T('Pemisah halaman');const np=document.createElement('p');np.innerHTML='<br>';
@@ -265,6 +265,13 @@ function layoutModal(){const L=lay(),seg=(k,opts)=>`<div class="seg" data-k="${k
   b.querySelector('#lyThesis').onclick=()=>{doc.mg='tesis';doc.thesis=true;doc.ls=2;applyLayout();dirty();closeModal();toast(T('Format tesis: margin kiri 4 cm, jarak baris 2.0'))};
   b.querySelector('#lyPb').onclick=()=>{closeModal();insertPageBreak()};b.querySelector('#lyClose').onclick=closeModal})}
 $('#thesisBtn').onmousedown=e=>e.preventDefault();$('#thesisBtn').onclick=layoutModal;
+/* ribbon: Utama / Sisip / Susun atur */
+$$('#rtabs [data-rb]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{$$('#rtabs [data-rb]').forEach(x=>x.classList.toggle('on',x===b));$$('#tb [data-rg]').forEach(g=>g.hidden=g.dataset.rg!==b.dataset.rb);$('#tb').scrollLeft=0}});
+[['#rbMg','mg'],['#rbLs','ls'],['#rbPs','ps']].forEach(([id,k])=>$(id).onchange=e=>{let v=e.target.value;v=k==='mg'?v:+v;doc[k]=v;if(k==='mg')doc.thesis=v==='tesis';applyLayout();dirty()});
+$('#rbPn').onchange=e=>{doc.pn=e.target.checked;applyLayout();dirty()};
+$('#lyThesisQ').onmousedown=e=>e.preventDefault();$('#lyThesisQ').onclick=()=>{doc.mg='tesis';doc.thesis=true;doc.ls=2;applyLayout();dirty();toast(T('Format tesis: margin kiri 4 cm, jarak baris 2.0'))};
+$('#insPb').onmousedown=e=>e.preventDefault();$('#insPb').onclick=()=>insertPageBreak();
+$('#insCite').onmousedown=e=>e.preventDefault();$('#insCite').onclick=()=>{const r=savedRange&&ed.contains(savedRange.startContainer)?savedRange.cloneRange():null;if(!r){toast(T('Tekan dalam dokumen di tempat sitasi, kemudian tekan Sitasi.'));return}pickRef(r)};
 ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const s=getSelection();if(s.rangeCount)savedRange=s.getRangeAt(0).cloneRange();insertPageBreak()}});
 function exitFocus(){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');$('#focusBtn').textContent=T('Fokus');toast(T('Mod Fokus ditutup supaya panel boleh dibuka.'))}
 $('#focusBtn').onclick=()=>{document.body.classList.toggle('focus');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus')};
