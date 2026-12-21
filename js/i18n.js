@@ -83,4 +83,5 @@ window.AM_DICT={
 ,"Dah dibaiki ({n})":"Fixed ({n})","Dah dibaiki":"Fixed"
 ,"Tunjuk dalam dokumen":"Show in document","Nak semak ejaan dan tatabahasa English? Guna alat":"Checking spelling and English grammar? Use the","Tekan":"Tap"
 ,"Cadangan untuk ayat panjang, frasa berjela, bahasa tak formal dan ayat pasif.":"Suggestions for long sentences, wordy phrases, informal language and passive voice."
+,"Dikemas kini sendiri bila anda menaip":"Updates by itself as you type"
 };
