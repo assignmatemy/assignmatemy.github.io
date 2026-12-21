@@ -162,7 +162,8 @@ body.in-studio{background:var(--bg)}
 #ed img{max-width:100%;height:auto;display:block;margin:6px auto}
 #ed .cap{text-align:center!important;font-size:11pt}
 #ed .capn{font-weight:bold}
-#ed .cite{color:#2531b8;background:#3346ff14;border-radius:4px;padding:0 2px;cursor:default}
+#ed .cite{color:inherit;background:none;border-radius:3px;padding:0;cursor:default;text-decoration:underline dotted #3346ff66;text-underline-offset:3px;text-decoration-thickness:1px}
+#ed .cite:hover{background:#3346ff14}
 #ed .toc{border:1.5px dashed #b9bfe6;border-radius:8px;padding:10px 14px;margin:10px 0 16px;font-size:11pt}
 #ed .toc b{display:block;margin-bottom:6px}
 #ed .sub{text-align:center;color:#555}
