@@ -24,7 +24,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=88">
+<link rel="stylesheet" href="css/style.css?v=89">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -70,7 +70,7 @@
     <div class="bx b-white"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/></svg><h3>Cari rujukan</h3><p>Cari jurnal dan buku ikut topik, tambah ke senarai dengan satu klik. Ada pautan ke Google Scholar.</p></div>
     <div class="bx b-pink"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 34a16 16 0 0 1 32 0"/><path d="M24 34l8-10"/></svg><h3>Pemeriksa gaya AI</h3><p>Skor 0–100 untuk frasa klise, ritma ayat dan kosa kata, termasuk klise Bahasa Melayu.</p></div>
     <div class="bx b-mint"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 38l6-2 20-20-4-4-20 20zM28 12l4-4 8 8-4 4"/></svg><h3>Buang klise</h3><p>Ringkaskan frasa robotik tanpa internet. Lihat skor sebelum dan selepas. Sitasi dan nombor kekal.</p></div>
-    <div class="bx b-ink"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 18a12 12 0 0 1 22-4M36 30a12 12 0 0 1-22 4"/><path d="M34 8v6h-6M14 40v-6h6"/></svg><h3>Tulis semula dengan AI percuma</h3><p>Arahan siap untuk ChatGPT, Claude, Gemini atau Copilot. Hasilnya disemak semula.</p></div>
+    <div class="bx b-ink"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 18a12 12 0 0 1 22-4M36 30a12 12 0 0 1-22 4"/><path d="M34 8v6h-6M14 40v-6h6"/></svg><h3>Natural writing dengan AI percuma</h3><p>Arahan siap untuk ChatGPT, Claude, Gemini atau Copilot. Hasilnya disemak semula.</p></div>
     <div class="bx b-white"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 12h6M22 12h16M16 24h6M28 24h10M16 36h6M28 36h10"/></svg><h3>Outline &amp; templat</h3><p>Templat tugasan, laporan dan tesis 5 bab. Alih dan tukar nama bab dari panel Outline.</p></div>
     <div class="bx b-sun"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 8a10 10 0 0 0-6 18v6h12v-6a10 10 0 0 0-6-18zM19 38h10"/></svg><h3>Cadangan penulisan</h3><p>Ayat panjang, frasa berjela, bahasa tak formal, ayat pasif dan kebolehbacaan.</p></div>
     <div class="bx b-blue"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 8h20l6 6v26H12z"/><path d="M18 8v10h12V8M18 40V28h14v12"/></svg><h3>Simpan automatik</h3><p>Setiap perubahan disimpan sendiri. Banyak dokumen, satu tempat.</p></div>
@@ -214,7 +214,7 @@
     <div class="tabwrap" id="tabwrap">
       <button class="tabarr l" id="tabL" type="button" aria-label="Tab sebelumnya">‹</button>
       <div class="tabs" id="tabs">
-      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur" class="adv">Ringkas jurnal</button><button data-t="idea" class="adv">Idea seterusnya</button><button data-t="kuliah" class="adv">Terangkan topik</button><button data-t="slide" class="adv">Slide</button><button data-t="ai" class="adv">Semak gaya AI</button><button data-t="reph">Tulis semula</button><button data-t="proof">Semak ejaan</button><button data-t="eval">Nilai</button><button data-t="nat">Buang klise</button><button data-t="data" class="adv">Analisis data</button><button data-t="sug" class="adv">Cadangan ayat</button>
+      <button data-t="refs" class="on">Rujukan</button><button data-t="search">Cari</button><button data-t="jur" class="adv">Ringkas jurnal</button><button data-t="idea" class="adv">Idea seterusnya</button><button data-t="kuliah" class="adv">Terangkan topik</button><button data-t="slide" class="adv">Slide</button><button data-t="ai" class="adv">Semak gaya AI</button><button data-t="reph">Natural writing</button><button data-t="proof">Semak ejaan</button><button data-t="eval">Nilai</button><button data-t="nat">Buang klise</button><button data-t="data" class="adv">Analisis data</button><button data-t="sug" class="adv">Cadangan ayat</button>
       </div>
       <button class="tabarr r" id="tabR" type="button" aria-label="Tab seterusnya">›</button>
     </div>
@@ -427,11 +427,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=88"></script>
-<script src="js/config.js?v=88"></script>
+<script src="js/i18n.js?v=89"></script>
+<script src="js/config.js?v=89"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=88"></script>
-<script src="js/stats.js?v=88"></script>
-<script src="js/app.js?v=88"></script>
+<script src="js/account.js?v=89"></script>
+<script src="js/stats.js?v=89"></script>
+<script src="js/app.js?v=89"></script>
 </body>
 </html>
