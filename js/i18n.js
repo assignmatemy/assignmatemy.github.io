@@ -84,4 +84,6 @@ window.AM_DICT={
 ,"Tunjuk dalam dokumen":"Show in document","Nak semak ejaan dan tatabahasa English? Guna alat":"Checking spelling and English grammar? Use the","Tekan":"Tap"
 ,"Cadangan untuk ayat panjang, frasa berjela, bahasa tak formal dan ayat pasif.":"Suggestions for long sentences, wordy phrases, informal language and passive voice."
 ,"Dikemas kini sendiri bila anda menaip":"Updates by itself as you type"
+,"Langkah pertama: tambah sumber anda":"First step: add your sources","Sitasi hanya boleh dimasukkan selepas sumber ada dalam senarai.":"You can only cite after a source is in the list.","Ambil {n} rujukan dari senarai dalam dokumen":"Take {n} references from the list in your document"
+,"Senarai rujukan dalam dokumen ({n}) belum dimasukkan ke AssignMate. Masukkan supaya sitasi dan gaya rujukan boleh diurus.":"The reference list in your document ({n}) hasn't been added to AssignMate yet. Add it so citations and reference style can be managed."
 };

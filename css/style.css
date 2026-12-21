@@ -547,3 +547,5 @@ details.evcat[open]>summary{margin-bottom:6px}
 ::highlight(amsug){background:#ffd8a8;color:inherit;text-decoration:underline wavy #e8590c}
 ::highlight(amsugok){background:#c3f0d4;color:inherit}
 .sugdh{color:#14703f;margin:16px 0 8px}.item.done{border-left-color:#2fb36b!important;opacity:.92}.tag.ok{background:#dcf5e7!important;color:#14703f!important}
+
+.refempty{background:var(--bg);border:1.5px dashed var(--line);border-radius:14px;padding:14px;margin:6px 0 12px}
