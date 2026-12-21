@@ -713,7 +713,13 @@ function wireAI(cls,build,empty){$$('.'+cls).forEach(a=>{const set=()=>{const v=
 function wireCopy(id,build,empty){$(id).onclick=async()=>{const v=build();if(!v){toast(T(empty));return}try{await navigator.clipboard.writeText(v);toast(T('Arahan disalin.'))}catch(e){toast(T('Pilih dan salin arahan secara manual'))}}}
 
 /* ---------- Insight ---------- */
-function ideaRefresh(){const s=caretSection(),secs=docSections().filter(x=>x.h);
+const REFSEC=/^(\d+(\.\d+)*\s*)?(rujukan|references?|bibliogra|karya yang dipetik|works cited|lampiran|appendi)/i;
+function ideaSec(){const secs=docSections().filter(x=>x.h),v=$('#idSec').value;return secs[+v]||null}
+function ideaRefresh(){const s0=caretSection(),secs=docSections().filter(x=>x.h);
+ {const cur=$('#idSec').value,curH=secs[+cur]?.h;let def=$('#idSec').dataset.user===doc.id&&curH?secs.findIndex(x=>x.h===curH):-1;if(def<0)def=secs.findIndex(x=>s0&&x.el===s0.el&&!REFSEC.test(x.h));if(def<0&&curH)def=secs.findIndex(x=>x.h===curH);if(def<0){const nr=secs.map((x,i)=>[x,i]).filter(([x])=>!REFSEC.test(x.h));def=nr.length?nr[nr.length-1][1]:0}
+  $('#idSec').innerHTML=secs.length?secs.map((x,i)=>`<option value="${i}">${x.lvl===3?'\u00a0\u00a0\u00a0↳ ':''}${esc(x.h.slice(0,60))} (${wc(x)} ${T('perkataan')})</option>`).join(''):`<option value="">${T('Tiada tajuk dalam dokumen')}</option>`;if(secs.length)$('#idSec').value=String(def)}
+ if($('#idMode').value==='gaps'){const sl=$('#idSec');sl.insertAdjacentHTML('afterbegin',`<option value="all">${T('Seluruh dokumen')}</option>`);sl.value='all';sl.disabled=true}
+ const s=ideaSec();
  $('#idBrief').value=doc.brief||'';
  $('#idPos').innerHTML=s?`${T('Anda sedang di bahagian:')} <b>${esc(s.h||T('(tiada tajuk)'))}</b> · ${T('{n} perkataan',{n:wc(s)})}`:T('Tekan di dalam dokumen dahulu.');
  const tot=secs.map((x,i)=>{if(x.lvl!==2)return wc(x);let n=wc(x);for(let j=i+1;j<secs.length&&secs[j].lvl===3;j++)n+=wc(secs[j]);return n});
@@ -723,7 +729,9 @@ function ideaRefresh(){const s=caretSection(),secs=docSections().filter(x=>x.h);
   else if(x.lvl!==2||!secs[i+1]||secs[i+1].lvl!==3)tag=n<60?`<span class="tag warn">${T('pendek')}</span>`:'';
   return`<div class="istat${x.lvl===3?' sub3':''}"><span>${esc(x.h)}</span><span>${n}${tgt} ${tag}</span></div>`}).join(''):`<p class="pnote">${T('Tiada tajuk lagi. Guna Tajuk 1 / Tajuk 2 untuk setiap bahagian.')}</p>`}
 $('#idBrief').addEventListener('input',()=>{doc.brief=$('#idBrief').value;changed()});
-function ideaPrompt(){const s=caretSection(),secs=docSections(),en=$('#idLang').value==='en',md=$('#idMode').value;
+$('#idSec').onchange=()=>{$('#idSec').dataset.user=doc.id};
+$$('#idChoice [data-im]').forEach(b=>b.onclick=()=>{$$('#idChoice [data-im]').forEach(x=>x.classList.toggle('on',x===b));$('#idMode').value=b.dataset.im;const g=b.dataset.im==='gaps',s=$('#idSec');s.querySelector('[value=all]')?.remove();if(g){s.dataset.prev=s.value;s.insertAdjacentHTML('afterbegin',`<option value="all">${T('Seluruh dokumen')}</option>`);s.value='all'}else if(s.dataset.prev!=null)s.value=s.dataset.prev;s.disabled=g});
+function ideaPrompt(){const s=ideaSec()||caretSection(),secs=docSections(),en=$('#idLang').value==='en',md=$('#idMode').value;
  if(!secs.length||!words(docText()).length)return'';
  const outline=secs.filter(x=>x.h).map(x=>`${x.lvl===3?'   - ':'- '}${x.h} (${wc(x)} ${en?'words':'perkataan'})`).join('\n');
  const brief=(doc.brief||'').trim(),sec=s?.h||'';

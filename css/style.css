@@ -549,3 +549,9 @@ details.evcat[open]>summary{margin-bottom:6px}
 .sugdh{color:#14703f;margin:16px 0 8px}.item.done{border-left-color:#2fb36b!important;opacity:.92}.tag.ok{background:#dcf5e7!important;color:#14703f!important}
 
 .refempty{background:var(--bg);border:1.5px dashed var(--line);border-radius:14px;padding:14px;margin:6px 0 12px}
+
+.idlbl{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.ichoice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ichoice button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink);min-height:64px}
+.ichoice button span{font-size:20px}.ichoice button b{font-size:13.5px;line-height:1.25}.ichoice button small{font-size:11.5px;color:var(--mute)}
+.ichoice button.on{border-color:var(--blue);background:var(--soft,#eef2ff);box-shadow:0 0 0 2px var(--blue) inset}
