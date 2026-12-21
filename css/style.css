@@ -589,3 +589,48 @@ details.evcat[open]>summary{margin-bottom:6px}
 .side h4,.panel h4{font-size:14px}
 .selbar button{font-size:14.5px}
 .dli{font-size:15px}.dli small{font-size:13px}
+/* ===== Studio: rupa profesional (bersih, neutral, garis nipis) ===== */
+body.in-studio{--bg:light-dark(#f3f4f6,#0f1115);--bg2:light-dark(#eceef2,#1b1e25);--card:light-dark(#ffffff,#16181d);--line:light-dark(#e3e5ea,#2a2d35);--ink:light-dark(#111827,#eceef2);--mute:light-dark(#5b6270,#a0a6b3);--blue:#2f4bff;background:var(--bg)}
+body.in-studio .top{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);height:58px}
+body.in-studio .top .logo{transform:none;box-shadow:none;border-radius:8px;background:var(--blue);color:#fff}
+body.in-studio .top .brand{font-weight:700;letter-spacing:-.01em}
+body.in-studio #docTitle{background:transparent;color:var(--ink);font-weight:600;font-size:16px}
+body.in-studio #docTitle:hover{border-color:var(--line);background:var(--bg)}
+body.in-studio #docTitle:focus{border-color:var(--blue);background:var(--card)}
+body.in-studio #saved{color:var(--mute);font-weight:500}
+body.in-studio #saved::before{background:#16a34a}
+body.in-studio .top .langbtn{color:var(--ink);border-width:1px;border-color:var(--line)}
+body.in-studio .top .sbtn{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;border-radius:10px}
+body.in-studio .top .sbtn:hover{background:var(--bg)}
+body.in-studio .top .sbtn.sun{background:var(--ink);color:var(--card);border-color:var(--ink)}
+body.in-studio .tbw{top:58px;padding:0;background:var(--card);border-bottom:1px solid var(--line)}
+body.in-studio .rtabs{padding:4px 14px 0;margin:0}
+body.in-studio .rtabs button{border-radius:0;background:none;font-weight:600}
+body.in-studio .rtabs button.on{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+body.in-studio .tb{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:6px 12px;background:var(--card)}
+body.in-studio .tb button:hover,body.in-studio .tb label.ib:hover{background:var(--bg)}
+body.in-studio .tb select,body.in-studio .tb .rl select{background:var(--card);border:1px solid var(--line);border-radius:8px}
+body.in-studio .tb .sep{width:1px;background:var(--line)}
+body.in-studio .grid{padding:16px 16px 0;gap:16px}
+body.in-studio .side,body.in-studio .panel{border-radius:12px;box-shadow:none;top:124px;height:calc(100vh - 140px)}
+body.in-studio .side h4{color:var(--mute);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+body.in-studio .side h4::before{display:none}
+body.in-studio .dli{border-radius:8px}
+body.in-studio .page{border-radius:2px;box-shadow:0 1px 3px #0000001a,0 8px 24px #0000000f;border:1px solid var(--line)}
+body.in-studio .page::before{display:none}
+body.in-studio .demo{border-radius:8px;background:light-dark(#eef2ff,#1e2440);color:light-dark(#1e3a8a,#c7d2fe);border:1px solid light-dark(#c7d2fe,#2f3a6b)}
+body.in-studio .sbtn{border-radius:10px;border-width:1px;font-weight:600}
+body.in-studio .sbtn.pri{background:var(--blue);border-color:var(--blue)}
+body.in-studio .howto{border-style:solid;border-width:1px;border-radius:10px;background:var(--bg)}
+body.in-studio .stat{background:var(--card);color:var(--mute);border:1px solid var(--line);box-shadow:0 4px 14px #0000001a;font-weight:500}
+body.in-studio .stat b{color:var(--ink)}
+body.in-studio .mclose{border:1px solid var(--line);box-shadow:none;color:var(--ink);background:var(--card)}
+body.in-studio .mclose:hover{background:var(--bg)}
+body.in-studio .ichoice button{border-width:1px;border-radius:10px}
+@media(max-width:1100px){body.in-studio .grid{padding:10px 8px 0}body.in-studio .side,body.in-studio .panel{top:10px;height:auto;box-shadow:0 10px 40px #0003}}
+
+body.in-studio .ichoice button.on{background:light-dark(#eef2ff,#1e2440);color:var(--ink)}
+.tb .ic{display:block}
+body.in-studio .bnav{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px #0000002a}
+body.in-studio .bnav button{color:var(--ink)}
+body.in-studio .bnav button.on{background:var(--blue);color:#fff}
