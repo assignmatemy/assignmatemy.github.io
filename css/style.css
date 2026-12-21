@@ -646,3 +646,21 @@ body.in-studio .dli{font-size:14px}body.in-studio .dli .dgo{padding:8px 4px 8px 
 body.in-studio .ol .olgo{font-size:13.5px;padding:7px 10px}body.in-studio .ol li.l3 .olgo{font-size:12.5px}body.in-studio .ol button{min-height:36px}
 body.in-studio .ichoice button{min-height:56px;padding:8px 10px}body.in-studio .ichoice button b{font-size:13px}body.in-studio .ichoice button span{font-size:17px}
 body.in-studio .side{padding:14px}
+
+/* menu akaun & bar lesen */
+.umenu{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px #0000002a;padding:6px;z-index:60;display:grid}
+.umenu[hidden]{display:none}
+.umenu .umh{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:grid;gap:2px}.umenu .umh b{font-size:14px}.umenu .umh small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.umenu button,.umenu a{display:block;text-align:left;border:0;background:none;font:inherit;font-size:14px;color:inherit;padding:10px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+.umenu button:hover,.umenu a:hover{background:var(--bg)}
+#accBtn{font-weight:600;white-space:nowrap}
+body.has-acc .top .lb-s{display:none}
+.licbar{position:fixed;left:0;right:0;bottom:0;z-index:18;height:30px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:var(--card);border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.licbar b{color:var(--ink);font-weight:600}
+.licbar[hidden]{display:none}
+body.has-acc .stat{bottom:42px}
+body.has-acc .canvas{padding-bottom:160px}
+.ainfo{display:grid;gap:0;margin:8px 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.ainfo div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}.ainfo div:last-child{border:0}.ainfo span{color:var(--mute)}.ainfo b{text-align:right;overflow-wrap:anywhere}
+@media(max-width:1100px){.licbar{display:none!important}body.has-acc .stat{bottom:calc(134px + env(safe-area-inset-bottom))}#accBtn{max-width:120px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:600px){#accName{display:inline-block;max-width:70px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
+@media(max-width:600px){body.has-acc #helpBtn{display:none}}

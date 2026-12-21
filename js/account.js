@@ -421,6 +421,7 @@ function renderSide() {
       const g = tb.querySelector('[data-tbgo]'); if (g) g.onclick = () => { if (!state.user) state.tab = 'signup'; };
     }
   }
+  renderTopAcc();
   const el = $('#accBox'); if (!el) return;
   if (!state.user) { el.innerHTML = ''; return; }
   if (false) { el.innerHTML = state.ready ? `<div class="howto"><b>${T('Mod cuba percuma')}</b><div class="small amuted">${T('Kerja disimpan dalam peranti ini sahaja.')}</div>
@@ -434,11 +435,53 @@ function renderSide() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) logout(); if (e.target.closest('[data-chpw]') && state.user) { state.recovery = true; setMsg(''); if (location.hash === '#akaun') render(); else location.hash = '#akaun'; } });
 
+/* menu akaun (kanan atas) + bar lesen (bawah) */
+function accName() { return state.profile?.full_name || state.user?.user_metadata?.full_name || state.user?.email || ''; }
+function renderTopAcc() {
+  const w = $('#accWrap'), lb = $('#licBar'); if (!w) return;
+  const on = !!state.user; w.hidden = !on; document.body.classList.toggle('has-acc', on);
+  if (lb) { lb.hidden = !on; }
+  if (!on) return;
+  const n = accName(), first = (n.split(/[\s@]/)[0] || n).toUpperCase().slice(0, 14);
+  $('#accName').textContent = first;
+  if (lb) { $('#licName').innerHTML = `${T('Dilesenkan kepada')}: <b>${esc(n.toUpperCase())}</b>`; $('#licSync').textContent = allowed() ? T('Disimpan ke akaun anda') : T('Mod cuba: disimpan dalam peranti ini'); }
+  const en = (localStorage.getItem('am.lang') || '"ms"').includes('en');
+  $('#accMenu').innerHTML = `<div class="umh"><b>${esc(n)}</b><small>${esc(state.user.email || '')}</small></div>
+    <button type="button" data-um="acc">👤 ${T('Akaun & peranti')}</button>
+    <button type="button" data-chpw>🔑 ${T('Tukar kata laluan')}</button>
+    <button type="button" data-um="help">❓ ${T('Panduan pengguna')}</button>
+    <button type="button" data-um="lang">🌐 ${en ? 'Bahasa Melayu' : 'English'}</button>
+    ${state.admin ? `<a href="#admin" data-um="x">🛠️ ${T('Admin')}</a>` : ''}
+    <button type="button" data-logout>🚪 ${T('Log keluar')}</button>`;
+}
+function accModal() {
+  const m = $('#modal'), b = $('#modalBox'); if (!m || !b || !state.user) return;
+  const ok = allowed();
+  b.innerHTML = `<h3>${T('Akaun & peranti')}</h3>
+    <div class="ainfo"><div><span>${T('Nama')}</span><b>${esc(accName())}</b></div><div><span>${T('E-mel')}</span><b>${esc(state.user.email || '')}</b></div>
+    <div><span>${T('Status')}</span><b style="color:${ok ? 'var(--ok)' : 'var(--acc)'}">${ok ? '✓ ' + T('Aktif') : T('Belum aktif')}</b></div>
+    <div><span>${T('Lesen')}</span><b>${T('Seumur hidup · 2 peranti')}</b></div><div><span>${T('No. rujukan')}</span><b>${refCode(state.user.id)}</b></div></div>
+    <p class="pnote">${T('Perlu tukar peranti? Hubungi admin untuk reset peranti.')}</p>
+    <div class="row">${ok ? '' : `<a class="sbtn pri" href="#bayar">${T('Bayar sekarang')}</a>`}<button class="sbtn" data-chpw>🔑 ${T('Tukar kata laluan')}</button><button class="sbtn" data-logout>🚪 ${T('Log keluar')}</button></div>`;
+  m.hidden = false;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('#accBtn'), menu = $('#accMenu');
+  if (btn) { e.stopPropagation(); renderTopAcc(); menu.hidden = !menu.hidden; return; }
+  const it = e.target.closest('#accMenu [data-um],#accMenu [data-chpw],#accMenu [data-logout]');
+  if (menu && !menu.hidden && (it || !e.target.closest('#accMenu'))) menu.hidden = true;
+  if (!it) return;
+  const k = it.dataset.um;
+  if (k === 'acc') accModal();
+  else if (k === 'help') $('#helpBtn')?.click();
+  else if (k === 'lang') { document.querySelector('.lb-s')?.click(); setTimeout(renderTopAcc, 50); }
+});
 async function pull(id) {
   if (!allowed() || !id) return null;
   try { const { data, error } = await sb.from('am_documents').select('data').eq('id', id).maybeSingle(); return error ? null : (data?.data || null); } catch (e) { return null; }
 }
-window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell, pull };
+window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell, pull, renderTopAcc };
+document.addEventListener("click", e => { if (e.target.closest(".langbtn")) setTimeout(renderTopAcc, 60); });
 
 async function init() {
   render();
