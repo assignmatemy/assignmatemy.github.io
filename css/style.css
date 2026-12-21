@@ -683,3 +683,12 @@ body.in-studio .tb select,body.in-studio .tb .rl select{min-height:32px}
 body.in-studio .tb .ic{width:17px;height:17px}
 body.in-studio .side,body.in-studio .panel{top:158px;height:calc(100vh - 200px)}
 body.has-acc #accBox{display:none}
+/* header & toolbar lebih rapat */
+body.in-studio .top{height:48px}
+body.in-studio .tbw{top:48px}
+body.in-studio .rtabs{padding:0 12px}
+body.in-studio .rtabs button{padding:6px 12px 7px}
+body.in-studio .tb{padding:3px 12px}
+body.in-studio .tb button,body.in-studio .tb select,body.in-studio .tb label.ib{min-height:34px}
+body.in-studio .grid{padding-top:12px}
+body.in-studio .side,body.in-studio .panel{top:140px;height:calc(100vh - 182px)}@media(max-width:1100px){body.in-studio .side,body.in-studio .panel{top:10px;height:auto}}
