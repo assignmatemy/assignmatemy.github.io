@@ -846,12 +846,13 @@ function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">$
 $('#hubBtn').onclick=hub;$('#helpBtn').onclick=()=>{exitFocus();hub()};
 /* bar bila teks disorot */
 const selBar=$('#selBar');let selT;
-function selUpdate(){const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden;
+function selUpdate(){const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden&&!(innerWidth<1101&&document.querySelector('#panel.open,#side.open'))&&$('#modal').hidden;
  if(!ok){selBar.hidden=true;return}selBar.hidden=false;
  if(innerWidth>=900&&!matchMedia('(pointer:coarse)').matches){const r=s.getRangeAt(0).getBoundingClientRect(),w=selBar.offsetWidth||420;selBar.classList.remove('mob');selBar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';selBar.style.top=(r.top>70?r.top-52:r.bottom+10)+'px'}
  else{selBar.classList.add('mob');selBar.style.left='';selBar.style.top=''}}
 document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(selUpdate,120)});
 addEventListener('scroll',()=>{if(!selBar.hidden)selUpdate()},true);
+{const mo=new MutationObserver(()=>selUpdate());['#panel','#side','#modal'].forEach(s=>mo.observe($(s),{attributes:true,attributeFilter:['class','hidden']}))}
 selBar.querySelectorAll('[data-sa]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0).cloneRange(),tx=s.toString();savedRange=r.cloneRange();const a=b.dataset.sa;selBar.hidden=true;
  if(a==='cite'){const e=r.cloneRange();e.collapse(false);s.removeAllRanges();pickRef(e);return}
  if(a==='reph'){openTool('reph');rpRange=r;$('#rpIn').value=tx;buildPrompt();toast(T('Ayat dah masuk. Sekarang tekan satu AI (langkah 2).'))}

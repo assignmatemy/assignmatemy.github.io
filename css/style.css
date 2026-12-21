@@ -359,7 +359,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .selbar .sbl{color:#b9bff2;font-size:12px;font-weight:700;padding:0 6px}
 .selbar button{border:0;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:36px;white-space:nowrap}
 .selbar button:hover,.selbar button:focus-visible{background:var(--blue)}
-.selbar.mob{left:8px;right:8px;bottom:150px;top:auto;overflow-x:auto;justify-content:flex-start}
+.selbar button{flex:none}
+.selbar.mob{left:8px;right:8px;bottom:162px;top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px}
+.selbar.mob button{font-size:13px;padding:8px 4px;min-height:42px;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .selbar.mob .sbl{display:none}
 
 @keyframes citeflash{0%,100%{background:transparent;box-shadow:none}15%,45%,75%{background:#ffcf3d;box-shadow:0 0 0 4px #ffcf3d}30%,60%{background:#fff3c2;box-shadow:0 0 0 4px #fff3c2}}
