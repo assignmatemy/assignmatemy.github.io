@@ -26,6 +26,9 @@ let toastT;function toast(m,undo){document.querySelectorAll('.toast').forEach(x=
 function modal(html,bind){$('#modalBox').innerHTML=html;$('#modal').hidden=false;bind&&bind($('#modalBox'))}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+{const box=$('#modalBox'),addX=()=>{if($('#modal').hidden||box.querySelector(':scope>.mclose'))return;const b=document.createElement('button');b.type='button';b.className='mclose';b.setAttribute('aria-label',T('Tutup'));b.title=T('Tutup');b.textContent='✕';b.onclick=()=>{$('#modal').hidden=true};box.prepend(b)};
+ new MutationObserver(addX).observe(box,{childList:true});new MutationObserver(addX).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!e.defaultPrevented)$('#modal').hidden=true})}
 function confirmBox(msg,yes,ok){modal(`<h3>${esc(msg)}</h3><div class="row" style="margin-top:16px"><button class="sbtn pri" id="cY">${esc(yes||T('Ya'))}</button><button class="sbtn" id="cN">${T('Batal')}</button></div>`,b=>{b.querySelector('#cY').onclick=()=>{closeModal();ok()};b.querySelector('#cN').onclick=closeModal})}
 
 /* ---------- sample + templates ---------- */
