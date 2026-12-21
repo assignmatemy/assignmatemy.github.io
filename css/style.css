@@ -560,3 +560,7 @@ details.evcat[open]>summary{margin-bottom:6px}
 .mclose{position:sticky;top:0;float:right;z-index:3;margin:-12px -12px 6px 10px;width:38px;height:38px;border-radius:50%;border:2px solid var(--deep);background:#fff;color:var(--deep);font-size:17px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:2px 2px 0 var(--deep)}
 .mclose:hover{background:var(--sun)}
 @media print{#ed .cite{text-decoration:none;background:none}}
+/* toolbar: di skrin lebar, butang turun ke baris kedua (tiada yang terpotong) */
+@media(min-width:701px){.tb{flex-wrap:wrap;overflow:visible;row-gap:2px;justify-content:flex-start}.tb button,.tb label.ib{padding:0 7px}.tb .sep{margin:0 3px}}
+/* telefon: tunjuk ada lagi butang di kanan */
+@media(max-width:700px){.tbw{position:sticky}.tbw::after{content:"";position:absolute;right:13px;top:11px;bottom:1px;width:28px;border-radius:0 16px 16px 0;background:linear-gradient(90deg,transparent,var(--card));pointer-events:none}}
