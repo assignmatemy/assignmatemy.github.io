@@ -24,7 +24,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=112">
+<link rel="stylesheet" href="css/style.css?v=113">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -156,7 +156,7 @@
   <div class="row" style="margin-left:auto;flex-wrap:nowrap">
     <button class="sbtn" id="helpBtn" aria-label="Panduan" title="Panduan" style="min-width:40px;padding:0 12px">?</button>
     <button class="langbtn lb-s" type="button" aria-label="Tukar bahasa / Switch language">EN</button>
-    <button class="sbtn" id="docBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Dokumen</span></button><button class="sbtn" id="focusBtn">Fokus</button>
+    <button class="sbtn" id="docBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg><span>Buka fail</span></button><button class="sbtn" id="focusBtn">Fokus</button>
     <div class="menu"><button class="sbtn sun" id="expBtn">Eksport ▾</button>
       <div id="expMenu" hidden>
         <button data-exp="doc">Word (.docx)</button><button data-exp="ppt">PowerPoint (.pptx)</button>
@@ -182,7 +182,7 @@
 <div class="grid">
   <aside class="side" id="side">
     <div class="ptitle side-t"><b>Dokumen saya</b><span>Tekan satu untuk buka. ⋯ untuk salin atau padam.</span></div>
-    <button class="sbtn pri" id="newDoc" style="width:100%;min-height:46px;margin-bottom:10px">+ Dokumen baharu</button>
+    <div class="sdact"><button class="sbtn pri" id="newDoc">+ Baharu</button><button class="sbtn" id="sideWord" type="button">📂 Buka Word</button></div>
     <div class="doclist" id="docList"></div>
     <div hidden><button id="dupDoc"></button><button id="delDoc"></button><button id="tplBtn"></button><input type="file" id="openFile" accept=".docx,.txt,.md,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
     <div id="accBox"></div>
@@ -439,11 +439,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=112"></script>
-<script src="js/config.js?v=112"></script>
+<script src="js/i18n.js?v=113"></script>
+<script src="js/config.js?v=113"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=112"></script>
-<script src="js/stats.js?v=112"></script>
-<script src="js/app.js?v=112"></script>
+<script src="js/account.js?v=113"></script>
+<script src="js/stats.js?v=113"></script>
+<script src="js/app.js?v=113"></script>
 </body>
 </html>

@@ -90,4 +90,6 @@ window.AM_DICT={
 ,"Utama":"Home","Sisip":"Insert","Buang format":"Clear formatting","▦ Jadual":"▦ Table","🖼️ Gambar":"🖼️ Image","🏷️ Kapsyen":"🏷️ Caption","📑 Kandungan":"📑 Contents","Sitasi di kursor":"Cite at cursor","📄 Pemisah halaman":"📄 Page break","Pemisah halaman (Ctrl+Enter)":"Page break (Ctrl+Enter)","🎓 Format tesis":"🎓 Thesis format","Margin kiri 4 cm, jarak baris 2.0":"Left margin 4 cm, line spacing 2.0","Selepas perenggan":"After paragraph","Nombor halaman":"Page numbers","⚙️ Semua tetapan":"⚙️ All settings","Tekan dalam dokumen di tempat sitasi, kemudian tekan Sitasi.":"Tap in the document where the citation goes, then tap Cite."
 ,"📥 Guna teks dipilih":"📥 Use selection"
 ,"Dilesenkan kepada":"Licensed to","Disimpan ke akaun anda":"Saved to your account","Mod cuba: disimpan dalam peranti ini":"Trial mode: saved on this device","Akaun & peranti":"Account & devices","Panduan pengguna":"User guide","Nama":"Name","Status":"Status","Belum aktif":"Not active yet","Lesen":"Licence","Seumur hidup · 2 peranti":"Lifetime · 2 devices","Perlu tukar peranti? Hubungi admin untuk reset peranti.":"Need to change devices? Contact the admin to reset your devices."
+,"Buka fail":"Open file","📂 Buka fail Word":"📂 Open Word file"
+,"📂 Buka Word":"📂 Open Word"
 };

@@ -664,3 +664,22 @@ body.has-acc .canvas{padding-bottom:160px}
 @media(max-width:1100px){.licbar{display:none!important}body.has-acc .stat{bottom:calc(134px + env(safe-area-inset-bottom))}#accBtn{max-width:120px;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:600px){#accName{display:inline-block;max-width:70px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
 @media(max-width:600px){body.has-acc #helpBtn{display:none}}
+
+.sdact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.sdact .sbtn{min-height:42px;padding:0 8px}
+/* header & toolbar: saiz seperti Writing Studio */
+body.in-studio .top{height:54px}
+body.in-studio .top .brand{font-size:16px}
+body.in-studio .top .logo{width:28px;height:28px;font-size:13px}
+body.in-studio #docTitle{font-size:15px;padding:6px 10px 6px 32px}
+body.in-studio #saved{font-size:12.5px}
+body.in-studio .top .sbtn{font-size:14px;min-height:36px;padding:0 12px}
+body.in-studio .top .langbtn{min-height:36px;font-size:13px}
+body.in-studio .tbw{top:54px}
+body.in-studio .rtabs button{font-size:14px;padding:8px 14px 9px}
+body.in-studio .tb{padding:4px 12px}
+body.in-studio .tb button,body.in-studio .tb select,body.in-studio .tb label.ib{font-size:14px;min-height:36px;min-width:34px;padding:0 7px}
+body.in-studio .tb .rl,body.in-studio .tb .rl select{font-size:13.5px}
+body.in-studio .tb select,body.in-studio .tb .rl select{min-height:32px}
+body.in-studio .tb .ic{width:17px;height:17px}
+body.in-studio .side,body.in-studio .panel{top:158px;height:calc(100vh - 200px)}
+body.has-acc #accBox{display:none}
