@@ -81,4 +81,6 @@ window.AM_DICT={
 ,"Hanya frasa klise diubah":"Only clichés changed"
 ,"Cadangan di bawah perlu dibaiki sendiri. Tekan":"The suggestions below need fixing by hand. Tap","untuk pergi terus ke ayat tersebut.":"to jump straight to that sentence.","📊 Statistik tulisan":"📊 Writing statistics","Tatabahasa English (LanguageTool)":"English grammar (LanguageTool)"
 ,"Dah dibaiki ({n})":"Fixed ({n})","Dah dibaiki":"Fixed"
+,"Tunjuk dalam dokumen":"Show in document","Nak semak ejaan dan tatabahasa English? Guna alat":"Checking spelling and English grammar? Use the","Tekan":"Tap"
+,"Cadangan untuk ayat panjang, frasa berjela, bahasa tak formal dan ayat pasif.":"Suggestions for long sentences, wordy phrases, informal language and passive voice."
 };
