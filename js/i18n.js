@@ -79,4 +79,5 @@ window.AM_DICT={
 ,"Nama dokumen: klik untuk tukar. Nama ini juga jadi nama fail bila eksport.":"Document name: click to change. It's also used as the file name when you export.","Nama dokumen":"Document name","Nama dokumen ditukar.":"Document renamed."
 ,"Sitasi kekal":"Citations kept","Sitasi berubah":"Citations changed","Nombor kekal":"Numbers kept","Nombor berubah":"Numbers changed"
 ,"Hanya frasa klise diubah":"Only clichés changed"
+,"Cadangan di bawah perlu dibaiki sendiri. Tekan":"The suggestions below need fixing by hand. Tap","untuk pergi terus ke ayat tersebut.":"to jump straight to that sentence.","📊 Statistik tulisan":"📊 Writing statistics","Tatabahasa English (LanguageTool)":"English grammar (LanguageTool)"
 };

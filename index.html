@@ -24,7 +24,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=95">
+<link rel="stylesheet" href="css/style.css?v=96">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -413,13 +413,14 @@
       <details class="advopt" id="rpManual"><summary>Atau tampal sendiri</summary><div class="f" style="margin-top:8px"><label for="rpOut">Tampal jawapan AI di sini</label><textarea id="rpOut" rows="4"></textarea></div><div id="rpCheck" class="pnote"></div><button class="sbtn pri" id="rpApply" style="width:100%">Ganti dalam dokumen</button></details>
     </div>
     <div class="pbody" id="p-sug" hidden>
-      <div class="howto" data-en="&lt;b&gt;How to use suggestions&lt;/b&gt;&lt;ol&gt;&lt;li&gt;The list below shows issues in your writing&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;View&lt;/b&gt; to jump to that sentence&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; to correct it straight away&lt;/li&gt;&lt;/ol&gt;"><b>Cara guna cadangan</b><ol><li>Senarai di bawah menunjukkan masalah dalam tulisan anda</li><li>Tekan <b>Lihat</b> untuk pergi ke ayat itu</li><li>Tekan <b>Betulkan</b> untuk baiki terus</li></ol></div>
+      <div class="howto" data-en="&lt;b&gt;How to use suggestions&lt;/b&gt;&lt;ol&gt;&lt;li&gt;The list below shows issues in your writing&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;View&lt;/b&gt; to jump to that sentence&lt;/li&gt;&lt;li&gt;Fix it yourself, or tap &lt;b&gt;Fix&lt;/b&gt; where that button appears&lt;/li&gt;&lt;/ol&gt;"><b>Cara guna cadangan</b><ol><li>Senarai di bawah menunjukkan masalah dalam tulisan anda</li><li>Tekan <b>Lihat</b> untuk pergi ke ayat itu</li><li>Baiki sendiri, atau tekan <b>Betulkan</b> jika butang itu ada</li></ol></div>
       <div class="row" style="justify-content:space-between"><b id="sugSum" style="font-size:18px">–</b><button class="sbtn sm" id="sugRun">Semak semula</button></div>
       <button class="sbtn pri" id="sugAll" style="margin-top:10px;width:100%">Betulkan semua yang mudah</button>
-      <div class="kv" id="sugKv"></div>
-      <div class="howto" style="margin-top:4px"><b>Tatabahasa English</b><div class="small amuted" id="gNote">Untuk teks dalam English sahaja. Teks dihantar ke LanguageTool untuk disemak.</div>
-        <button class="sbtn sm pri" id="gBtn" type="button" style="margin-top:8px">Semak tatabahasa English</button><div id="gList" style="margin-top:8px"></div></div>
-      <div id="sugList"></div>
+      <p class="pnote" id="sugManual" hidden style="margin:8px 0 0" data-en="The suggestions below need fixing by hand. Tap &lt;b&gt;View&lt;/b&gt; to jump straight to that sentence.">Cadangan di bawah perlu dibaiki sendiri. Tekan <b>Lihat</b> untuk pergi terus ke ayat tersebut.</p>
+      <div id="sugList" style="margin-top:10px"></div>
+      <details class="advopt" style="margin-top:12px"><summary>📊 Statistik tulisan</summary><div class="kv" id="sugKv" style="margin-top:8px"></div></details>
+      <details class="advopt"><summary>Tatabahasa English (LanguageTool)</summary><div class="small amuted" id="gNote" style="margin-top:6px">Untuk teks dalam English sahaja. Teks dihantar ke LanguageTool untuk disemak.</div>
+        <button class="sbtn sm pri" id="gBtn" type="button" style="margin-top:8px">Semak tatabahasa English</button><div id="gList" style="margin-top:8px"></div></details>
     </div>
   </aside>
 </div>
@@ -432,11 +433,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=95"></script>
-<script src="js/config.js?v=95"></script>
+<script src="js/i18n.js?v=96"></script>
+<script src="js/config.js?v=96"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=95"></script>
-<script src="js/stats.js?v=95"></script>
-<script src="js/app.js?v=95"></script>
+<script src="js/account.js?v=96"></script>
+<script src="js/stats.js?v=96"></script>
+<script src="js/app.js?v=96"></script>
 </body>
 </html>

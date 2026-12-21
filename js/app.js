@@ -475,7 +475,7 @@ function runSug(){sugItems=[];const all=docText();paras().concat([...ed.querySel
  $('#sugList').innerHTML=sugItems.length?sugItems.map((x,i)=>`<div class="item"><span class="tag">${T(x.k)}</span><q>${esc(x.s.slice(0,140))}${x.s.length>140?'…':''}</q><div>${esc(x.msg)}</div><div class="row" style="margin-top:8px"><button class="sbtn sm" data-sg="${i}">${T('Lihat')}</button>${x.fix?`<button class="sbtn sm pri" data-sf="${i}">${T('Betulkan')}</button>`:''}</div></div>`).join(''):`<p class="pnote">${T('Tiada cadangan. Bagus!')}</p>`;
  $$('[data-sg]').forEach(b=>b.onclick=()=>{sugItems[b.dataset.sg].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
  $$('[data-sf]').forEach(b=>b.onclick=()=>{const x=sugItems[b.dataset.sf],[a,r]=x.fix;applyFix(x.p,a,r,false);changed();runSug();toast(T('Dibetulkan'))});
- const nf=sugItems.filter(x=>x.fix).length;$('#sugAll').disabled=!nf;$('#sugAll').textContent=nf?T('Betulkan semua yang mudah ({n})',{n:nf}):T('Tiada yang boleh dibetulkan automatik')}
+ const nf=sugItems.filter(x=>x.fix).length;$('#sugAll').hidden=!nf;$('#sugAll').textContent=T('Betulkan semua yang mudah ({n})',{n:nf});$('#sugManual').hidden=!!nf||!sugItems.length}
 $('#sugAll').onclick=()=>{let n=0;const done=new Set();sugItems.filter(x=>x.fix).forEach(x=>{const k=x.fix[0]+'|'+x.fix[1];n+=applyFix(x.p,x.fix[0],x.fix[1],true);done.add(k)});changed();runSug();toast(n?T('{n} pembetulan dibuat',{n}):T('Tiada yang boleh dibetulkan automatik'))};
 $('#sugRun').onclick=runSug;
 
