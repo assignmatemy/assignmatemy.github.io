@@ -399,8 +399,12 @@ $('#natSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih t
  const cl=n.cloneNode(true),c=naturalize(cl);if(!c){toast(T('Ayat ini tiada frasa klise, jadi tiada apa nak dibaiki. Nak tulis semula ayat? Guna Natural writing.'));return}
  const pairs=PH.filter(([p,r])=>r.toLowerCase()!==p.toLowerCase());let bh=esc(n.textContent);pairs.forEach(([p])=>{bh=bh.replace(reFor(p),m=>`<del>${m}</del>`)});
  const sb=analyze(n.textContent).score,sa=analyze(cl.textContent).score;
+ const cid=x=>[...x.querySelectorAll('.cite')].map(c=>c.dataset.ids||'').sort().join('|'),nums=x=>{const y=x.cloneNode(true);y.querySelectorAll('.cite,.capn').forEach(c=>c.remove());return (y.textContent.match(/\d+(?:[.,]\d+)*/g)||[]).sort().join('|')};
+ const okC=cid(n)===cid(cl),okN=nums(n)===nums(cl),nC=n.querySelectorAll('.cite').length;
+ const badge=(ok,t,tb)=>`<span class="kbadge ${ok?'ok':'warn'}">${ok?'✓':'⚠'} ${ok?t:tb}</span>`;
+ const badges=`<div class="kbadges">${nC?badge(okC,T('Sitasi kekal'),T('Sitasi berubah')):''}${badge(okN,T('Nombor kekal'),T('Nombor berubah'))}${badge(true,T('Hanya frasa klise diubah'),'')}</div>`;
  modal(`<h3>${T('Sebelum → selepas')}</h3><p class="pnote">${T('{n} frasa klise akan dibaiki. Sitasi dan nombor tidak diubah.',{n:c})}${sb!=null&&sa!=null?' '+T('Skor gaya AI: {a} → {b}',{a:sb,b:sa}):''}</p>
-  <div class="ba2"><div><b>${T('Sebelum')}</b><p>${bh}</p></div><div><b>${T('Selepas')}</b><p>${esc(cl.textContent)}</p></div></div>
+  <div class="ba2"><div><b>${T('Sebelum')}</b><p>${bh}</p></div><div><b>${T('Selepas')}</b><p>${esc(cl.textContent)}</p></div></div>${badges}
   <div class="row" style="margin-top:12px"><button class="sbtn pri" id="nbGo">${T('Ganti dalam dokumen')}</button><button class="sbtn" id="nbX">${T('Batal')}</button></div>`,b=>{
   b.querySelector('#nbX').onclick=closeModal;b.querySelector('#nbGo').onclick=()=>{closeModal();natPrev=ed.innerHTML;snapDocHist();beginMark&&beginMark(true);naturalize(n);$('#natUndo').disabled=false;changed();toast(T('{n} frasa dibaiki',{n:c}),true)}})};
 $('#natUndo').onclick=()=>{if(natPrev==null)return;ed.innerHTML=natPrev;natPrev=null;$('#natUndo').disabled=true;changed();toast(T('Dibuat asal'))};
