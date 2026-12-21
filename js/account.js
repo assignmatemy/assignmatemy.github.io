@@ -11,7 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
 const ACC = ['#akaun', '#bayar', '#admin', '#peranti'];
 
-const state = { form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
+const state = { recovery: /type=recovery/.test(location.hash), form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
 const refCode = uid => 'AM-' + String(uid || '').replace(/-/g, '').slice(0, 6).toUpperCase();
 const allowed = () => !!state.user && !state.blocked && (state.admin || state.profile?.status === 'active');
 /* ---------- peranti ---------- */
@@ -92,7 +92,7 @@ async function syncDown() {
 }
 const timers = {};
 function push(doc, now) {
-  if (!allowed() || !doc?.id || doc.deleted || window.AM_APP?.gone?.().has(doc.id)) return;
+  if (!allowed() || !doc?.id || doc.deleted || doc.demo || window.AM_APP?.gone?.().has(doc.id)) return;
   clearTimeout(timers[doc.id]);
   const go = () => sb.from('am_documents').upsert({ user_id: state.user.id, id: doc.id, title: doc.title, data: doc, updated_at: new Date(doc.updated || Date.now()).toISOString() })
     .then(({ error }) => { const s = $('#saved'); if (s && error) { s.textContent = T('Disimpan dalam peranti'); } });
@@ -134,13 +134,15 @@ function setMsg(m, ok) { state.msg = m; state.msgOk = !!ok; }
 
 function render() {
   const h = location.hash, waiting = h === '#studio' && !state.ready;
-  const show = ACC.includes(h) || waiting;
+  const show = ACC.includes(h) || waiting || (state.recovery && !!state.user);
   $('#account').hidden = !show;
   if (show) { $('#landing').hidden = true; $('#studio').hidden = true; }
   $('#accOut').hidden = !state.user;
   renderSide();
   if (!show) return;
   if (!state.ready) return shell(`<div class="acard"><p class="center">${T('Memuatkan…')}</p></div>`);
+  if (state.recovery && state.user) { if (h !== '#akaun') { location.hash = '#akaun'; return; } return renderNewPass(); }
+  if (h === '#akaun' && state.tab === 'forgot' && !state.user) return renderForgot();
   if (h === '#admin') return state.admin ? renderAdmin() : (location.hash = state.user ? '#bayar' : '#akaun');
   if (h === '#peranti') return state.user && state.blocked ? renderBlocked() : (location.hash = state.user ? '#bayar' : '#akaun');
   if (state.user && state.blocked) return (location.hash = '#peranti');
@@ -149,6 +151,40 @@ function render() {
   renderAuth();
 }
 
+function renderForgot() {
+  shell(`<div class="acard"><h2>${T('Set semula kata laluan')}</h2>
+    <p class="amuted">${T('Masukkan e-mel akaun anda. Kami akan hantar pautan untuk tetapkan kata laluan baharu.')}</p>${msgBox()}
+    <form id="fgForm" novalidate><div class="f"><label for="fgEmail">${T('E-mel')}</label><input id="fgEmail" type="email" autocomplete="email" inputmode="email" required value="${esc(state.form.email || '')}"></div>
+    <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : T('Hantar pautan set semula')}</button></form>
+    <p class="amuted small">${T('Tiada e-mel dalam 10 minit? Semak folder spam.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya terlupa kata laluan akaun saya. E-mel saya: '))}" target="_blank" rel="noopener">${T('Atau WhatsApp admin')}</a>` : ''}</p>
+    <p class="small"><a href="#akaun" data-back>← ${T('Kembali ke log masuk')}</a></p></div>`);
+  $('[data-back]').onclick = e => { e.preventDefault(); state.tab = 'login'; setMsg(''); render(); };
+  $('#fgForm').onsubmit = async e => {
+    e.preventDefault(); if (state.busy) return; const email = $('#fgEmail').value.trim(); state.form.email = email;
+    if (!/^\S+@\S+\.\S+$/.test(email)) { setMsg(T('Sila isi e-mel yang sah.')); return renderForgot(); }
+    state.busy = true; setMsg(''); renderForgot();
+    try { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '#akaun' }); if (error) throw error;
+      setMsg(T('Jika e-mel ini berdaftar, pautan set semula telah dihantar. Buka e-mel tersebut pada peranti ini.'), true);
+    } catch (err) { setMsg(/rate|security purposes|seconds/i.test(err.message || '') ? T('Terlalu banyak cubaan. Tunggu beberapa minit dan cuba lagi.') : T('Tidak dapat menghantar e-mel sekarang. Cuba lagi atau WhatsApp admin.')); }
+    state.busy = false; renderForgot();
+  };
+}
+function renderNewPass() {
+  shell(`<div class="acard"><h2>${T('Tetapkan kata laluan baharu')}</h2><p class="amuted">${esc(state.user.email)}</p>${msgBox()}
+    <form id="npForm" novalidate><div class="f"><label for="np1">${T('Kata laluan baharu')}</label><input id="np1" type="password" autocomplete="new-password" minlength="6" required><small class="amuted">${T('Sekurang-kurangnya 6 aksara.')}</small></div>
+    <div class="f"><label for="np2">${T('Ulang kata laluan baharu')}</label><input id="np2" type="password" autocomplete="new-password" minlength="6" required></div>
+    <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : T('Simpan kata laluan')}</button></form></div>`);
+  $('#npForm').onsubmit = async e => {
+    e.preventDefault(); if (state.busy) return; const p1 = $('#np1').value, p2 = $('#np2').value;
+    if (p1.length < 6) { setMsg(T('Kata laluan mesti sekurang-kurangnya 6 aksara.')); return renderNewPass(); }
+    if (p1 !== p2) { setMsg(T('Kedua-dua kata laluan tidak sama.')); return renderNewPass(); }
+    state.busy = true; setMsg(''); renderNewPass();
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    state.busy = false;
+    if (error) { setMsg(T('Tidak dapat menukar kata laluan. Minta pautan baharu dan cuba lagi.')); return renderNewPass(); }
+    state.recovery = false; setMsg(T('Kata laluan baharu disimpan.'), true); location.hash = allowed() ? '#studio' : '#bayar'; render();
+  };
+}
 function renderAuth() {
   const L = state.tab === 'login';
   shell(`<div class="acard">
@@ -166,11 +202,12 @@ function renderAuth() {
       ${L ? '' : `<p class="amuted small">${T('Lesen untuk seorang pengguna, boleh digunakan pada 2 peranti. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>`}
       <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : (L ? T('Log masuk') : T('Daftar & teruskan ke bayaran'))}</button>
     </form>
-    ${L ? `<p class="amuted small">${T('Lupa kata laluan? Hubungi admin untuk set semula.')}${C.WHATSAPP ? ` <a href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya terlupa kata laluan akaun saya. E-mel saya: '))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</p>` : ''}
+    ${L ? `<p class="small" style="margin-top:12px"><a href="#akaun" data-forgot>${T('Lupa kata laluan?')}</a></p>` : ''}
   </div>`);
   const F = state.form, ids = { aName: 'full_name', aEmail: 'email', aPhone: 'phone', aPass: 'password', aRef: 'referral' };
   Object.entries(ids).forEach(([id, k]) => { const el = $('#' + id); if (el && F[k]) el.value = F[k]; el && el.addEventListener('input', () => { F[k] = el.value }) });
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; setMsg(''); renderAuth(); });
+  const fg = document.querySelector('[data-forgot]'); if (fg) fg.onclick = e => { e.preventDefault(); state.tab = 'forgot'; setMsg(''); render(); };
   $('#authForm').onsubmit = async e => {
     e.preventDefault(); if (state.busy) return;
     const v = id => ($('#' + id)?.value || '');
@@ -278,7 +315,7 @@ function usersHtml(profs, devs, q) {
     <div class="arefsm">${refCode(u.id)}</div>
     <div class="amuted small">${esc(u.email || '')}${u.phone ? ' · ' + esc(u.phone) : ''}</div>
     <div class="adev">${d.length ? d.map(x => `<span>${x.kind === 'telefon' ? '📱' : '💻'} ${esc(x.label || kindName(x.kind))} · ${esc(fmtDate(x.last_seen))}</span>`).join('') : `<span class="amuted">${T('Belum ada peranti')}</span>`}</div>
-    <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rst="${esc(u.id)}">${T('Reset peranti')}</button></div>
+    <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rst="${esc(u.id)}">${T('Reset peranti')}</button><button class="sbtn sm" data-pw="${esc(u.id)}" data-pwe="${esc(u.email || '')}" data-pwp="${esc(u.phone || '')}">${T('Set kata laluan')}</button></div>
   </div>` }).join('');
 }
 async function renderAdmin() {
@@ -315,6 +352,26 @@ async function renderAdmin() {
     $('#rsY').onclick = async () => { $('#rsY').disabled = true; const { error } = await sb.rpc('am_reset_devices', { p_user: b.dataset.rst }); box.hidden = true; if (error) adminData.err = error; else adminData = null; renderAdmin(); };
   });
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => showReceipt(b.dataset.rc));
+  document.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => {
+    const box = $('#accModal'); box.hidden = false;
+    const gen = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', n = '23456789', r = s => s[crypto.getRandomValues(new Uint32Array(1))[0] % s.length]; return 'Am' + Array.from({ length: 4 }, () => r(A)).join('') + Array.from({ length: 4 }, () => r(n)).join(''); };
+    box.innerHTML = `<div><h3>${T('Set kata laluan sementara')}</h3><p class="amuted small">${esc(b.dataset.pwe)}</p>
+      <p class="amuted">${T('Hanya buat ini selepas anda pasti orang yang meminta ialah pemilik akaun (contohnya mesej dari no. telefon yang sama).')}</p>
+      <div class="f"><label for="pwNew">${T('Kata laluan sementara')}</label><input id="pwNew" autocomplete="off" value="${gen()}"></div>
+      <p class="amuted small">${T('Semua sesi lama pengguna ini akan dilog keluar.')}</p>
+      <div class="row" style="margin-top:12px"><button class="sbtn pri" id="pwY">${T('Set kata laluan')}</button><button class="sbtn" id="pwN">${T('Batal')}</button></div></div>`;
+    $('#pwN').onclick = () => box.hidden = true;
+    $('#pwY').onclick = async () => {
+      const pw = $('#pwNew').value.trim(); if (pw.length < 8) { alert(T('Kata laluan mesti sekurang-kurangnya 8 aksara.')); return; }
+      $('#pwY').disabled = true; const { error } = await sb.rpc('am_admin_set_password', { p_user: b.dataset.pw, p_password: pw });
+      if (error) { box.innerHTML = `<div><h3>${T('Tidak berjaya')}</h3><p class="amuted">${/function|does not exist|schema cache/i.test(error.message || '') ? T('Fungsi belum dipasang. Jalankan fail supabase/admin-reset-password.sql dalam Supabase SQL Editor dahulu.') : esc(error.message || '')}</p><button class="sbtn" id="pwN2">${T('Tutup')}</button></div>`; $('#pwN2').onclick = () => box.hidden = true; return; }
+      const ph = waNum(b.dataset.pwp), msg = T('Hai! Kata laluan sementara AssignMate anda: {p}\nLog masuk dengan e-mel {e}, kemudian simpan kata laluan ini di tempat selamat.', { p: pw, e: b.dataset.pwe });
+      box.innerHTML = `<div><h3>✓ ${T('Kata laluan ditukar')}</h3><p class="amuted">${T('Hantar kata laluan sementara kepada pengguna melalui WhatsApp peribadi.')}</p>
+        <div class="row" style="margin-top:12px">${ph ? `<a class="sbtn pri" href="https://wa.me/${esc(ph)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${T('Hantar di WhatsApp')}</a>` : ''}<button class="sbtn" id="pwC">${T('Salin mesej')}</button><button class="sbtn" id="pwN3">${T('Tutup')}</button></div></div>`;
+      $('#pwC').onclick = async () => { try { await navigator.clipboard.writeText(msg); $('#pwC').textContent = T('Disalin ✓'); } catch (e) {} };
+      $('#pwN3').onclick = () => box.hidden = true;
+    };
+  });
   const review = async (id, ok) => {
     {
       const box = $('#accModal'); box.hidden = false;
@@ -373,16 +430,21 @@ function renderSide() {
     return; }
   el.innerHTML = `<div class="howto"><b>${T('Akaun')}</b><div class="small" style="overflow-wrap:anywhere">${esc(state.user.email)}</div>
     <div class="small amuted">${T('Dokumen disimpan ke akaun anda secara automatik.')}</div>
-    <div class="row" style="margin-top:8px">${state.admin ? `<a class="sbtn sm" href="#admin">${T('Admin')}</a>` : ''}<button class="sbtn sm" data-logout>${T('Log keluar')}</button></div></div>`;
+    <div class="row" style="margin-top:8px">${state.admin ? `<a class="sbtn sm" href="#admin">${T('Admin')}</a>` : ''}<button class="sbtn sm" data-chpw>${T('Tukar kata laluan')}</button><button class="sbtn sm" data-logout>${T('Log keluar')}</button></div></div>`;
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) logout(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) logout(); if (e.target.closest('[data-chpw]') && state.user) { state.recovery = true; setMsg(''); if (location.hash === '#akaun') render(); else location.hash = '#akaun'; } });
 
-window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell };
+async function pull(id) {
+  if (!allowed() || !id) return null;
+  try { const { data, error } = await sb.from('am_documents').select('data').eq('id', id).maybeSingle(); return error ? null : (data?.data || null); } catch (e) { return null; }
+}
+window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell, pull };
 
 async function init() {
   render();
   try { await refreshState(); } catch (e) { state.ready = true; }
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { state.user = null; render(); } });
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { state.user = null; state.recovery = false; render(); } if (ev === 'PASSWORD_RECOVERY') { state.recovery = true; refreshState().then(render); } });
+  if (state.recovery && state.user) render();
   window.AM_ROUTE?.(); render();
 }
 addEventListener('hashchange', render);
