@@ -80,4 +80,5 @@ window.AM_DICT={
 ,"Sitasi kekal":"Citations kept","Sitasi berubah":"Citations changed","Nombor kekal":"Numbers kept","Nombor berubah":"Numbers changed"
 ,"Hanya frasa klise diubah":"Only clichés changed"
 ,"Cadangan di bawah perlu dibaiki sendiri. Tekan":"The suggestions below need fixing by hand. Tap","untuk pergi terus ke ayat tersebut.":"to jump straight to that sentence.","📊 Statistik tulisan":"📊 Writing statistics","Tatabahasa English (LanguageTool)":"English grammar (LanguageTool)"
+,"Dah dibaiki ({n})":"Fixed ({n})","Dah dibaiki":"Fixed"
 };

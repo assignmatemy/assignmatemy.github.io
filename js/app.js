@@ -136,7 +136,7 @@ const SIG=new WeakMap(),sigOf=d=>[d.html,d.title,d.style,JSON.stringify(d.refs||
 function demoCheck(){if(!doc.demo)return;const w=words(ed.innerText).length;if(doc.demoWc==null){doc.demoWc=w;return}if(Math.abs(w-doc.demoWc)>30||!['Teknik belajar berkesan','Effective study techniques'].includes($('#docTitle').value.trim())){delete doc.demo;delete doc.demoWc;$('#demoNote').hidden=true;if(typeof selHintShow==='function')selHintShow()}}
 function save(){pending=false;demoCheck();doc.html=ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');const sg=sigOf(doc);if(sg!==SIG.get(doc)){doc.updated=Date.now();SIG.set(doc,sg);LS.set(DK,docs);window.AM_ACC?.push?.(doc)}LS.set(DK+'.cur',doc.id);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;let pending=false;function dirty(){pending=true;$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
-let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
+let rt;function refresh(){if(window.CSS?.highlights?.has('amsug')){const h=CSS.highlights.get('amsug');const r=[...h][0];if(!r||!ed.contains(r.startContainer)||r.collapsed)CSS.highlights.delete('amsug')}renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
 ed.addEventListener('input',()=>{ed.querySelectorAll('p.hint').forEach(p=>{if(p.textContent.trim()||p.querySelector('img,table,span.cite'))p.classList.remove('hint')});dirty();refresh()});
 $('#docTitle').addEventListener('input',dirty);
 
@@ -456,8 +456,14 @@ const INF=[["a lot of","many"],["gonna","going to"],["kinda","somewhat"],["stuff
 const CONTR=[["don't","do not"],["can't","cannot"],["won't","will not"],["isn't","is not"],["aren't","are not"],["doesn't","does not"],["didn't","did not"],["wasn't","was not"],["weren't","were not"],["haven't","have not"],["hasn't","has not"],["couldn't","could not"],["shouldn't","should not"],["wouldn't","would not"],["it's","it is"],["that's","that is"],["there's","there is"],["they're","they are"],["we're","we are"],["you're","you are"],["i'm","I am"],["let's","let us"]];
 const STOP=new Set('yang dan untuk dengan dalam pada kepada adalah ialah oleh dari daripada akan telah boleh tidak juga lebih atau ini itu tersebut mereka kita kami saya anda the and for with that this from have been were their which there about into more also such these those other than when what where while being would could should will shall into upon pelajar'.split(' '));
 function applyFix(p,a,r,all){let n=0;textNodes(p).forEach(t=>{if(!all&&n)return;t.data=t.data.replace(reFor(a),m=>{if(!all&&n)return m;n++;const cap=m[0]!==m[0].toLowerCase();return cap?r[0].toUpperCase()+r.slice(1):r})});return n}
-let sugItems=[];
-function runSug(){sugItems=[];const all=docText();paras().concat([...ed.querySelectorAll('td')]).forEach(p=>{const t=p.textContent;
+let sugItems=[],sugDone=[],sugDoc=null;
+const HLS=window.CSS&&CSS.highlights;
+function rangeIn(p,s){if(!p||!ed.contains(p))return null;const key=String(s||'').slice(0,80);const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n,txt='';const map=[];while(n=w.nextNode()){map.push([n,txt.length]);txt+=n.data}
+ let i=key?txt.indexOf(key):-1;if(i<0){const r=document.createRange();r.selectNodeContents(p);return r}const j=i+String(s).length;const at=pos=>{for(let k=map.length-1;k>=0;k--)if(map[k][1]<=pos)return [map[k][0],Math.min(pos-map[k][1],map[k][0].data.length)]};
+ const r=document.createRange();const[a1,o1]=at(i),[a2,o2]=at(Math.min(j,txt.length));r.setStart(a1,o1);r.setEnd(a2,o2);return r}
+function sugMark(r,ok){if(!HLS||!r)return;CSS.highlights.delete('amsug');CSS.highlights.delete('amsugok');CSS.highlights.set(ok?'amsugok':'amsug',new Highlight(r))}
+function sugShow(p,s,ok){const r=rangeIn(p,s);(p||{}).scrollIntoView?.({behavior:'smooth',block:'center'});sugMark(r,ok);closeDrawers()}
+function runSug(){if(sugDoc!==doc){sugDoc=doc;sugDone=[];sugItems=[]}const key=x=>x.k+'\u0001'+x.s,prev=sugItems;sugItems=[];const all=docText();paras().concat([...ed.querySelectorAll('td')]).forEach(p=>{const t=p.textContent;
  t.split(/(?<=[.!?])\s+/).forEach(s=>{const n=words(s).length;if(n>30)sugItems.push({k:'Ayat panjang',p,s,msg:T('{n} perkataan. Cuba pecahkan kepada dua ayat.',{n})})});
  WORDY.forEach(([a,b])=>{if(reFor(a).test(t))sugItems.push({k:'Frasa berjela',p,s:a,fix:[a,b],msg:T('Guna “{b}”.',{b})})});
  INF.forEach(([a,b])=>{if(reFor(a).test(t))sugItems.push({k:'Tidak formal',p,s:a,fix:[a,b],msg:T('Guna “{b}” dalam penulisan akademik.',{b})})});
@@ -470,10 +476,13 @@ function runSug(){sugItems=[];const all=docText();paras().concat([...ed.querySel
  const pm=t.match(/(?<![\p{L}])di\p{L}{3,}\s+oleh(?![\p{L}])/giu)||[];pm.slice(0,2).forEach(m=>sugItems.push({k:'Ayat pasif',p,s:m,msg:T('Pertimbangkan ayat aktif jika pelaku penting.')}))});
  const w=words(all),sl=all.split(/(?<=[.!?])\s+|\n+/).filter(s=>words(s).length>2),avg=w.length/(sl.length||1),lng=w.filter(x=>x.length>=12).length/(w.length||1)*100;
  const read=T(avg<=16&&lng<12?'Mudah dibaca':avg<=22?'Sederhana':'Sukar dibaca');
+ {const now=new Set(sugItems.map(key));prev.forEach(x=>{if(!now.has(key(x))&&!sugDone.some(d=>key(d)===key(x)))sugDone.unshift({...x,at:Date.now()})});sugDone=sugDone.filter(d=>!now.has(key(d))).slice(0,30)}
  $('#sugSum').textContent=T('{n} cadangan',{n:sugItems.length});
  $('#sugKv').innerHTML=`<div><b>${read}</b><span>${T('tahap kebolehbacaan')}</span></div><div><b>${avg.toFixed(1)}</b><span>${T('purata perkataan setiap ayat')}</span></div><div><b>${lng.toFixed(0)}%</b><span>${T('perkataan panjang (12+ huruf)')}</span></div><div><b>${sugItems.filter(x=>x.k==='Ayat panjang').length}</b><span>${T('ayat lebih 30 perkataan')}</span></div>`;
  $('#sugList').innerHTML=sugItems.length?sugItems.map((x,i)=>`<div class="item"><span class="tag">${T(x.k)}</span><q>${esc(x.s.slice(0,140))}${x.s.length>140?'…':''}</q><div>${esc(x.msg)}</div><div class="row" style="margin-top:8px"><button class="sbtn sm" data-sg="${i}">${T('Lihat')}</button>${x.fix?`<button class="sbtn sm pri" data-sf="${i}">${T('Betulkan')}</button>`:''}</div></div>`).join(''):`<p class="pnote">${T('Tiada cadangan. Bagus!')}</p>`;
- $$('[data-sg]').forEach(b=>b.onclick=()=>{sugItems[b.dataset.sg].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+ $('#sugList').insertAdjacentHTML('beforeend',sugDone.length?`<h4 class="sugdh">✓ ${T('Dah dibaiki ({n})',{n:sugDone.length})}</h4>`+sugDone.map((x,i)=>`<div class="item done"><span class="tag ok">✓ ${T('Dah dibaiki')}</span><q>${esc(x.s.slice(0,120))}${x.s.length>120?'…':''}</q><div class="pnote">${T(x.k)}</div><div class="row" style="margin-top:6px"><button class="sbtn sm" data-sd="${i}">${T('Lihat')}</button></div></div>`).join(''):'');
+ $$('[data-sg]').forEach(b=>b.onclick=()=>{const x=sugItems[b.dataset.sg];sugShow(x.p,x.s,false)});
+ $$('[data-sd]').forEach(b=>b.onclick=()=>{const x=sugDone[b.dataset.sd];sugShow(x.p,null,true)});
  $$('[data-sf]').forEach(b=>b.onclick=()=>{const x=sugItems[b.dataset.sf],[a,r]=x.fix;applyFix(x.p,a,r,false);changed();runSug();toast(T('Dibetulkan'))});
  const nf=sugItems.filter(x=>x.fix).length;$('#sugAll').hidden=!nf;$('#sugAll').textContent=T('Betulkan semua yang mudah ({n})',{n:nf});$('#sugManual').hidden=!!nf||!sugItems.length}
 $('#sugAll').onclick=()=>{let n=0;const done=new Set();sugItems.filter(x=>x.fix).forEach(x=>{const k=x.fix[0]+'|'+x.fix[1];n+=applyFix(x.p,x.fix[0],x.fix[1],true);done.add(k)});changed();runSug();toast(n?T('{n} pembetulan dibuat',{n}):T('Tiada yang boleh dibetulkan automatik'))};
