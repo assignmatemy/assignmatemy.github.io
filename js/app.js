@@ -131,7 +131,7 @@ window.AM_APP={
 };
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
 function unnest(){ed.querySelectorAll('td table,th table').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
-function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';$('#page').classList.toggle('thesis',!!d.thesis);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
+function load(d){doc=d;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';applyLayout(d);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
 function save(){doc.html=ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');doc.updated=Date.now();LS.set(DK,docs);LS.set(DK+'.cur',doc.id);window.AM_ACC?.push?.(doc);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;function dirty(){$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
@@ -241,7 +241,26 @@ $('#insImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fil
 function addCaption(k){const p=document.createElement('p');p.className='cap';p.dataset.k=k;p.innerHTML=`<span class="capn" contenteditable="false">${esc(k)}:</span> ${T('Tulis kapsyen di sini')}`;const b=curBlock();if(b&&b.nextSibling)ed.insertBefore(p,b.nextSibling);else ed.appendChild(p);changed()}
 $('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
 $('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertNode(d)};
-$('#thesisBtn').onclick=()=>{doc.thesis=!doc.thesis;$('#page').classList.toggle('thesis',doc.thesis);toast(T(doc.thesis?'Margin tesis: kiri 4 cm, langkau baris 2.0':'Margin biasa'));dirty()};
+function lay(d=doc){return{mg:d.mg||(d.thesis?'tesis':'biasa'),ls:+(d.ls||(d.thesis?2:1.5)),ps:d.ps??8,pn:d.pn!==false}}
+function applyLayout(d=doc){if(!d)return;const L=lay(d),P=$('#page');P.classList.toggle('thesis',L.mg==='tesis');P.classList.toggle('mg-sempit',L.mg==='sempit');P.style.lineHeight=L.ls;P.style.setProperty('--ps',L.ps+'pt');ed.querySelectorAll('.pbr').forEach(x=>x.dataset.l=T('Pemisah halaman'))}
+const MARG={biasa:[2.5,2.5,2.5,2.5],tesis:[2.5,2.5,2.5,4],sempit:[1.27,1.27,1.27,1.27]};
+function insertPageBreak(){snapDocHist();let r=savedRange&&ed.contains(savedRange.startContainer)?savedRange:null;let blk=r?r.startContainer:null;while(blk&&blk.parentNode!==ed)blk=blk.parentNode;
+ const pb=document.createElement('div');pb.className='pbr';pb.contentEditable='false';pb.dataset.l=T('Pemisah halaman');const np=document.createElement('p');np.innerHTML='<br>';
+ if(blk){blk.after(pb);pb.after(np)}else{ed.append(pb,np)}const q=document.createRange();q.setStart(np,0);q.collapse(true);getSelection().removeAllRanges();getSelection().addRange(q);changed();toast(T('Pemisah halaman dimasukkan. Bahagian selepas ini bermula di halaman baharu dalam Word.'),true)}
+function layoutModal(){const L=lay(),seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button type="button" class="${String(L[k])===String(v)?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>`;
+ modal(`<h3>${T('Susun atur halaman')}</h3><div class="lay">
+ <button type="button" class="sbtn pri" id="lyThesis" style="width:100%">🎓 ${T('Format tesis (kiri 4 cm, jarak baris 2.0)')}</button>
+ <label>${T('Margin')}</label>${seg('mg',[['biasa',T('Biasa (2.5 cm)')],['tesis',T('Tesis (kiri 4 cm)')],['sempit',T('Sempit (1.27 cm)')]])}
+ <label>${T('Jarak baris')}</label>${seg('ls',[[1,'1.0'],[1.15,'1.15'],[1.5,'1.5'],[2,'2.0']])}
+ <label>${T('Jarak selepas perenggan')}</label>${seg('ps',[[0,'0 pt'],[6,'6 pt'],[8,'8 pt'],[12,'12 pt']])}
+ <label>${T('Nombor halaman dalam Word')}</label>${seg('pn',[[true,T('Ada')],[false,T('Tiada')]])}
+ <button type="button" class="sbtn" id="lyPb" style="width:100%">📄 ${T('Masukkan pemisah halaman di kursor')}</button>
+ <p class="pnote">${T('Pintasan: Ctrl + Enter untuk pemisah halaman. Tetapan ini disimpan dalam dokumen dan ikut fail Word.')}</p></div><button type="button" class="sbtn" id="lyClose" style="width:100%;margin-top:6px">${T('Tutup')}</button>`,b=>{
+  b.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{const k=x.parentNode.dataset.k;let v=x.dataset.v;v=k==='mg'?v:k==='pn'?v==='true':+v;doc[k]=v;if(k==='mg')doc.thesis=v==='tesis';x.parentNode.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));applyLayout();dirty()});
+  b.querySelector('#lyThesis').onclick=()=>{doc.mg='tesis';doc.thesis=true;doc.ls=2;applyLayout();dirty();closeModal();toast(T('Format tesis: margin kiri 4 cm, jarak baris 2.0'))};
+  b.querySelector('#lyPb').onclick=()=>{closeModal();insertPageBreak()};b.querySelector('#lyClose').onclick=closeModal})}
+$('#thesisBtn').onmousedown=e=>e.preventDefault();$('#thesisBtn').onclick=layoutModal;
+ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const s=getSelection();if(s.rangeCount)savedRange=s.getRangeAt(0).cloneRange();insertPageBreak()}});
 function exitFocus(){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');$('#focusBtn').textContent=T('Fokus');toast(T('Mod Fokus ditutup supaya panel boleh dibuka.'))}
 $('#focusBtn').onclick=()=>{document.body.classList.toggle('focus');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus')};
 function renumber(){const c={};ed.querySelectorAll('.cap').forEach(p=>{const k=p.dataset.k||T('Rajah');c[k]=(c[k]||0)+1;let s=p.querySelector('.capn');if(!s){s=document.createElement('span');s.className='capn';s.contentEditable='false';p.prepend(s)}const t=`${k} ${c[k]}:`;if(s.textContent!==t)s.textContent=t})}
@@ -338,7 +357,7 @@ $('#sSort').onchange=()=>{if($('#sQ').value.trim())$('#sForm').requestSubmit()};
 const PH=[
 ["in today's fast-paced world","today"],["in today's world","today"],["in today's digital age","today"],["plays a pivotal role","is central"],["play a pivotal role","are central"],["plays a crucial role","matters"],["play a crucial role","matter"],["plays a vital role","matters"],["it is important to note that",""],["it is worth noting that",""],["moreover,","also,"],["furthermore,","also,"],["additionally,","also,"],["delve into","examine"],["delves into","examines"],["a testament to","evidence of"],["underscoring","showing"],["underscores","shows"],["fosters","builds"],["foster","build"],["navigate the complexities of","handle"],["ever-evolving","changing"],["seamlessly","smoothly"],["leverage","use"],["utilize","use"],["utilizes","uses"],["in the realm of","in"],["a myriad of","many"],["plethora of","range of"],["multifaceted","complex"],["transformative","major"],["ultimately,","in the end,"],["in conclusion,","overall,"],["not only","not only"],["holistic","whole"],["robust","strong"],["paramount","essential"],["tapestry","mix"],
 ["dalam era globalisasi ini","kini"],["dalam dunia yang serba moden ini","kini"],["dalam era yang serba mencabar ini","kini"],["memainkan peranan yang penting","penting"],["memainkan peranan penting","penting"],["memainkan peranan yang amat penting","sangat penting"],["tidak dapat dinafikan bahawa",""],["tidak dapat dinafikan lagi bahawa",""],["tambahan pula,","juga,"],["di samping itu,","selain itu,"],["oleh hal yang demikian,","oleh itu,"],["secara keseluruhannya,","ringkasnya,"],["konklusinya,","kesimpulannya,"],["sesungguhnya,",""],["bukan sahaja","bukan sahaja"],["holistik","menyeluruh"],["aspek yang amat penting","aspek penting"],["merupakan satu","ialah"],["adalah merupakan","ialah"],["dalam usaha untuk","untuk"],["seiring dengan arus pemodenan","kini"],["bagai aur dengan tebing","saling bergantung"],["mutakhir ini","kini"],["ibarat","seperti"]];
-function phraseList(){const extra=($('#aiCustom').value||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>[s,null]);return PH.concat(extra)}
+function phraseList(){const lines=id=>($(id).value||'').split('\n').map(s=>s.trim()).filter(Boolean),ig=new Set(lines('#aiIgnore').map(s=>s.toLowerCase())),extra=lines('#aiCustom').map(s=>[s,null]);return PH.concat(extra).filter(([p])=>!ig.has(p.toLowerCase()))}
 const reFor=p=>new RegExp('(?<![\\p{L}])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]")+'(?![\\p{L}])','giu');
 function analyze(text){const w=words(text),n=w.length;const sens=+$('#aiSens').value||1;let hits=0;const found={};
  phraseList().forEach(([p])=>{const m=text.match(reFor(p));if(m){hits+=m.length;found[p.toLowerCase()]=(found[p.toLowerCase()]||0)+m.length}});
@@ -360,7 +379,9 @@ function runAI(){const a=analyze(docText());$('#aiScore').textContent=a.score??'
  $('#aiParas').innerHTML=ps.length?ps.map((x,i)=>`<div class="item"><span class="tag">${T('{n}% gaya AI',{n:x.a.score})}</span><q>${esc(x.p.textContent.slice(0,160))}${x.p.textContent.length>160?'…':''}</q><div class="row"><button class="sbtn sm" data-pg="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-pf="${i}">${T('Baiki')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada perenggan yang cukup panjang.')}</p>`;
  $$('[data-pg]').forEach(b=>b.onclick=()=>{ps[b.dataset.pg].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
  $$('[data-pf]').forEach(b=>b.onclick=()=>{natPrev=ed.innerHTML;$('#natUndo').disabled=false;const c=naturalize(ps[b.dataset.pf].p);toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa klise untuk dibaiki'));changed()})}
-$('#aiRun').onclick=runAI;$('#aiHi').onchange=()=>highlight($('#aiHi').checked);$('#aiSens').oninput=runAI;$('#aiCustom').oninput=runAI;
+$('#aiRun').onclick=runAI;$('#aiHi').onchange=()=>highlight($('#aiHi').checked);{const S=LS.get('am.aiset',{});if(S.s)$('#aiSens').value=S.s;if(S.c)$('#aiCustom').value=S.c;if(S.i)$('#aiIgnore').value=S.i;
+ const sv=()=>{LS.set('am.aiset',{s:$('#aiSens').value,c:$('#aiCustom').value,i:$('#aiIgnore').value});runAI()};$('#aiSens').oninput=sv;$('#aiCustom').oninput=sv;$('#aiIgnore').oninput=sv;
+ $('#aiReset').onclick=()=>{$('#aiSens').value=1;$('#aiCustom').value='';$('#aiIgnore').value='';sv();toast(T('Tetapan semakan diset semula.'))}}
 
 /* ---------- natural ---------- */
 let natPrev=null;
@@ -372,7 +393,14 @@ function natPreview(){const before=analyze(docText());$('#natBefore').textConten
  $('#natList').innerHTML=f.length?`<h4>${T('Akan ditukar')}</h4>`+f.map(([p,c])=>{const r=PH.find(y=>y[0].toLowerCase()===p)[1];return`<div class="item">“${esc(p)}” → ${r?`“${esc(r)}”`:`<i>${T('dibuang')}</i>`} <span class="pnote">×${c}</span></div>`}).join(''):`<div class="natok">✓ ${T('Tulisan anda dah natural. Tiada frasa klise untuk dibaiki, jadi tak perlu tekan Baiki.')}</div>`;$('#natRun').disabled=!f.length}
 $('#natRun').onclick=()=>{natPrev=ed.innerHTML;const c=naturalize(ed);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa klise dalam dokumen. Tulisan anda dah natural.'));changed();natPreview()};
 $('#natSel').onmousedown=e=>e.preventDefault();
-$('#natSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}let n=savedRange.commonAncestorContainer;if(n.nodeType===3)n=n.parentNode;natPrev=ed.innerHTML;const c=naturalize(n);$('#natUndo').disabled=false;toast(c?T('{n} frasa dibaiki',{n:c}):T('Ayat ini tiada frasa klise, jadi tiada apa nak dibaiki. Nak tulis semula ayat? Guna tab Rephrase.'));changed()};
+$('#natSel').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}let n=savedRange.commonAncestorContainer;if(n.nodeType===3)n=n.parentNode;while(n!==ed&&n.parentNode!==ed&&!/^(P|LI|TD|TH|H[1-3])$/.test(n.tagName))n=n.parentNode;if(n===ed){n=savedRange.startContainer;while(n.parentNode!==ed)n=n.parentNode}
+ const cl=n.cloneNode(true),c=naturalize(cl);if(!c){toast(T('Ayat ini tiada frasa klise, jadi tiada apa nak dibaiki. Nak tulis semula ayat? Guna Natural writing.'));return}
+ const pairs=PH.filter(([p,r])=>r.toLowerCase()!==p.toLowerCase());let bh=esc(n.textContent);pairs.forEach(([p])=>{bh=bh.replace(reFor(p),m=>`<del>${m}</del>`)});
+ const sb=analyze(n.textContent).score,sa=analyze(cl.textContent).score;
+ modal(`<h3>${T('Sebelum → selepas')}</h3><p class="pnote">${T('{n} frasa klise akan dibaiki. Sitasi dan nombor tidak diubah.',{n:c})}${sb!=null&&sa!=null?' '+T('Skor gaya AI: {a} → {b}',{a:sb,b:sa}):''}</p>
+  <div class="ba2"><div><b>${T('Sebelum')}</b><p>${bh}</p></div><div><b>${T('Selepas')}</b><p>${esc(cl.textContent)}</p></div></div>
+  <div class="row" style="margin-top:12px"><button class="sbtn pri" id="nbGo">${T('Ganti dalam dokumen')}</button><button class="sbtn" id="nbX">${T('Batal')}</button></div>`,b=>{
+  b.querySelector('#nbX').onclick=closeModal;b.querySelector('#nbGo').onclick=()=>{closeModal();natPrev=ed.innerHTML;snapDocHist();beginMark&&beginMark(true);naturalize(n);$('#natUndo').disabled=false;changed();toast(T('{n} frasa dibaiki',{n:c}),true)}})};
 $('#natUndo').onclick=()=>{if(natPrev==null)return;ed.innerHTML=natPrev;natPrev=null;$('#natUndo').disabled=true;changed();toast(T('Dibuat asal'))};
 
 /* ---------- rephrase ---------- */
@@ -479,20 +507,21 @@ async function exportDocx(){
  if(!window.docxMath)await loadScript(V+'math.iife.js');
  if(!window.docxHtml)await loadScript(V+'html.iife.js');
  const c=$('#page').cloneNode(true);c.querySelectorAll('#demoNote,#selHint,.selhint').forEach(n=>n.remove());c.querySelectorAll('[data-hint]').forEach(n=>{n.removeAttribute('data-hint');n.classList.remove('hint')});c.querySelectorAll('.flash,.amflash').forEach(n=>n.classList.remove('flash','amflash'));c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
- const lh=doc.thesis?2:1.5;
- const css=`body{font-family:"Times New Roman";font-size:12pt}h1{font-size:18pt;font-weight:bold;text-align:center;color:#000}h2{font-size:14pt;font-weight:bold;color:#000}h3{font-size:12pt;font-weight:bold;font-style:italic;color:#000}p,li{text-align:justify;line-height:${lh};margin:0 0 8pt}h1{margin:0 0 4pt}h2{margin:16pt 0 6pt}h3{margin:12pt 0 4pt}.toc{margin:6pt 0 12pt}.sub,.cap{text-align:center}.capn{font-weight:bold}.cite{color:#000}#biblio p{text-align:left;margin-left:0.5in;text-indent:-0.5in}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}.toc{border:1px dashed #999;padding:6px}`;
- const children=docxHtml.htmlToContent(c.innerHTML,{stylesheet:css,maxImageWidth:doc.thesis?560:600});
+ const LY=lay(),lh=LY.ls,MG=MARG[LY.mg];
+ const css=`body{font-family:"Times New Roman";font-size:12pt}h1{font-size:18pt;font-weight:bold;text-align:center;color:#000}h2{font-size:14pt;font-weight:bold;color:#000}h3{font-size:12pt;font-weight:bold;font-style:italic;color:#000}p,li{text-align:justify;line-height:${+(lh*1.2).toFixed(3)};margin:0 0 ${LY.ps}pt}.pbr{break-after:page}h1{margin:0 0 4pt}h2{margin:16pt 0 6pt}h3{margin:12pt 0 4pt}.toc{margin:6pt 0 12pt}.sub,.cap{text-align:center}.capn{font-weight:bold}.cite{color:#000}#biblio p{text-align:left;margin-left:0.5in;text-indent:-0.5in}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}.toc{border:1px dashed #999;padding:6px}`;
+ const children=docxHtml.htmlToContent(c.innerHTML,{stylesheet:css,maxImageWidth:LY.mg==='tesis'?560:LY.mg==='sempit'?660:600});
  const D=docx,cm=v=>Math.round(v*567);
  const d=new D.Document({creator:'AssignMate',title:doc.title,styles:{default:{document:{run:{font:'Times New Roman',size:24}}}},
-  sections:[{properties:{page:{margin:{top:cm(2.5),bottom:cm(2.5),right:cm(2.5),left:cm(doc.thesis?4:2.5)}}},children}]});
+  sections:[{properties:{page:{margin:{top:cm(MG[0]),right:cm(MG[1]),bottom:cm(MG[2]),left:cm(MG[3])}}},...(LY.pn?{footers:{default:new D.Footer({children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({children:[D.PageNumber.CURRENT],size:22})]})]})}}:{}),children}]});
  const blob=await D.Packer.toBlob(d);
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=((doc.title||T('tugasan')).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'AssignMate')+'.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
  toast(T('Fail Word (.docx) dimuat turun ✓'))}
-function exportHtml(){const c=$('#page').cloneNode(true);c.querySelectorAll('#demoNote,#selHint,.selhint').forEach(n=>n.remove());c.querySelectorAll('[data-hint]').forEach(n=>{n.removeAttribute('data-hint');n.classList.remove('hint')});c.querySelectorAll('.flash,.amflash').forEach(n=>n.classList.remove('flash','amflash'));c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const m=doc.thesis?'2.5cm 2.5cm 2.5cm 4cm':'2.5cm';
- return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(doc.title)}</title><style>@page{margin:${m}}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:${doc.thesis?2:1.5}}h1{font-size:18pt;text-align:center}h2{font-size:14pt}h3{font-size:12pt;font-style:italic}p{text-align:justify;margin:0 0 8pt}.cap{text-align:center}.sub{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt}img{max-width:100%}#biblio p{margin-left:2em;text-indent:-2em}.toc{border:1px dashed #bbb;padding:8pt}</style></head><body>${c.innerHTML}</body></html>`}
+function exportHtml(){const c=$('#page').cloneNode(true);c.querySelectorAll('#demoNote,#selHint,.selhint').forEach(n=>n.remove());c.querySelectorAll('[data-hint]').forEach(n=>{n.removeAttribute('data-hint');n.classList.remove('hint')});c.querySelectorAll('.flash,.amflash').forEach(n=>n.classList.remove('flash','amflash'));c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));const LY=lay(),m=MARG[LY.mg].map(x=>x+'cm').join(' ');
+ return`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(doc.title)}</title><style>@page{margin:${m}}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:${LY.ls}}h1{font-size:18pt;text-align:center}h2{font-size:14pt}h3{font-size:12pt;font-style:italic}p{text-align:justify;margin:0 0 ${LY.ps}pt}.pbr{page-break-after:always;border:0}.cap{text-align:center}.sub{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt}img{max-width:100%}#biblio p{margin-left:2em;text-indent:-2em}.toc{border:1px dashed #bbb;padding:8pt}</style></head><body>${c.innerHTML}</body></html>`}
 $$('[data-exp]').forEach(b=>b.onclick=async()=>{save();const k=b.dataset.exp;$('#expMenu').hidden=true;if(window.AM_ACC?.isTrial?.()){AM_ACC.upsell();return}
  if(k==='ppt'){showTab('slide');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools');return}
  if(k==='doc'){try{toast(T('Menyediakan fail Word…'));await exportDocx()}catch(e){console.error(e);toast(T('Fail Word tidak dapat dibuat. Cuba lagi.'))}}
+ if(k==='txt'||k==='web'){const nm=((doc.title||T('tugasan')).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'AssignMate');const txt=k==='txt'?(docText()+'\n\n'+$('#biblio').innerText).replace(/\n{3,}/g,'\n\n'):exportHtml();const bl=new Blob([k==='txt'?'\ufeff'+txt:txt],{type:k==='txt'?'text/plain;charset=utf-8':'text/html;charset=utf-8'});const x=document.createElement('a');x.href=URL.createObjectURL(bl);x.download=nm+(k==='txt'?'.txt':'.html');document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},2000);toast(T('Fail dimuat turun ✓'))}
  if(k==='html'||k==='text'){try{await navigator.clipboard.writeText(k==='html'?exportHtml():docText()+'\n\n'+$('#biblio').innerText);toast(T('Disalin. Tampal ke Word atau Google Docs.'))}catch(e){toast(T('Tidak dapat menyalin di paparan ini'))}}
  if(k==='print'){try{window.print()}catch(e){toast(T('Cetakan disekat di paparan ini'))}}});
 const ps=document.createElement('style');ps.textContent='@media print{.top,.tbw,.side,.panel,.stat,.bnav,#demoNote,#landing{display:none!important}.grid{display:block;padding:0}.canvas{padding:0}.page{box-shadow:none;max-width:none;padding:0}.page::before{display:none}::highlight(ai){background:none}}';document.head.appendChild(ps);
@@ -1263,6 +1292,30 @@ document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Ke
   let x0=null;$('#stImgA').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('#stImgA').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){e.preventDefault();go(i+(dx<0?1:-1))}});
   const tabsEl=$('#stTabs');const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){go(i);io.disconnect()}},{rootMargin:'300px'});io.observe(tabsEl);tabs();
   document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>go(i),40)})}}
+
+/* ---------- cari & ganti ---------- */
+{let hits=[],cur=-1;const FB=$('#frBar'),HL=window.CSS&&CSS.highlights;
+ const esc_re=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ function rx(){const q=$('#frQ').value;if(!q)return null;let p=esc_re(q);if($('#frWord').checked)p=`(?<![\\p{L}\\p{N}])${p}(?![\\p{L}\\p{N}])`;return new RegExp(p,'gu'+($('#frCase').checked?'':'i'))}
+ function scan(){hits=[];const re=rx();if(re){const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('[contenteditable="false"]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode()){for(const m of n.data.matchAll(re)){if(!m[0])continue;const r=new Range();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);hits.push(r)}}}
+  if(cur>=hits.length)cur=hits.length-1;if(cur<0&&hits.length)cur=0;paint()}
+ function paint(){$('#frN').textContent=$('#frQ').value?(hits.length?`${cur+1}/${hits.length}`:T('Tiada')):'';
+  if(HL){CSS.highlights.delete('amfind');CSS.highlights.delete('amfindcur');if(hits.length){CSS.highlights.set('amfind',new Highlight(...hits));if(hits[cur])CSS.highlights.set('amfindcur',new Highlight(hits[cur]))}}}
+ function show(){const r=hits[cur];if(!r)return;const el=r.startContainer.parentElement;const rc=r.getBoundingClientRect();if(rc.top<120||rc.bottom>innerHeight-80)el.scrollIntoView({block:'center',behavior:'smooth'});paint()}
+ function step(d){if(!hits.length)return;cur=(cur+d+hits.length)%hits.length;show()}
+ window.AM_FIND=open;
+ function open(rep){FB.hidden=false;const s=getSelection(),t=s.rangeCount&&ed.contains(s.anchorNode)?s.toString().trim():'';if(t&&t.length<80&&!t.includes('\n'))$('#frQ').value=t;scan();show();setTimeout(()=>{const i=rep&&$('#frQ').value?$('#frR'):$('#frQ');i.focus();i.select()},30)}
+ function close(){FB.hidden=true;hits=[];cur=-1;if(HL){CSS.highlights.delete('amfind');CSS.highlights.delete('amfindcur')}}
+ function repl(r,txt){r.deleteContents();if(txt)r.insertNode(document.createTextNode(txt))}
+ $('#frBtn').onmousedown=e=>e.preventDefault();$('#frBtn').onclick=()=>FB.hidden?open(false):close();
+ $('#frQ').oninput=()=>{cur=0;scan();show()};['#frCase','#frWord'].forEach(s=>$(s).onchange=()=>{scan();show()});
+ $('#frQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}else if(e.key==='Escape')close()};
+ $('#frR').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#frOne').click()}else if(e.key==='Escape')close()};
+ $('#frNext').onclick=()=>step(1);$('#frPrev').onclick=()=>step(-1);$('#frX').onclick=close;
+ $('#frOne').onclick=()=>{if(!hits.length){scan();if(!hits.length){toast(T('Tiada padanan.'));return}}snapDocHist();repl(hits[cur],$('#frR').value);changed();scan();show()};
+ $('#frAll').onclick=()=>{scan();if(!hits.length){toast(T('Tiada padanan.'));return}snapDocHist();const n=hits.length,v=$('#frR').value;for(let i=hits.length-1;i>=0;i--)repl(hits[i],v);changed();scan();toast(T('{n} padanan diganti.',{n}),true)};
+ document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if((k==='f'||k==='h')&&!$('#studio').hidden){e.preventDefault();open(k==='h')}});
+ ed.addEventListener('input',()=>{if(!FB.hidden)setTimeout(scan,0)});document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>applyLayout(),40)})}
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
