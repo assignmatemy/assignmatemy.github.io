@@ -576,3 +576,16 @@ details.evcat[open]>summary{margin-bottom:6px}
 .tb .rl select{min-height:34px;border:0;border-radius:10px;background:var(--bg2);padding:0 6px;font:inherit;font-size:13px}
 @media(min-width:701px){.tb>.rg{flex-wrap:wrap;flex:1 1 auto;row-gap:2px}}
 .usesel{margin:0 0 6px}
+/* saiz tulisan UI lebih besar & mudah dibaca (gaya Writing Studio) */
+.rtabs button{font-size:16px;font-weight:600;padding:9px 16px 10px}
+.tb button,.tb select,.tb label.ib{font-size:15.5px;min-height:42px}
+.tb .rl,.tb .rl select{font-size:15px}
+.sbtn{font-size:15px;min-height:42px}
+.sbtn.sm{font-size:14.5px;min-height:38px}
+.pnote{font-size:13.5px}
+.howto{font-size:14.5px}.howto>b:first-child{font-size:15.5px}
+.panel .f label,.panel label{font-size:14.5px}
+.panel textarea,.panel select,.panel .inp,.panel input[type=text]{font-size:15px}
+.side h4,.panel h4{font-size:14px}
+.selbar button{font-size:14.5px}
+.dli{font-size:15px}.dli small{font-size:13px}
