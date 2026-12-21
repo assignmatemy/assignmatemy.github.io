@@ -232,7 +232,7 @@ let savedRange=null;
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange()});
 function restore(){ed.focus();if(savedRange&&ed.contains(savedRange.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(savedRange)}}
 function changed(){ed.dispatchEvent(new Event('input'))}
-function insertNode(node){window.AM_SNAP?.();restore();const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode)){ed.appendChild(node)}else{const r=s.getRangeAt(0);r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);s.removeAllRanges();s.addRange(r)}changed()}
+function insertNode(node){window.AM_SNAP?.();restore();const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode)){ed.appendChild(node)}else{const r=s.getRangeAt(0);if(node.classList?.contains('cite'))r.collapse(false);else r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);s.removeAllRanges();s.addRange(r)}changed()}
 function curBlock(){let n=savedRange?.startContainer;while(n&&n.parentNode!==ed)n=n.parentNode;return n}
 $$('#tb button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 $$('[data-cmd]').forEach(b=>b.onclick=()=>{restore();document.execCommand(b.dataset.cmd,false,null);changed()});
@@ -336,7 +336,13 @@ function mcUpd(){const n=$$('[data-mc]:checked').length;$('#mcBar').hidden=!n;$(
 $('#mcBtn').onmousedown=e=>e.preventDefault();
 $('#mcBtn').onclick=()=>{const ids=$$('[data-mc]:checked').map(c=>c.dataset.mc);if(!ids.length)return;cite(ids);$$('[data-mc]').forEach(c=>c.checked=false);mcUpd()};
 $('#mcClr').onclick=()=>{$$('[data-mc]').forEach(c=>c.checked=false);mcUpd()};
-function cite(id,noTrail){const add=[].concat(id);const s=savedRange;let n=s&&s.startContainer;while(n&&n!==ed){if(n.classList&&n.classList.contains('cite')){const ids=n.dataset.ids.split(',');add.forEach(i=>{if(!ids.includes(i))ids.push(i)});n.dataset.ids=ids.join(',');changed();flashCite(n);toast(T('Sitasi ditambah. Lihat yang berkelip kuning dalam dokumen.'));closeDrawers();return}n=n.parentNode}
+function citePoint(r0){const r=r0.cloneRange(),wide=!r0.collapsed;r.collapse(false);let nt=false;const c=r.endContainer;
+ if(wide&&c.nodeType===3){let o=r.endOffset;const d=c.data;while(o>0&&/[\s\u00a0]/.test(d[o-1]))o--;
+  if(!(o>0&&/[.!?]/.test(d[o-1]))){const m=/[.!?](?=[\s\u00a0]|$)/.exec(d.slice(o));let e=m?o+m.index+1:o;if(!m)while(e<d.length&&!/[\s\u00a0]/.test(d[e]))e++;r.setStart(c,e);r.setEnd(c,e)}else{r.setStart(c,o);r.setEnd(c,o)}}if(c.nodeType===3){let o=r.endOffset;while(o>0&&/\s/.test(c.data[o-1]))o--;if(o>0&&/[.!?]/.test(c.data[o-1])){r.setStart(c,o-1);r.setEnd(c,o-1);nt=true}}return[r,nt]}
+function cite(id,noTrail){const add=[].concat(id);
+ /* jangan sekali-kali padam teks yang disorot: sitasi diletak di hujung sorotan */
+ if(savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer)){const[r,nt]=citePoint(savedRange);savedRange=r;noTrail=noTrail||nt;const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+ const s=savedRange;let n=s&&s.startContainer;while(n&&n!==ed){if(n.classList&&n.classList.contains('cite')){const ids=n.dataset.ids.split(',');add.forEach(i=>{if(!ids.includes(i))ids.push(i)});n.dataset.ids=ids.join(',');changed();flashCite(n);toast(T('Sitasi ditambah. Lihat yang berkelip kuning dalam dokumen.'));closeDrawers();return}n=n.parentNode}
  const sp=document.createElement('span');sp.className='cite';sp.contentEditable='false';sp.dataset.ids=add.join(',');restore();insertNode(sp);if(noTrail){const pv=sp.previousSibling;if(pv&&pv.nodeType===3&&!/\s$/.test(pv.data))pv.data+=' '}else sp.after(document.createTextNode('\u00a0'));changed();toast(T('Sitasi dimasukkan. Lihat yang berkelip kuning dalam dokumen.'));closeDrawers();flashCite(sp)}
 function flashCite(el){setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),3200)},250)}
 const citeIdx={};function findCites(id){const L=[...ed.querySelectorAll('.cite')].filter(c=>(c.dataset.ids||'').split(',').includes(id));if(!L.length){toast(T('Rujukan ini belum disitasi dalam dokumen.'));return}const i=(citeIdx[id]=((citeIdx[id]??-1)+1)%L.length);closeDrawers();flashCite(L[i]);toast(T('Sitasi {i} daripada {n}. Tekan lagi untuk seterusnya.',{i:i+1,n:L.length}))}
@@ -983,7 +989,7 @@ function pickRef(atRange){if(!doc.refs.length){modal(`<h3>${T('Belum ada rujukan
  const st=$('#citeStyle').value;
  modal(`<h3>${T('Pilih sumber untuk disitasi')}</h3>${doc.refs.length>6?`<input class="inp" id="prQ" placeholder="${T('Cari nama atau tajuk…')}" style="width:100%;margin:6px 0 8px">`:''}<div class="hub" style="grid-template-columns:1fr" id="prL">${doc.refs.map(r=>`<button type="button" class="hubi" data-pr="${esc(r.id)}"><span class="hic">📌</span><span><b>${shortName(r,st)}, ${esc(r.year||T('t.t.'))}</b><small>${esc((r.title||'').slice(0,90))}</small></span></button>`).join('')}</div><button class="sbtn" id="prX" style="margin-top:10px">${T('Batal')}</button>`,b=>{
   b.querySelector('#prX').onclick=closeModal;const q=b.querySelector('#prQ');if(q)q.oninput=()=>{const v=q.value.toLowerCase();b.querySelectorAll('[data-pr]').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(v))};
-  b.querySelectorAll('[data-pr]').forEach(x=>x.onclick=()=>{closeModal();const r=atRange.cloneRange();let nt=false;const c=r.endContainer;if(c.nodeType===3){let o=r.endOffset;while(o>0&&/\s/.test(c.data[o-1]))o--;if(o>0&&/[.!?]/.test(c.data[o-1])){r.setStart(c,o-1);r.setEnd(c,o-1);nt=true}}savedRange=r;cite(x.dataset.pr,nt)})})}
+  b.querySelectorAll('[data-pr]').forEach(x=>x.onclick=()=>{closeModal();const[r,nt]=citePoint(atRange);savedRange=r;cite(x.dataset.pr,nt)})})}
 /* satu butang Tambah rujukan */
 $('#reAdd').onclick=()=>addRefMenu();$('#reDoc').onclick=()=>importFromDoc();
 function addRefMenu(){const n=docRefLines().length;openTool('refs');
