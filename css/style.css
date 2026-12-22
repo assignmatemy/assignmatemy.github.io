@@ -796,3 +796,13 @@ body.in-studio .mclose{box-shadow:none}
  body.simple.focus .grid{grid-template-columns:minmax(0,1fr)}
  body.simple.focus .side{display:none}
 }
+/* skrin laptop (1101–1279px): kotak Dokumen juga sentiasa nampak, lebih sempit */
+@media(min-width:1101px) and (max-width:1279px){
+ body.simple .grid{grid-template-columns:220px minmax(0,1fr) 340px}
+ body.simple .side{position:sticky;top:140px;left:auto;bottom:auto;width:auto;z-index:auto;transform:none;transition:none}
+ body.simple #docBtn{display:none}
+ body.simple .drawerbg.open{display:none}
+ body.simple.focus .grid{grid-template-columns:minmax(0,1fr)}
+ body.simple.focus .side{display:none}
+ body.in-studio .sdact .sbtn{font-size:11px!important;padding:0 2px}
+}
