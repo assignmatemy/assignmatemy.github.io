@@ -787,3 +787,12 @@ body.in-studio .scorecard{background:var(--bg);color:var(--ink);border:1px solid
 .mclose{width:30px;height:30px;font-size:14px;margin:-10px -10px 0 10px;border-width:1px}
 body.in-studio .mclose{box-shadow:none}
 #modalBox h3{padding-right:4px;min-height:30px;margin-bottom:14px}
+/* skrin lebar: kotak Dokumen sentiasa nampak di kiri (seperti Writing Studio) */
+@media(min-width:1280px){
+ body.simple .grid{grid-template-columns:260px minmax(0,1fr) 370px}
+ body.simple .side{position:sticky;top:140px;left:auto;bottom:auto;width:auto;z-index:auto;transform:none;transition:none}
+ body.simple #docBtn{display:none}
+ body.simple .drawerbg.open{display:none}
+ body.simple.focus .grid{grid-template-columns:minmax(0,1fr)}
+ body.simple.focus .side{display:none}
+}
