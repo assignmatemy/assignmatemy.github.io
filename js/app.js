@@ -467,7 +467,8 @@ $('#natUndo').onclick=()=>{if(natPrev==null)return;ed.innerHTML=natPrev;natPrev=
 
 /* ---------- rephrase ---------- */
 let rpRange=null;
-function buildPrompt(){const t=$('#rpIn').value.trim(),tn=$('#rpTone').value,lg=$('#rpLang').value;if(!t){$('#rpPrompt').value='';return}
+function buildPrompt(){buildPrompt0();const tn=$('#rpTone').value;$$('#rpChips [data-tn]').forEach(b=>b.classList.toggle('on',b.dataset.tn===tn));const x=$('#rpExtra')?.value.trim(),p=$('#rpPrompt');if(x&&p.value){p.value=p.value.replace(/\n\n(Text|Teks):\n/,(m,w)=>(lang==='en'?` Additional instruction: ${x}.`:` Arahan tambahan: ${x}.`)+m)}}
+function buildPrompt0(){const t=$('#rpIn').value.trim(),tn=$('#rpTone').value,lg=$('#rpLang').value;if(!t){$('#rpPrompt').value='';return}
  if(tn==='tr_en'||tn==='tr_ms'){const to=tn==='tr_en';$('#rpPrompt').value=lang==='en'?`Translate the following text into ${to?'English':'Malay (Bahasa Melayu)'} for a university assignment. Keep the meaning and an academic tone. Keep all numbers and in-text citations in brackets exactly as they are, and keep the same paragraph breaks. Return only the translation.\n\nText:\n${t}`:`Terjemah teks berikut ke ${to?'Bahasa Inggeris':'Bahasa Melayu'} untuk assignment universiti. Kekalkan maksud dan nada akademik. Kekalkan semua nombor dan sitasi dalam kurungan sama seperti asal, dan kekalkan pembahagian perenggan. Beri hanya terjemahan.\n\nTeks:\n${t}`;return}
  if(lang==='en'){if(tn==='proof'){$('#rpPrompt').value=`Proofread the following text. Correct only spelling, grammar and punctuation. Do not change the style, meaning, technical terms, numbers or in-text citations in brackets. Keep the same paragraph breaks${{sama:'',ms:'. Answer in Malay',en:'. Answer in English'}[lg]}. Return only the corrected text.\n\nText:\n${t}`;return}const tone={humanize:'a natural style, as if written by the student themselves: vary sentence length, use plain and direct words, and remove clichés and unnecessary linking words',akademik:'a formal academic tone',parafrasa:'different wording and sentence structure (a paraphrase) with the same meaning',mudah:'simpler, easier-to-understand language',ringkas:'a more concise version',panjang:'a more detailed explanation'}[tn]||'a formal academic tone',ln={sama:', in the same language as the original',ms:', in Malay',en:', in English'}[lg];
   $('#rpPrompt').value=`Rewrite the following text in ${tone}${ln}. Keep the original meaning, all numbers, technical terms and in-text citations in brackets unchanged. Do not add new facts, figures or sources. Avoid clichés such as "in today's fast-paced world" or "plays a pivotal role". Return only the rewritten text.\n\nText:\n${t}`}
@@ -478,7 +479,7 @@ $$('.aibtn').forEach(a=>{a.addEventListener('pointerdown',()=>{buildPrompt();con
  a.addEventListener('click',e=>{buildPrompt();const v=$('#rpPrompt').value;if(!v){e.preventDefault();toast(T('Guna teks dipilih dahulu'));return}
   const [base,q]=AIURL[a.dataset.ai]||['#',''];a.href=q&&v.length<3500?q+encodeURIComponent(v):base;
   try{navigator.clipboard.writeText(v).then(()=>toast(T('Arahan disalin. Tampal (Ctrl+V) di laman AI jika kotak kosong, kemudian hantar.')),()=>{})}catch(x){}})});
-['rpIn','rpTone','rpLang'].forEach(i=>$('#'+i).addEventListener('input',buildPrompt));$('#rpTone').onchange=buildPrompt;$('#rpLang').onchange=buildPrompt;
+['rpIn','rpTone','rpLang','rpExtra'].forEach(i=>$('#'+i).addEventListener('input',buildPrompt));$$('#rpChips [data-tn]').forEach(b=>b.onclick=()=>{$('#rpTone').value=b.dataset.tn;buildPrompt()});$('#rpTone').onchange=buildPrompt;$('#rpLang').onchange=buildPrompt;
 $('#rpGrab').onmousedown=e=>e.preventDefault();
 $('#rpGrab').onclick=()=>{if(!savedRange||savedRange.collapsed){toast(T('Pilih teks dalam dokumen dahulu'));return}rpRange=savedRange.cloneRange();$('#rpIn').value=rpRange.toString();buildPrompt()};
 $('#rpCopy').onclick=async()=>{buildPrompt();try{await navigator.clipboard.writeText($('#rpPrompt').value);toast(T('Arahan disalin. Tampal di ChatGPT, Claude, Gemini atau Copilot.'))}catch(e){$('#rpPrompt').select();toast(T('Pilih dan salin arahan secara manual'))}};
@@ -496,7 +497,7 @@ function relinkCites(map,scope){if(!map||!map.size)return 0;let n=0;const root=s
  for(const [txt,ids] of map){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement.closest('.cite,.toc')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const hits=[];let t;while(t=w.nextNode()){let i=t.data.indexOf(txt);if(i>=0)hits.push([t,i])}
   hits.forEach(([t,i])=>{const r=document.createRange();r.setStart(t,i);r.setEnd(t,i+txt.length);const sp=document.createElement('span');sp.className='cite';sp.contentEditable='false';sp.dataset.ids=ids;sp.textContent=txt;r.deleteContents();r.insertNode(sp);n++})}
  return n}
-$('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){toast(T('Tampal hasil AI dalam kotak dahulu'));return}beginMark(true);
+$('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){$('#rpPaste').click();return}beginMark(true);
  const inT=$('#rpIn').value.trim(),nm=x=>x.replace(/\s+/g,' ').trim();let r=rpRange&&ed.contains(rpRange.startContainer)&&!rpRange.collapsed&&(!inT||nm(rpRange.toString())===nm(inT))?rpRange:null;
  if(!r&&inT)r=findMulti(inT);
  if(!r&&savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer))r=savedRange.cloneRange();
@@ -1022,14 +1023,14 @@ tour=function(i=0){$('#panel').classList.remove('tcol');const S=TSTEPS();i=Math.
 let lastAi=0;$$('.aibtn').forEach(a=>a.addEventListener('click',()=>{lastAi=Date.now()}));
 $('#rpPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}t=(t||'').trim();$('#rpPaste').classList.remove('pulse');
  if(!$('#rpIn').value.trim()){toast(T('Pilih ayat dalam dokumen dahulu (langkah 1).'));return}
- if(!t){$('#rpManual').open=true;$('#rpOut').focus();toast(T('Tak dapat baca jawapan yang disalin. Tampal dalam kotak (tekan lama → Tampal), kemudian tekan Ganti dalam dokumen.'));return}
+ if(!t){$('#rpOut').focus();toast(T('Tampal jawapan AI dalam kotak dahulu (tekan lama → Tampal), kemudian tekan Semak & guna teks ini.'));return}
  const pr=$('#rpPrompt').value.trim();if(pr&&(t===pr||t.slice(0,60)===pr.slice(0,60))){toast(T('Yang disalin masih arahan, bukan jawapan AI. Di laman AI, tekan butang salin pada jawapannya dahulu.'));return}
  if(t===$('#rpIn').value.trim()){toast(T('Yang disalin sama dengan ayat asal. Salin jawapan AI dahulu.'));return}
  $('#rpOut').value=t;$('#rpOut').dispatchEvent(new Event('input'));
  if(/berbeza|differ/i.test($('#rpCheck').textContent)){$('#rpManual').open=true;setTimeout(()=>$('#rpCheck').scrollIntoView({block:'center',behavior:'smooth'}),50);toast(T('Semak dahulu: nombor atau sitasi dalam jawapan AI berbeza. Betulkan jika perlu, kemudian tekan Ganti dalam dokumen.'));return}
  $('#rpApply').click()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!lastAi||Date.now()-lastAi>20*60e3)return;if(!$('#rpIn').value.trim()||$('#rpOut').value.trim())return;
- openTool('reph');$('#rpPaste').classList.add('pulse');setTimeout(()=>$('#rpPaste').scrollIntoView({block:'center',behavior:'smooth'}),200);toast(T('Dah salin jawapan AI? Tekan 📋 Tampal & Ganti.'))});
+ openTool('reph');$('#rpApply').classList.add('pulse');setTimeout(()=>$('#rpApply').scrollIntoView({block:'center',behavior:'smooth'}),200);toast(T('Dah salin jawapan AI? Tekan 📋 Tampal & Ganti.'))});
 /* sitasi terus dari bar pilihan */
 function pickRef(atRange){if(!doc.refs.length){modal(`<h3>${T('Belum ada rujukan')}</h3><p class="pnote">${T('Tambah rujukan dahulu, kemudian pilih ayat dan tekan Sitasi semula.')}</p><div class="row" style="margin-top:10px"><button class="sbtn pri" id="prAdd">${T('+ Tambah rujukan')}</button><button class="sbtn" id="prX">${T('Tutup')}</button></div>`,b=>{b.querySelector('#prX').onclick=closeModal;b.querySelector('#prAdd').onclick=()=>{closeModal();addRefMenu()}});return}
  const st=$('#citeStyle').value;
