@@ -719,3 +719,27 @@ body.in-studio .tabs button.on{background:none;color:var(--ink);border-bottom-co
 body.in-studio #panel.tcol #tabwrap{display:block}
 body.in-studio #panel .tbar{display:none!important}
 body.in-studio.simple .tabs .morebtn{border:0!important;border-bottom:2px solid transparent!important;background:none!important;color:var(--blue)!important;font-weight:600}
+/* panel Dokumen saya: padat, semua muat */
+body.in-studio .side{padding:12px}
+body.in-studio .ptitle.side-t{padding:0 0 8px}
+body.in-studio .ptitle.side-t b{font-size:15px;font-weight:700}
+body.in-studio .ptitle.side-t b::before{width:8px;height:8px}
+body.in-studio .ptitle.side-t span{font-size:11.5px}
+body.in-studio .sdact{gap:4px;margin-bottom:8px}
+body.in-studio .sdact .sbtn{min-height:32px!important;font-size:12px!important;padding:0 4px;border-radius:8px}
+body.in-studio .doclist{gap:4px}
+body.in-studio .dli{font-size:13px;border-radius:8px}
+body.in-studio .dli .dgo{padding:6px 2px 6px 10px;font-weight:600}
+body.in-studio .dli small{font-size:11px}
+body.in-studio .dli .dm{width:32px;font-size:15px}
+body.in-studio .side h4{margin:14px 0 6px}
+body.in-studio .side h4+.pnote{display:none}
+body.in-studio .ol li{margin-bottom:2px;gap:2px}
+body.in-studio .ol .olgo{font-size:12.5px;padding:5px 8px;font-weight:500;background:none}
+body.in-studio .ol li.l1 .olgo{font-weight:700}
+body.in-studio .ol li.l3 .olgo{font-size:12px}
+body.in-studio .ol button{min-height:30px;background:none;border-radius:6px}
+body.in-studio .ol button:hover{background:var(--bg)}
+body.in-studio .ol .olm{width:28px;font-size:15px;opacity:.5}
+body.in-studio .ol li:hover .olm{opacity:1}
+body.in-studio .olAdd{display:none}
