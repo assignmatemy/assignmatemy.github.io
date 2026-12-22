@@ -101,4 +101,5 @@ window.AM_DICT={
 ,"Tekan satu untuk buka.":"Tap one to open."
 ,"Tugasan, laporan, tesis atau halaman kosong, siap diformat":"Assignment, report, thesis or blank page, ready-formatted"
 ,"Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, kemudian pilih alat yang anda perlukan.":"Tap Tools for all tools. Easiest tip: select text in the document, then pick the tool you need.","Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada sumber.":"Click at the end of a sentence in the document, then tap Cite on a source."
+,"Panduan berkelip":"Blinking guide","Mati":"Off","Hidup":"On","Panduan berkelip dihidupkan":"Blinking guide turned on","Panduan berkelip dimatikan":"Blinking guide turned off"
 };

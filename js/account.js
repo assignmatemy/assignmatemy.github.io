@@ -449,6 +449,7 @@ function renderTopAcc() {
     <button type="button" data-um="acc">👤 ${T('Akaun & peranti')}</button>
     <button type="button" data-chpw>🔑 ${T('Tukar kata laluan')}</button>
     <button type="button" data-um="help">❓ ${T('Panduan pengguna')}</button>
+    <button type="button" data-um="guide">✨ ${T('Panduan berkelip')}: <b>${(localStorage.getItem('am.guide') ?? '1') === '0' ? T('Mati') : T('Hidup')}</b></button>
     ${state.admin ? `<a href="#admin" data-um="x">🛠️ ${T('Admin')}</a>` : ''}
     <button type="button" data-logout>🚪 ${T('Log keluar')}</button>`;
 }
@@ -472,6 +473,7 @@ document.addEventListener('click', e => {
   const k = it.dataset.um;
   if (k === 'acc') accModal();
   else if (k === 'help') $('#helpBtn')?.click();
+  else if (k === 'guide') { const off = (localStorage.getItem('am.guide') ?? '1') === '0'; localStorage.setItem('am.guide', off ? '1' : '0'); window.AM_APP?.toast?.(T(off ? 'Panduan berkelip dihidupkan' : 'Panduan berkelip dimatikan')); }
   else if (k === 'lang') { document.querySelector('.lb-s')?.click(); setTimeout(renderTopAcc, 50); }
 });
 async function pull(id) {

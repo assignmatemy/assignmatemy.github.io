@@ -159,6 +159,7 @@ let DK='am.docs',docs=[],doc=null;
 function initDocs(){docs=LS.get(DK,null);if(!Array.isArray(docs)||!docs.some(d=>!d.trash))docs=[...(Array.isArray(docs)?docs:[]),sampleDoc()];doc=docs.find(d=>d.id===LS.get(DK+'.cur','')&&!d.trash)||docs.find(d=>!d.trash);setTimeout(purgeTrash,4000)}
 /* Antara muka untuk account.js */
 window.AM_APP={
+ toast(m){toast(m)},
  setKey(k){DK=k},
  merge(rows){let local=LS.get(DK,null);if(!Array.isArray(local))local=[];const gone=new Set(LS.get(DK+'.gone',[]));const by=Object.fromEntries(local.filter(d=>!gone.has(d.id)).map(d=>[d.id,d]));
   (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id)return;if(d.deleted||gone.has(d.id)){delete by[d.id];return}const l=by[d.id];if(!l||(d.updated||0)>(l.updated||0))by[d.id]=d});
@@ -387,7 +388,7 @@ $('#mcClr').onclick=()=>{$$('[data-mc]').forEach(c=>c.checked=false);mcUpd()};
 function citePoint(r0){const r=r0.cloneRange(),wide=!r0.collapsed;r.collapse(false);let nt=false;const c=r.endContainer;
  if(wide&&c.nodeType===3){let o=r.endOffset;const d=c.data;while(o>0&&/[\s\u00a0]/.test(d[o-1]))o--;
   if(!(o>0&&/[.!?]/.test(d[o-1]))){const m=/[.!?](?=[\s\u00a0]|$)/.exec(d.slice(o));let e=m?o+m.index+1:o;if(!m)while(e<d.length&&!/[\s\u00a0]/.test(d[e]))e++;r.setStart(c,e);r.setEnd(c,e)}else{r.setStart(c,o);r.setEnd(c,o)}}if(c.nodeType===3){let o=r.endOffset;while(o>0&&/\s/.test(c.data[o-1]))o--;if(o>0&&/[.!?]/.test(c.data[o-1])){r.setStart(c,o-1);r.setEnd(c,o-1);nt=true}}return[r,nt]}
-function cite(id,noTrail){const add=[].concat(id);
+function cite(id,noTrail){GD.cite=Date.now();const add=[].concat(id);
  /* jangan sekali-kali padam teks yang disorot: sitasi diletak di hujung sorotan */
  if(savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer)){const[r,nt]=citePoint(savedRange);savedRange=r;noTrail=noTrail||nt;const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
  const s=savedRange;let n=s&&s.startContainer;while(n&&n!==ed){if(n.classList&&n.classList.contains('cite')){const ids=n.dataset.ids.split(',');add.forEach(i=>{if(!ids.includes(i))ids.push(i)});n.dataset.ids=ids.join(',');changed();flashCite(n);toast(T('Sitasi ditambah. Lihat yang berkelip kuning dalam dokumen.'));closeDrawers();return}n=n.parentNode}
@@ -1411,6 +1412,28 @@ document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Ke
   else{const c={...r,id:uid(),title:(r.title||'')+' '+T('(versi peranti lain)'),updated:Date.now()};docs.push(c);LS.set(DK,docs);window.AM_ACC?.push?.(c,true);renderDocs();toast(T('Dokumen ini juga diedit di peranti lain. Versi tersebut disimpan sebagai salinan dalam Dokumen saya.'))}}})}
 {const dt=$('#docTitle');let before='';let selOnUp=false;dt.addEventListener('focus',()=>{before=dt.value;dt.select();selOnUp=true});dt.addEventListener('mouseup',e=>{if(selOnUp){e.preventDefault();selOnUp=false}});dt.addEventListener('keydown',()=>{selOnUp=false});dt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dt.blur()}else if(e.key==='Escape'){dt.value=before;dt.blur()}});
  dt.addEventListener('blur',()=>{if(!dt.value.trim())dt.value=before||T('Tanpa tajuk');if(dt.value!==before){doc.title=dt.value.trim();dirty();renderDocs();toast(T('Nama dokumen ditukar.'))}})}
+/* ---------- panduan berkelip: tunjuk langkah seterusnya dalam alat ---------- */
+const GD={cite:0,caret:0,aic:{},chg:{},val:{},clk:{}};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))GD.caret=Date.now()});
+document.addEventListener('click',e=>{const a=e.target.closest('#panel a[data-ai]');if(a)GD.aic[curTab]=Date.now();const b=e.target.closest('#prRun,#evScan,#natRun,#slGo,#dtRun,#dtIns,#idChoice [data-im],#prAll');if(b)GD.clk[b.id||'idc']=Date.now()},true);
+function gVal(k,v){if(GD.val[k]!==v){GD.val[k]=v;GD.chg[k]=Date.now()}return GD.chg[k]||0}
+const vis=el=>el&&el.offsetParent!==null&&!el.disabled?el:null,q=s=>vis($(s)),qa=s=>[...document.querySelectorAll(s)].find(x=>vis(x))||null,
+ row=s=>{const x=qa(s);return x?x.closest('.aibtns')||x:null},aiDone=(t,since)=>(GD.aic[t]||0)>since;
+const GSTEP={
+ refs:()=>{if(!doc.refs.length)return q('#reAdd')||q('#addRefBtn');if(GD.caret<=GD.cite)return $('#page');return qa('#refList [data-cite],#p-refs [data-cite]')},
+ search:()=>{if(qa('#sRes .ref'))return qa('#sRes button[data-c="1"]');return $('#sQ').value.trim()?qa('#sForm button'):q('#sQ')},
+ reph:()=>{const v=$('#rpIn').value.trim(),t=gVal('rp',v);if(!v)return q('#rpGrab');if(!aiDone('reph',t))return row('#p-reph a[data-ai]');return $('#rpOut').value.trim()?q('#rpApply'):q('#rpOut')},
+ proof:()=>{if(!GD.clk.prRun)return q('#prRun');if(!GD.clk.prAll)return q('#prAll');return null},
+ ai:()=>{if(!GD.clk.natRun&&$('#natList')?.children.length)return q('#natRun');return null},
+ eval:()=>GD.clk.evScan?null:q('#evScan'),
+ idea:()=>{if(!GD.clk.idc)return $('#idChoice');return aiDone('idea',GD.clk.idc)?null:row('#p-idea a[data-ai]')},
+ kuliah:()=>{const v=$('#kuIn').value.trim(),t=gVal('ku',v);if(!v)return q('#kuSel');return aiDone('kuliah',t)?null:row('#p-kuliah a[data-ai]')},
+ jur:()=>{const v=$('#jText').value.trim(),t=gVal('jt',v);if(!v)return q('#jPick');return aiDone('jur',t)?null:row('#p-jur a[data-ai]')},
+ slide:()=>GD.clk.slGo?null:q('#slGo'),
+ data:()=>{if(q('#dtIns')&&!GD.clk.dtIns)return q('#dtIns');if(q('#dtRun')&&!GD.clk.dtRun)return q('#dtRun');return q('#dtPick')&&!q('#dtRun')?q('#dtPick'):null}};
+let gCur=null;function guide(){let el=null;try{const on=LS.get('am.guide',1)&&!$('#studio').hidden&&$('#modal').hidden&&(innerWidth>=1101||$('#panel').classList.contains('open'))&&!document.body.classList.contains('focus');if(on&&GSTEP[curTab])el=GSTEP[curTab]()}catch(e){el=null}
+ if(el===gCur)return;gCur?.classList.remove('gpulse');gCur=el;if(el){el.classList.add('gpulse');if(el.closest('#panel')&&!el.matches(':focus-within'))el.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+setInterval(guide,600);
 /* ---------- routing ---------- */
 function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','#admin','#peranti'].includes(h);
  if(st&&window.AM_ACC){const g=AM_ACC.gate();if(g!==true){$('#landing').hidden=true;$('#studio').hidden=true;if(g)location.replace(g);return}}
