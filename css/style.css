@@ -709,3 +709,13 @@ body.in-studio .modal{background:#0f172a66}body.in-studio .modal>div{border:1px 
 .aibox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}
 .aibox>b{display:block;font-size:14px;margin-bottom:2px}
 .aibox .aibtns .sbtn{min-height:34px;font-size:13px}
+/* tab Alat statik seperti Writing Studio: teks kecil, garis bawah, semua muat */
+body.in-studio .tabarr{display:none!important}
+body.in-studio .tabwrap::before,body.in-studio .tabwrap::after{display:none}
+body.in-studio .tabs{flex-wrap:wrap;overflow:visible;gap:0 1px;padding:4px 10px 0;cursor:default;scroll-snap-type:none;-webkit-mask-image:none;mask-image:none}
+body.in-studio .tabs button{border:0;border-bottom:2px solid transparent;background:none;border-radius:0;padding:8px 6px 7px;font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap;cursor:pointer}
+body.in-studio .tabs button:hover{color:var(--ink)}
+body.in-studio .tabs button.on{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+body.in-studio #panel.tcol #tabwrap{display:block}
+body.in-studio #panel .tbar{display:none!important}
+body.in-studio.simple .tabs .morebtn{border:0!important;border-bottom:2px solid transparent!important;background:none!important;color:var(--blue)!important;font-weight:600}
