@@ -92,4 +92,5 @@ window.AM_DICT={
 ,"Dilesenkan kepada":"Licensed to","Disimpan ke akaun anda":"Saved to your account","Mod cuba: disimpan dalam peranti ini":"Trial mode: saved on this device","Akaun & peranti":"Account & devices","Panduan pengguna":"User guide","Nama":"Name","Status":"Status","Belum aktif":"Not active yet","Lesen":"Licence","Seumur hidup · 2 peranti":"Lifetime · 2 devices","Perlu tukar peranti? Hubungi admin untuk reset peranti.":"Need to change devices? Contact the admin to reset your devices."
 ,"Buka fail":"Open file","📂 Buka fail Word":"📂 Open Word file"
 ,"📂 Buka Word":"📂 Open Word"
+,"Tekan nama anda, kemudian Panduan pengguna, untuk menu \"Apa nak buat?\".":"Tap your name, then User guide, for the \"What do you want to do?\" menu."
 };

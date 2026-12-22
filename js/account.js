@@ -445,12 +445,10 @@ function renderTopAcc() {
   const n = accName(), first = (n.split(/[\s@]/)[0] || n).toUpperCase().slice(0, 14);
   $('#accName').textContent = first;
   if (lb) { $('#licName').innerHTML = `${T('Dilesenkan kepada')}: <b>${esc(n.toUpperCase())}</b>`; $('#licSync').textContent = allowed() ? T('Disimpan ke akaun anda') : T('Mod cuba: disimpan dalam peranti ini'); }
-  const en = (localStorage.getItem('am.lang') || '"ms"').includes('en');
   $('#accMenu').innerHTML = `<div class="umh"><b>${esc(n)}</b><small>${esc(state.user.email || '')}</small></div>
     <button type="button" data-um="acc">👤 ${T('Akaun & peranti')}</button>
     <button type="button" data-chpw>🔑 ${T('Tukar kata laluan')}</button>
     <button type="button" data-um="help">❓ ${T('Panduan pengguna')}</button>
-    <button type="button" data-um="lang">🌐 ${en ? 'Bahasa Melayu' : 'English'}</button>
     ${state.admin ? `<a href="#admin" data-um="x">🛠️ ${T('Admin')}</a>` : ''}
     <button type="button" data-logout>🚪 ${T('Log keluar')}</button>`;
 }
