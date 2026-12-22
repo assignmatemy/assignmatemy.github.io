@@ -754,3 +754,22 @@ body.in-studio .tabs button{font-size:11.5px;padding:8px 3px 7px;letter-spacing:
 body.in-studio .tabs .morebtn.on{color:var(--ink)!important;border-bottom-color:var(--ink)!important}
 @media(max-width:600px){body.in-studio .tabs button{font-size:11px;padding:8px 2px 7px}}
 body.in-studio #docList .dli .dm{display:none}body.in-studio #docList .dli .dgo{padding-right:10px}
+
+/* audit: panel lebih ringkas */
+body.in-studio #panel .ptitle,body.in-studio #panel #tabDesc{display:none!important}
+details.hfold{border:0;background:none;padding:0;margin:0 0 10px}
+details.hfold>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--blue);list-style:none;display:inline-block}
+details.hfold>summary::-webkit-details-marker{display:none}
+details.hfold[open]>summary{margin-bottom:6px}
+details.hfold .hbody{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+details.hfold .hbody>b:first-child{display:block;margin-bottom:4px}
+details.hfold .hbody ol{margin:0;padding-left:20px}
+/* bar pilihan teks: putih kemas */
+body.in-studio .selbar{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px #0000002a;border-radius:12px}
+body.in-studio .selbar button{color:var(--ink)}
+body.in-studio .selbar button:hover{background:var(--bg)}
+body.in-studio .selbar .sbl{color:var(--mute)}
+/* skor gaya AI: cerah */
+body.in-studio .scorecard{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+/* header telefon */
+@media(max-width:600px){body.in-studio .top{gap:6px;padding:0 8px}body.in-studio #saved{font-size:0;gap:0}body.in-studio .top .sbtn,body.in-studio .top .langbtn{white-space:nowrap;padding:0 9px;font-size:13px}body.in-studio #expBtn{padding:0 8px}}

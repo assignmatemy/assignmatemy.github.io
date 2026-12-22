@@ -99,4 +99,5 @@ window.AM_DICT={
 ,"Semak tulisan":"Check writing","🧹 Buang klise automatik":"🧹 Remove clichés automatically","Tukar frasa klise kepada ayat yang lebih ringkas. Sitasi dan nombor tidak disentuh.":"Turns cliché phrases into plainer wording. Citations and numbers are not touched.","💡 Cadangan ayat":"💡 Sentence tips"
 ,"Lagi ▾":"More ▾","Gaya AI":"AI check","Natural writing: tulis semula ayat":"Natural writing: rewrite sentences","Semak ejaan, tatabahasa dan cadangan ayat":"Spelling, grammar and sentence tips","Semak gaya AI dan buang klise":"AI style check and cliché removal","Cari jurnal dan buku":"Search journals and books"
 ,"Tekan satu untuk buka.":"Tap one to open."
+,"Tugasan, laporan, tesis atau halaman kosong, siap diformat":"Assignment, report, thesis or blank page, ready-formatted"
 };

@@ -151,6 +151,8 @@ const FMT=[['blank','📄','Halaman kosong','Blank page','Kertas kosong, sedia u
 function newFmt(kind,title){const f=fmtDoc(kind,title);save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html:f.html,...f.lay};docs.push(d);load(d);save();renderDocs();closeDrawers();
  if(kind!=='blank')toast(T('Format siap ✓ Tekan pada tulisan kelabu dan mula menaip. Isi muka depan dengan maklumat anda.'))}
 
+/* panduan 'Cara guna' dilipat (satu baris) supaya panel ringkas */
+function foldHowto(){$$('.panel .howto').forEach(h=>{if(h.dataset.fold)return;h.dataset.fold=1;const d=document.createElement('details');d.className='hfold';const s=document.createElement('summary');s.innerHTML='ⓘ Cara guna';s.dataset.en='ⓘ How to use';d.appendChild(s);h.parentNode.insertBefore(d,h);d.appendChild(h);h.classList.remove('howto');h.classList.add('hbody')})}
 /* ---------- state ---------- */
 const ed=$('#ed');let started=false;
 let DK='am.docs',docs=[],doc=null;
@@ -921,7 +923,7 @@ const HUB=[
  ['🔬','Nilai assignment (deep scan)','Laporan penuh dan penilaian ikut rubrik',()=>openTool('eval')],
  ['📈','Analisis data (ala SPSS)','Excel/CSV soal selidik: alpha, korelasi, ujian-t, regresi',()=>openTool('data')],
  ['🔤','Semak ejaan & tatabahasa','BM dan English, serta senarai semak sebelum hantar',()=>openTool('proof')],
- ['🗂️','Mula assignment baharu','8 templat dengan panduan setiap bahagian',()=>$('#tplBtn').click()],
+ ['🗂️','Mula assignment baharu','Tugasan, laporan, tesis atau halaman kosong, siap diformat',()=>{closeModal();$('#newDoc').click()}],
  ['📤','Muat turun Word','Siap? Eksport untuk dihantar',()=>{$('#expMenu').hidden=false;$('#expBtn').scrollIntoView({block:'nearest'})}]];
 function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">${T('Pilih satu. AssignMate akan bawa anda ke tempat yang betul.')}</p><div class="hub">${HUB.map(([ic,t,d],i)=>`<button type="button" class="hubi" data-h="${i}"><span class="hic">${ic}</span><span><b>${T(t)}</b><small>${T(d)}</small></span></button>`).join('')}</div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="hubTour">${T('Lawatan ringkas')}</button><button class="sbtn" id="hubX">${T('Tutup')}</button></div>`,b=>{
  b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{closeModal();HUB[x.dataset.h][3]()});b.querySelector('#hubX').onclick=closeModal;b.querySelector('#hubTour').onclick=()=>tour(0)})}
@@ -996,7 +998,7 @@ const TSTEPS=()=>{const mob=innerWidth<1101,simple=document.body.classList.conta
  {t:'#selBar',demo:true,h:'Tip paling penting: pilih ayat',d:'Bila anda pilih (select) ayat dalam dokumen, bar ini keluar. Tekan Tulis semula, Terangkan, Cari rujukan atau Buang klise.'},
  mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:simple?'Semua alat ada di sini. Mod Mudah tunjuk alat utama sahaja. Alat lain ada dalam + Lagi alat.':'Semua alat ada di sini. Leret atau tekan anak panah untuk lihat semua tab.'},
  mob?{t:'#bnTools',h:'Rujukan & sitasi',d:'Dalam Alat → Rujukan: tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'}:{t:'#refList',h:'Rujukan & sitasi',d:'Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan di sini. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'},
- {t:mob?(document.body.classList.contains('has-acc')?'#accBtn':'#helpBtn'):'#hubBtn',h:'Tak tahu nak buat apa?',d:mob?(document.body.classList.contains('has-acc')?'Tekan nama anda, kemudian Panduan pengguna, untuk menu "Apa nak buat?".':'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.'):'Tekan butang ini untuk menu langkah demi langkah dalam bahasa mudah. App akan bawa anda ke tempat yang betul.'},
+ {t:(document.body.classList.contains('has-acc')?'#accBtn':'#helpBtn'),h:'Tak tahu nak buat apa?',d:(document.body.classList.contains('has-acc')?'Tekan nama anda, kemudian Panduan pengguna, untuk menu "Apa nak buat?".':'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.')},
  {t:mob?'#bnDocs':(simple?'#docBtn':'#side'),h:'Dokumen anda',d:'Buat dokumen baharu, guna templat tugasan, laporan atau tesis 5 bab, atau buka fail Word yang dah ditulis.'},
  {t:'#expBtn',h:'Siap? Eksport',d:'Muat turun sebagai Word (.docx) untuk dihantar, atau PowerPoint untuk pembentangan.'},
  {ic:'🎉',h:'Anda dah sedia!',d:'Setiap kali alat mengubah dokumen, bahagian itu diserlah kuning supaya anda nampak. Buka semula lawatan ini dari ? → Lawatan ringkas.'}]};
@@ -1059,13 +1061,13 @@ document.addEventListener('click',e=>{const hw=e.target.closest('.howto.mini');i
 /* ---------- buka assignment sendiri: mudah ditemui ---------- */
 function openWord(){exitFocus();$('#openFile').click()}
 $('#sideDup').onclick=()=>{$('#dupDoc').click();closeDrawers()};$('#sideDel').onclick=()=>{$('#delDoc').click();closeDrawers()};
-$('#demoOpen').onclick=openWord;$('#demoTpl').onclick=()=>{exitFocus();$('#tplBtn').click()};
+$('#demoOpen').onclick=openWord;$('#demoTpl').onclick=()=>{exitFocus();$('#newDoc').click()};
 function startChooser(){modal(`<h3>${T('Macam mana nak mula?')}</h3><p class="pnote">${T('Pilih satu. Anda boleh tukar bila-bila masa.')}</p><div class="hub" style="grid-template-columns:1fr">
  <button type="button" class="hubi big" id="scOpen"><span class="hic">📂</span><span><b>${T('Buka assignment saya')}</b><small>${T('Muat naik fail Word (.docx) yang dah ditulis, kemudian semak, sitasi dan baiki di sini')}</small></span></button>
- <button type="button" class="hubi big" id="scTpl"><span class="hic">🗂️</span><span><b>${T('Mula assignment baharu')}</b><small>${T('8 templat: tugasan, esei, laporan, amali, artikel jurnal, proposal FYP, kajian literatur, tesis')}</small></span></button>
+ <button type="button" class="hubi big" id="scTpl"><span class="hic">🗂️</span><span><b>${T('Mula assignment baharu')}</b><small>${T('Tugasan, laporan, tesis atau halaman kosong, siap diformat')}</small></span></button>
  <button type="button" class="hubi big" id="scDemo"><span class="hic">✍️</span><span><b>${T('Cuba dokumen contoh dahulu')}</b><small>${T('Main-main dengan setiap alat tanpa risiko')}</small></span></button></div>
  <button type="button" class="sbtn" id="scTour" style="width:100%;margin-top:10px">👀 ${T('Tunjuk lawatan 1 minit dulu')}</button>`,b=>{b.querySelector('#scTour').onclick=()=>{closeModal();tour(0)};
- b.querySelector('#scOpen').onclick=()=>{closeModal();openWord()};b.querySelector('#scTpl').onclick=()=>{closeModal();$('#tplBtn').click()};b.querySelector('#scDemo').onclick=closeModal})}
+ b.querySelector('#scOpen').onclick=()=>{closeModal();openWord()};b.querySelector('#scTpl').onclick=()=>{closeModal();setTimeout(()=>$('#newDoc').click(),50)};b.querySelector('#scDemo').onclick=closeModal})}
 {const _te=tourEnd;tourEnd=function(){const first=tov&&!LS.get('am.start',0);_te();if(first){LS.set('am.start',1);setTimeout(startChooser,250)}}}
 /* seret & lepas fail Word */
 let dragN=0;const ov=$('#dropOv');const isFile=e=>[...(e.dataTransfer?.types||[])].includes('Files');
@@ -1417,7 +1419,7 @@ function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','
  $('#landing').hidden=st||acc;$('#studio').hidden=!st;document.body.classList.toggle('in-studio',st);
  if(st&&!started){started=true;initDocs();load(doc);if(!LS.get('am.start',0)){LS.set('am.start',1);LS.set('am.tour',1);setTimeout(startChooser,350)}}if(!acc)scrollTo(0,0)}
 window.AM_ROUTE=route;
-addEventListener('hashchange',route);applyLang();if(!window.AM_ACC)route();
+addEventListener('hashchange',route);foldHowto();applyLang();if(!window.AM_ACC)route();
 addEventListener('beforeunload',()=>{if(started)save()});
 
 /* ---------- PWA ---------- */
