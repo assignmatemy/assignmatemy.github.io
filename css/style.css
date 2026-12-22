@@ -665,7 +665,7 @@ body.has-acc .canvas{padding-bottom:160px}
 @media(max-width:600px){#accName{display:inline-block;max-width:70px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
 @media(max-width:600px){body.has-acc #helpBtn{display:none}}
 
-.sdact{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.sdact .sbtn{min-height:42px;padding:0 8px}
+.sdact{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}.sdact .sbtn{min-height:42px;padding:0 8px}
 /* header & toolbar: saiz seperti Writing Studio */
 body.in-studio .top{height:54px}
 body.in-studio .top .brand{font-size:16px}
@@ -699,3 +699,4 @@ body.in-studio .side,body.in-studio .panel{top:140px;height:calc(100vh - 182px)}
 .nfc .nfi{font-size:24px;line-height:1}.nfc b{font-size:15px}.nfc small{font-size:12.5px;color:var(--mute);line-height:1.4}
 @media(max-width:480px){.nfgrid{grid-template-columns:1fr}.nfc{min-height:0}}
 body.in-studio .modal{background:#0f172a66}body.in-studio .modal>div{border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px #0000003a}body.in-studio .modal h3{font-size:19px}
+.sdact .sbtn{white-space:nowrap;padding:0 6px;font-size:13px!important}

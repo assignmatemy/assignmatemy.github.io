@@ -1055,7 +1055,7 @@ document.addEventListener('click',e=>{const hw=e.target.closest('.howto.mini');i
 
 /* ---------- buka assignment sendiri: mudah ditemui ---------- */
 function openWord(){exitFocus();$('#openFile').click()}
-$('#sideWord').onclick=()=>{closeDrawers();openWord()};
+$('#sideDup').onclick=()=>{$('#dupDoc').click();closeDrawers()};$('#sideDel').onclick=()=>{$('#delDoc').click();closeDrawers()};
 $('#demoOpen').onclick=openWord;$('#demoTpl').onclick=()=>{exitFocus();$('#tplBtn').click()};
 function startChooser(){modal(`<h3>${T('Macam mana nak mula?')}</h3><p class="pnote">${T('Pilih satu. Anda boleh tukar bila-bila masa.')}</p><div class="hub" style="grid-template-columns:1fr">
  <button type="button" class="hubi big" id="scOpen"><span class="hic">📂</span><span><b>${T('Buka assignment saya')}</b><small>${T('Muat naik fail Word (.docx) yang dah ditulis, kemudian semak, sitasi dan baiki di sini')}</small></span></button>

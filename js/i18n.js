@@ -94,4 +94,5 @@ window.AM_DICT={
 ,"📂 Buka Word":"📂 Open Word"
 ,"Tekan nama anda, kemudian Panduan pengguna, untuk menu \"Apa nak buat?\".":"Tap your name, then User guide, for the \"What do you want to do?\" menu."
 ,"cth: Kesan Media Sosial terhadap Pelajar":"e.g. The Effects of Social Media on Students","Buka fail Word":"Open Word file","Templat lain (esei, amali, proposal…)":"Other templates (essay, lab, proposal…)","Tajuk laporan":"Report title","Tajuk tesis":"Thesis title","Format siap ✓ Tekan pada tulisan kelabu dan mula menaip. Isi muka depan dengan maklumat anda.":"Format ready ✓ Tap the grey text and start typing. Fill in the cover page with your details."
+,"⧉ Salin":"⧉ Duplicate","🗑 Padam":"🗑 Delete","Buat salinan dokumen yang sedang dibuka":"Duplicate the open document","Padam dokumen yang sedang dibuka (boleh dipulihkan dari Tong sampah)":"Delete the open document (restorable from Trash)"
 };
