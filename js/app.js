@@ -894,7 +894,7 @@ const TOUR=[
 ['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
 ['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
 ['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu, pilih templat (tugasan, laporan, tesis 5 bab) atau buka fail Word yang dah ditulis.'],
-['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, dan butang Tulis semula, Terangkan, Cari rujukan dan Buang klise akan keluar.'],
+['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, dan butang Sitasi, Natural, Cari, Terangkan dan Buang klise akan keluar.'],
 ['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.docx) untuk muat turun. Tak pasti nak buat apa? Tekan ? di atas atau ✨ Apa nak buat? untuk menu langkah demi langkah.']];
 function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
  modal(`<div class="tour"><div class="tico">${ic}</div><div class="pnote">${i+1} / ${TOUR.length}</div><h3>${T(h)}</h3><p>${T(d)}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="sbtn" id="tBack">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri" id="tNext">${T(last?'Mula menulis ✍️':'Seterusnya →')}</button></div></div>`,b=>{
@@ -995,7 +995,7 @@ const TSTEPS=()=>{const mob=innerWidth<1101,simple=document.body.classList.conta
  {ic:'👋',h:'Selamat datang ke AssignMate',d:'Lawatan 1 minit ini tunjuk setiap bahagian app. Tekan Seterusnya untuk mula.'},
  {t:'#page',h:'Ini kertas anda',d:'Tekan mana-mana ayat untuk mula menaip. Teks contoh ini boleh dipadam. Semua kerja disimpan sendiri.'},
  {t:'#tb',h:'Bar format',d:'Tajuk, tebal, senarai, jadual, gambar dan kapsyen. Sama macam Microsoft Word.'},
- {t:'#selBar',demo:true,h:'Tip paling penting: pilih ayat',d:'Bila anda pilih (select) ayat dalam dokumen, bar ini keluar. Tekan Tulis semula, Terangkan, Cari rujukan atau Buang klise.'},
+ {t:'#selBar',demo:true,h:'Tip paling penting: pilih ayat',d:'Bila anda pilih (select) ayat dalam dokumen, bar ini keluar. Tekan Sitasi, Natural, Cari, Terangkan atau Buang klise.'},
  mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:simple?'Semua alat ada di sini. Mod Mudah tunjuk alat utama sahaja. Alat lain ada dalam + Lagi alat.':'Semua alat ada di sini. Leret atau tekan anak panah untuk lihat semua tab.'},
  mob?{t:'#bnTools',h:'Rujukan & sitasi',d:'Dalam Alat → Rujukan: tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'}:{t:'#refList',h:'Rujukan & sitasi',d:'Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan di sini. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'},
  {t:(document.body.classList.contains('has-acc')?'#accBtn':'#helpBtn'),h:'Tak tahu nak buat apa?',d:(document.body.classList.contains('has-acc')?'Tekan nama anda, kemudian Panduan pengguna, untuk menu "Apa nak buat?".':'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.')},
