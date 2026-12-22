@@ -983,11 +983,11 @@ function applyMode(){const s=isSimple();document.body.classList.toggle('simple',
  if(!s){$('#side').classList.remove('open');$('#dbg').classList.remove('open')}}
 function setMode(m){LS.set('am.mode',m);applyMode();toast(T(m==='full'?'Mod Penuh: semua alat dan butang format ditunjuk.':'Mod Mudah: hanya alat utama ditunjuk. Alat lain dalam "+ Lagi alat".'))}
 $('#modeBtn').onclick=()=>setMode(isSimple()?'full':'simple');
-const MORE=[['jur','📄','Ringkas jurnal'],['idea','🧭','Idea seterusnya'],['kuliah','💡','Terangkan topik'],['slide','🖥️','Slide'],['ai','📊','Semak gaya AI'],['data','📈','Analisis data'],['sug','🔤','Cadangan ayat']];
+const MORE=[['jur','📄','Ringkas jurnal'],['idea','🧭','Idea seterusnya'],['kuliah','💡','Terangkan topik'],['slide','🖥️','Slide'],['data','📈','Analisis data']];
 {const _sM=showTab;showTab=function(t){_sM(t);const b=$(`#tabs button[data-t="${curTab}"]`);const adv=!!b&&b.classList.contains('adv');moreBtn.classList.toggle('on',adv);moreBtn.textContent=adv?(({jur:['Jurnal','Journal'],idea:['Idea','Ideas'],kuliah:['Terangkan','Explain'],slide:['Slide','Slides'],data:['Data','Data']}[curTab]||[b.textContent.trim(),b.textContent.trim()])[lang==='en'?1:0])+' ▾':T('Lagi ▾')}}
 moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="grid-template-columns:1fr">${MORE.map(([t,ic,n])=>`<button type="button" class="hubi" data-mt="${t}"><span class="hic">${ic}</span><span><b>${T(n)}</b><small>${T(TABDESC[t])}</small></span></button>`).join('')}</div>
- <div class="row" style="margin-top:12px;justify-content:space-between"><button class="sbtn" id="mtFull">${T('Tunjuk semua tab (Mod Penuh)')}</button><button class="sbtn" id="mtX">${T('Tutup')}</button></div>`,b=>{
- b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});b.querySelector('#mtX').onclick=closeModal;b.querySelector('#mtFull').onclick=()=>{closeModal();setMode('full')}});
+ `,b=>{
+ b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});});
 $('#docBtn').onclick=()=>{exitFocus();const o=!$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#dbg').classList.toggle('open',o)};
 applyMode();
 
