@@ -782,3 +782,8 @@ body.in-studio .scorecard{background:var(--bg);color:var(--ink);border:1px solid
 .aibtns.gpulse{border-radius:12px;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.gpulse{animation:none}}
 .page.gpulse{animation:none;outline:2px dashed #2f4bff99}
+/* kotak popup: hanya butang ✕ untuk tutup, ✕ lebih kecil */
+#modalBox #arX,#modalBox #hubX,#modalBox #impX,#modalBox #mxX,#modalBox #relX,#modalBox #tC,#modalBox #trClose,#modalBox #lyClose{display:none}
+.mclose{width:30px;height:30px;font-size:14px;margin:-10px -10px 0 10px;border-width:1px}
+body.in-studio .mclose{box-shadow:none}
+#modalBox h3{padding-right:4px;min-height:30px;margin-bottom:14px}
