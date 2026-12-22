@@ -894,7 +894,7 @@ const TOUR=[
 ['✍️','Menulis','Tekan mana-mana ayat dalam kertas untuk mula menaip. Padam teks contoh dan tulis tugasan anda sendiri.'],
 ['🎨','Format tulisan','Bar di bahagian atas untuk tebal, tajuk, jadual, gambar dan kapsyen. Leret bar itu ke kiri untuk lihat semua butang.'],
 ['📁','Dokumen & templat','Tekan Dokumen untuk buat dokumen baharu, pilih templat (tugasan, laporan, tesis 5 bab) atau buka fail Word yang dah ditulis.'],
-['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, dan butang Sitasi, Natural, Cari, Terangkan dan Buang klise akan keluar.'],
+['🧰','Alat','Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, kemudian pilih alat yang anda perlukan.'],
 ['📤','Hantar tugasan','Bila siap, tekan Eksport → Word (.docx) untuk muat turun. Tak pasti nak buat apa? Tekan ? di atas atau ✨ Apa nak buat? untuk menu langkah demi langkah.']];
 function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
  modal(`<div class="tour"><div class="tico">${ic}</div><div class="pnote">${i+1} / ${TOUR.length}</div><h3>${T(h)}</h3><p>${T(d)}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="sbtn" id="tBack">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri" id="tNext">${T(last?'Mula menulis ✍️':'Seterusnya →')}</button></div></div>`,b=>{
@@ -909,7 +909,7 @@ const _st=showTab;showTab=function(t){t=TALIAS[t]||t;_st(t);const d=$('#tabDesc'
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
  ['📂','Buka assignment saya (Word)','Muat naik fail .docx dan baiki di sini',()=>openWord()],
- ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();toast(T('Pilih ayat dalam dokumen, kemudian tekan 📌 Sitasi pada bar yang keluar.'))}],
+ ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();openTool('refs');toast(T('Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada sumber.'))}],
  ['🔎','Cari jurnal atau buku','Cari sumber untuk topik anda',()=>{openTool('search');setTimeout(()=>$('#sQ').focus(),200)}],
  ['✏️','Natural writing','Tulis semula ayat supaya natural, dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Pilih ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
  ['🧹','Buang frasa klise','Buat tulisan lebih natural',()=>openTool('nat')],
@@ -930,7 +930,7 @@ function hub(){modal(`<h3>${T('Apa yang anda nak buat?')}</h3><p class="pnote">$
 $('#hubBtn').onclick=hub;$('#helpBtn').onclick=()=>{exitFocus();hub()};
 /* bar bila teks disorot */
 const selBar=$('#selBar');let selT;
-function selUpdate(){const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden&&!(innerWidth<1101&&document.querySelector('#panel.open,#side.open'))&&$('#modal').hidden;
+function selUpdate(){selBar.hidden=true;return;const s=getSelection();const ok=s.rangeCount&&!s.isCollapsed&&ed.contains(s.anchorNode)&&s.toString().trim().length>2&&!$('#studio').hidden&&!(innerWidth<1101&&document.querySelector('#panel.open,#side.open'))&&$('#modal').hidden;
  if(!ok){selBar.hidden=true;return}selBar.hidden=false;
  if(innerWidth>=900&&!matchMedia('(pointer:coarse)').matches){const r=s.getRangeAt(0).getBoundingClientRect(),w=selBar.offsetWidth||420;selBar.classList.remove('mob');selBar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';selBar.style.top=(r.top>70?r.top-52:r.bottom+10)+'px'}
  else{selBar.classList.add('mob');selBar.style.left='';selBar.style.top=''}}
@@ -995,7 +995,6 @@ const TSTEPS=()=>{const mob=innerWidth<1101,simple=document.body.classList.conta
  {ic:'👋',h:'Selamat datang ke AssignMate',d:'Lawatan 1 minit ini tunjuk setiap bahagian app. Tekan Seterusnya untuk mula.'},
  {t:'#page',h:'Ini kertas anda',d:'Tekan mana-mana ayat untuk mula menaip. Teks contoh ini boleh dipadam. Semua kerja disimpan sendiri.'},
  {t:'#tb',h:'Bar format',d:'Tajuk, tebal, senarai, jadual, gambar dan kapsyen. Sama macam Microsoft Word.'},
- {t:'#selBar',demo:true,h:'Tip paling penting: pilih ayat',d:'Bila anda pilih (select) ayat dalam dokumen, bar ini keluar. Tekan Sitasi, Natural, Cari, Terangkan atau Buang klise.'},
  mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:simple?'Semua alat ada di sini. Mod Mudah tunjuk alat utama sahaja. Alat lain ada dalam + Lagi alat.':'Semua alat ada di sini. Leret atau tekan anak panah untuk lihat semua tab.'},
  mob?{t:'#bnTools',h:'Rujukan & sitasi',d:'Dalam Alat → Rujukan: tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'}:{t:'#refList',h:'Rujukan & sitasi',d:'Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan di sini. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'},
  {t:(document.body.classList.contains('has-acc')?'#accBtn':'#helpBtn'),h:'Tak tahu nak buat apa?',d:(document.body.classList.contains('has-acc')?'Tekan nama anda, kemudian Panduan pengguna, untuk menu "Apa nak buat?".':'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.')},
@@ -1362,7 +1361,6 @@ TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, 
 document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.')));
 /* ---------- landing: lihat di dalam studio ---------- */
 {const S=[
- ['sel',['Pilih ayat, terus bertindak','Select, then act'],['Pilih mana-mana ayat dalam dokumen dan bar alat terus muncul. Tak perlu cari menu.','Select any sentence in your document and a toolbar appears. No menus to hunt through.'],[['Sitasi diletak sebelum noktah, ikut gaya APA','Cite: the citation goes before the full stop, APA style'],['Tulis semula, terjemah atau terangkan ayat tu','Rewrite, translate or explain that sentence'],['Cari rujukan yang menyokong ayat anda','Find sources that support your sentence']]],
  ['refs',['Rujukan & sitasi','References & citations'],['Senarai rujukan dibina sendiri. Tukar gaya sekali, semua sitasi ikut.','Your reference list builds itself. Change the style once and every citation follows.'],[['APA 7, Harvard dan MLA','APA 7, Harvard and MLA'],['Tambah dari DOI, ISBN, carian atau borang','Add from a DOI, ISBN, search or a form'],['"📍 Di mana?" tunjuk tempat setiap sumber dipetik','"📍 Where?" shows where each source is cited']]],
  ['search',['Cari rujukan percuma','Find sources for free'],['Cari jurnal dan buku ikut topik, kemudian tambah dan sitasi dengan satu klik.','Search journals and books by topic, then add and cite them in one tap.'],[['Jurnal dan buku daripada OpenAlex','Journals and books from OpenAlex'],['Butang "Guna teks dipilih" untuk cari sumber bagi ayat anda','"Use selection" finds sources for your own sentence'],['Pautan terus ke Google Scholar','Direct links to Google Scholar']]],
  ['reph',['Natural writing dengan AI percuma','Natural writing with free AI'],['Arahan siap untuk ChatGPT, Claude, Gemini atau Copilot. Jawapan masuk tepat di ayat asal.','Ready-made prompts for ChatGPT, Claude, Gemini or Copilot. The answer lands exactly where the original sentence was.'],[['3 langkah: pilih, hantar ke AI, Tampal & Ganti','3 steps: select, send to AI, Paste & Replace'],['Nombor dan sitasi disemak supaya tak berubah','Numbers and citations are checked so they stay the same'],['Terjemah BM ↔ English, ayat atau seluruh dokumen','Translate Malay ↔ English, one sentence or the whole document']]],

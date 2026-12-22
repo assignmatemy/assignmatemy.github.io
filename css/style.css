@@ -773,3 +773,4 @@ body.in-studio .selbar .sbl{color:var(--mute)}
 body.in-studio .scorecard{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 /* header telefon */
 @media(max-width:600px){body.in-studio .top{gap:6px;padding:0 8px}body.in-studio #saved{font-size:0;gap:0}body.in-studio .top .sbtn,body.in-studio .top .langbtn{white-space:nowrap;padding:0 9px;font-size:13px}body.in-studio #expBtn{padding:0 8px}}
+#selHint{display:none!important}

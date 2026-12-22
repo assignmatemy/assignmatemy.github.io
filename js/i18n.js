@@ -100,4 +100,5 @@ window.AM_DICT={
 ,"Lagi ▾":"More ▾","Gaya AI":"AI check","Natural writing: tulis semula ayat":"Natural writing: rewrite sentences","Semak ejaan, tatabahasa dan cadangan ayat":"Spelling, grammar and sentence tips","Semak gaya AI dan buang klise":"AI style check and cliché removal","Cari jurnal dan buku":"Search journals and books"
 ,"Tekan satu untuk buka.":"Tap one to open."
 ,"Tugasan, laporan, tesis atau halaman kosong, siap diformat":"Assignment, report, thesis or blank page, ready-formatted"
+,"Tekan Alat untuk semua alat. Tip paling mudah: pilih (select) ayat dalam dokumen, kemudian pilih alat yang anda perlukan.":"Tap Tools for all tools. Easiest tip: select text in the document, then pick the tool you need.","Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada sumber.":"Click at the end of a sentence in the document, then tap Cite on a source."
 };
