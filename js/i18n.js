@@ -93,4 +93,5 @@ window.AM_DICT={
 ,"Buka fail":"Open file","📂 Buka fail Word":"📂 Open Word file"
 ,"📂 Buka Word":"📂 Open Word"
 ,"Tekan nama anda, kemudian Panduan pengguna, untuk menu \"Apa nak buat?\".":"Tap your name, then User guide, for the \"What do you want to do?\" menu."
+,"cth: Kesan Media Sosial terhadap Pelajar":"e.g. The Effects of Social Media on Students","Buka fail Word":"Open Word file","Templat lain (esei, amali, proposal…)":"Other templates (essay, lab, proposal…)","Tajuk laporan":"Report title","Tajuk tesis":"Thesis title","Format siap ✓ Tekan pada tulisan kelabu dan mula menaip. Isi muka depan dengan maklumat anda.":"Format ready ✓ Tap the grey text and start typing. Fill in the cover page with your details."
 };

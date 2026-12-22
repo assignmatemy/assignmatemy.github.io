@@ -117,6 +117,40 @@ function tplHtml(k,title){const t=TPL[k],L=LI();let h=`<h1>${esc(title)}</h1><p 
  t.s.forEach(sec=>{const num=sec.nonum?'':/^(Bab|Chapter) \d/.test(sec.h[L])?(++n,''):`${++n} `;h+=`<h2${sec.w?` data-w="${sec.w[0]}-${sec.w[1]}"`:''}>${num}${esc(sec.h[L])}</h2>`;
   if(sec.sub){(sec.g?h+=para(sec.g):0);sec.sub.forEach((s,j)=>{h+=`<h3>${n}.${j+1} ${esc(s.h[L])}</h3>${para(s.g)}`})}else h+=para(sec.g)});return h}
 
+/* ---------- 4 format dokumen siap (Halaman kosong / Tugasan / Laporan / Tesis) ---------- */
+function fmtDoc(kind,title){const L=LI(),B=(ms,en)=>L?en:ms,pb=()=>`<div class="pbr" contenteditable="false" data-l="${esc(T('Pemisah halaman'))}"></div>`,
+ c=(t,b)=>`<p style="text-align:center">${b?'<b>':''}${esc(t)}${b?'</b>':''}</p>`,gap='<p style="text-align:center"><br></p>',
+ hint=g=>`<p class="hint" data-hint="${esc(g)}"><br></p>`,h2=(t,w,ctr)=>`<h2${w?` data-w="${w}"`:''}${ctr?' style="text-align:center"':''}>${esc(t)}</h2>`,H=(t,w)=>h2(t.toUpperCase(),w,1),ti=esc(title);
+ const refs=h2(B('Rujukan','References'))+hint(B('Tekan "Masukkan senarai rujukan" dalam alat Rujukan. Senarai disusun mengikut abjad secara automatik.','Use "Insert reference list" in the References tool. The list is sorted alphabetically for you.'));
+ const toc=`<div class="toc" contenteditable="false"></div>`;
+ if(kind==='blank')return{html:`<h1>${ti}</h1><p><br></p>`,lay:{mg:'biasa',ls:1.5,ps:8,pn:true,thesis:false}};
+ if(kind==='tugasan'){const t=TPL.tugasan;let s='',n=0;t.s.forEach(x=>{s+=h2(`${++n} ${x.h[L]}`,x.w.join('-'))+hint(x.g[L])});
+  return{html:c(B('NAMA UNIVERSITI / KOLEJ','UNIVERSITY / COLLEGE NAME'),true)+c(B('FAKULTI / PUSAT PENGAJIAN','FACULTY / SCHOOL'))+gap+c(B('KOD KURSUS: NAMA KURSUS','COURSE CODE: COURSE NAME'),true)+gap+`<h1>${ti}</h1>`+gap+
+   c(B('Disediakan oleh:','Prepared by:'),true)+c(B('Nama pelajar · No. matrik','Student name · Matric no.'))+gap+c(B('Disediakan untuk:','Prepared for:'),true)+c(B('Nama pensyarah','Lecturer name'))+gap+c(B('Tarikh hantar: ','Submission date: ')+'DD/MM/YYYY')+
+   pb()+toc+pb()+s+refs,lay:{mg:'biasa',ls:1.5,ps:8,pn:true,thesis:false}}}
+ if(kind==='laporan'){const t=TPL.laporan;let s='',n=0;t.s.slice(1).forEach(x=>{s+=h2(`${++n} ${x.h[L]}`,x.w.join('-'))+hint(x.g[L])});
+  return{html:c(B('NAMA UNIVERSITI / ORGANISASI','UNIVERSITY / ORGANISATION NAME'),true)+gap+c(B('LAPORAN','REPORT'),true)+`<h1>${ti}</h1>`+gap+c(B('Disediakan oleh:','Prepared by:'),true)+c(B('Nama · No. matrik / jawatan','Name · Matric no. / position'))+gap+
+   c(B('Disediakan untuk:','Prepared for:'),true)+c(B('Nama pensyarah / penyelia / jabatan','Lecturer / supervisor / department'))+gap+c(B('Tarikh: ','Date: ')+'DD/MM/YYYY')+
+   pb()+h2(B('Abstrak','Abstract'),'150-250')+hint(t.s[0].g[L])+pb()+toc+pb()+s+refs+h2(B('Lampiran','Appendices'))+hint(B('Masukkan borang soal selidik, data mentah atau dokumen sokongan di sini.','Add questionnaires, raw data or supporting documents here.')),
+   lay:{mg:'biasa',ls:1.5,ps:8,pn:true,thesis:false}}}
+ if(kind==='tesis'){const t=TPL.tesis;let s='',n=0;t.s.forEach((x,i)=>{n++;s+=(i?pb():'')+H(x.h[L],x.w.join('-'));if(x.g)s+=hint(x.g[L]);(x.sub||[]).forEach((y,j)=>{s+=`<h3>${n}.${j+1} ${esc(y.h[L])}</h3>`+hint(y.g[L])})});
+  return{html:`<h1>${esc(title.toUpperCase())}</h1>`+gap+gap+c(B('NAMA PENUH PELAJAR','STUDENT FULL NAME'),true)+gap+gap+
+   c(B('Tesis ini dikemukakan sebagai memenuhi sebahagian daripada syarat penganugerahan Ijazah Sarjana Muda / Sarjana ____________','This thesis is submitted in partial fulfilment of the requirements for the award of the degree of Bachelor / Master of ____________'))+gap+
+   c(B('FAKULTI ____________','FACULTY OF ____________'),true)+c(B('NAMA UNIVERSITI','UNIVERSITY NAME'),true)+gap+c(B('BULAN TAHUN','MONTH YEAR'),true)+
+   pb()+H(B('Pengakuan','Declaration'))+hint(B('Saya akui karya ini adalah hasil kerja saya sendiri kecuali nukilan dan ringkasan yang tiap-tiap satunya telah saya jelaskan sumbernya. Tandatangan, nama dan tarikh.','I declare that this work is my own except for quotations and summaries, each of which has been acknowledged. Signature, name and date.'))+
+   pb()+H(B('Penghargaan','Acknowledgements'))+hint(B('Ucapan terima kasih kepada penyelia, pensyarah, keluarga dan responden.','Thank your supervisor, lecturers, family and respondents.'))+
+   pb()+H(B('Abstrak','Abstrak'),'250-350')+hint(B('Satu perenggan dalam Bahasa Melayu: tujuan, kaedah, dapatan utama dan kesimpulan.','One paragraph in Malay: aim, method, key findings and conclusion.'))+
+   pb()+H('Abstract','250-350')+hint(B('Versi Bahasa Inggeris bagi abstrak di atas.','The English version of the abstract.'))+
+   pb()+toc+pb()+H(B('Senarai jadual','List of tables'))+hint(B('Senaraikan setiap jadual dan nombor halamannya.','List each table and its page number.'))+H(B('Senarai rajah','List of figures'))+hint(B('Senaraikan setiap rajah dan nombor halamannya.','List each figure and its page number.'))+
+   pb()+s+pb()+H(B('Rujukan','References'))+refs.slice(refs.indexOf('</h2>')+5)+pb()+H(B('Lampiran','Appendices'))+hint(B('Soal selidik, surat kebenaran, output analisis dan dokumen sokongan.','Questionnaire, permission letters, analysis output and supporting documents.')),
+   lay:{mg:'tesis',ls:2,ps:0,pn:true,thesis:true}}}}
+const FMT=[['blank','📄','Halaman kosong','Blank page','Kertas kosong, sedia untuk ditulis','An empty page, ready to write'],
+ ['tugasan','📝','Tugasan','Assignment','Muka depan, kandungan, pengenalan hingga kesimpulan, rujukan','Cover page, contents, introduction to conclusion, references'],
+ ['laporan','📊','Laporan','Report','Muka depan, abstrak, kandungan, bab laporan, rujukan, lampiran','Cover page, abstract, contents, report sections, references, appendices'],
+ ['tesis','🎓','Tesis / disertasi','Thesis / dissertation','Format tesis lengkap: pengakuan, abstrak, Bab 1 hingga 5, margin kiri 4 cm, jarak baris 2.0','Full thesis format: declaration, abstract, Chapters 1 to 5, 4 cm left margin, double spacing']];
+function newFmt(kind,title){const f=fmtDoc(kind,title);save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html:f.html,...f.lay};docs.push(d);load(d);save();renderDocs();closeDrawers();
+ if(kind!=='blank')toast(T('Format siap ✓ Tekan pada tulisan kelabu dan mula menaip. Isi muka depan dengan maklumat anda.'))}
+
 /* ---------- state ---------- */
 const ed=$('#ed');let started=false;
 let DK='am.docs',docs=[],doc=null;
@@ -212,7 +246,12 @@ $('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
   newDoc(ttl||name,html);closeDrawers();toast(T('Fail dibuka ✓ Sitasi dalam fail asal kekal sebagai teks biasa.'))}
  catch(err){console.error(err);toast(T('Fail tidak dapat dibuka. Pastikan ia fail Word (.docx) yang sah.'))}};
 function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
-$('#newDoc').onclick=()=>modal(`<h3>${T('Dokumen baharu')}</h3><div class="hub" style="grid-template-columns:1fr;margin-top:8px"><button type="button" class="hubi" id="ndWord"><span class="hic">📂</span><span><b>${T('Buka fail Word saya')}</b><small>${T('Sambung assignment yang dah ditulis (.docx)')}</small></span></button><button type="button" class="hubi" id="ndTpl"><span class="hic">🗂️</span><span><b>${T('Guna templat')}</b><small>${T('Struktur bab siap: tugasan, esei, laporan, tesis dan lain-lain')}</small></span></button><button type="button" class="hubi" id="ndBlank"><span class="hic">📄</span><span><b>${T('Dokumen kosong')}</b><small>${T('Mula dari kertas kosong')}</small></span></button></div>`,b=>{b.querySelector('#ndWord').onclick=()=>{closeModal();openWord()};b.querySelector('#ndTpl').onclick=()=>{closeModal();$('#tplBtn').click()};b.querySelector('#ndBlank').onclick=()=>{closeModal();newDoc(T('Dokumen baharu'),`<h1>${T('Tajuk tugasan')}</h1><p><br></p>`);closeDrawers()}});
+$('#newDoc').onclick=()=>modal(`<h3>${T('Dokumen baharu')}</h3><div class="f"><label for="nfTitle">${T('Tajuk dokumen')}</label><input id="nfTitle" placeholder="${esc(T('cth: Kesan Media Sosial terhadap Pelajar'))}"></div>
+ <div class="nfgrid">${FMT.map(([k,ic,ms,en,dm,de])=>`<button type="button" class="nfc" data-nf="${k}"><span class="nfi">${ic}</span><b>${lang==='en'?en:ms}</b><small>${lang==='en'?de:dm}</small></button>`).join('')}</div>
+ <div class="row" style="margin-top:12px;justify-content:space-between"><button type="button" class="sbtn sm" id="ndWord">📂 ${T('Buka fail Word')}</button><button type="button" class="sbtn sm" id="ndTpl">🗂️ ${T('Templat lain (esei, amali, proposal…)')}</button></div>`,
+ b=>{b.querySelector('#ndWord').onclick=()=>{closeModal();openWord()};b.querySelector('#ndTpl').onclick=()=>{closeModal();$('#tplBtn').click()};
+  b.querySelectorAll('[data-nf]').forEach(x=>x.onclick=()=>{const k=x.dataset.nf,ti=b.querySelector('#nfTitle').value.trim()||T(k==='blank'?'Dokumen baharu':k==='laporan'?'Tajuk laporan':k==='tesis'?'Tajuk tesis':'Tajuk tugasan');closeModal();newFmt(k,ti)});
+  setTimeout(()=>b.querySelector('#nfTitle')?.focus(),50)});
 $('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save();toast(T('Salinan dibuat dan dibuka.'))};
 function hardDelete(d){const g=LS.get(DK+'.gone',[]);if(!g.includes(d.id)){g.push(d.id);LS.set(DK+'.gone',g.slice(-500))}window.AM_ACC?.remove?.(d.id);docs=docs.filter(x=>x!==d);LS.set(DK,docs)}
 function purgeTrash(){const lim=Date.now()-30*864e5;docs.filter(d=>d.trash&&d.trash<lim).forEach(hardDelete);renderDocs()}
