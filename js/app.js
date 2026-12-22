@@ -1420,17 +1420,8 @@ function gVal(k,v){if(GD.val[k]!==v){GD.val[k]=v;GD.chg[k]=Date.now()}return GD.
 const vis=el=>el&&el.offsetParent!==null&&!el.disabled?el:null,q=s=>vis($(s)),qa=s=>[...document.querySelectorAll(s)].find(x=>vis(x))||null,
  row=s=>{const x=qa(s);return x?x.closest('.aibtns')||x:null},aiDone=(t,since)=>(GD.aic[t]||0)>since;
 const GSTEP={
- refs:()=>{if(!doc.refs.length)return q('#reAdd')||q('#addRefBtn');if(GD.caret<=GD.cite)return $('#page');return qa('#refList [data-cite],#p-refs [data-cite]')},
- search:()=>{if(qa('#sRes .ref'))return qa('#sRes button[data-c="1"]');return $('#sQ').value.trim()?qa('#sForm button'):q('#sQ')},
- reph:()=>{const v=$('#rpIn').value.trim(),t=gVal('rp',v);if(!v)return q('#rpGrab');if(!aiDone('reph',t))return row('#p-reph a[data-ai]');return $('#rpOut').value.trim()?q('#rpApply'):q('#rpOut')},
- proof:()=>{if(!GD.clk.prRun)return q('#prRun');if(!GD.clk.prAll)return q('#prAll');return null},
- ai:()=>{if(!GD.clk.natRun&&$('#natList')?.children.length)return q('#natRun');return null},
- eval:()=>GD.clk.evScan?null:q('#evScan'),
- idea:()=>{if(!GD.clk.idc)return $('#idChoice');return aiDone('idea',GD.clk.idc)?null:row('#p-idea a[data-ai]')},
- kuliah:()=>{const v=$('#kuIn').value.trim(),t=gVal('ku',v);if(!v)return q('#kuSel');return aiDone('kuliah',t)?null:row('#p-kuliah a[data-ai]')},
- jur:()=>{const v=$('#jText').value.trim(),t=gVal('jt',v);if(!v)return q('#jPick');return aiDone('jur',t)?null:row('#p-jur a[data-ai]')},
- slide:()=>GD.clk.slGo?null:q('#slGo'),
- data:()=>{if(q('#dtIns')&&!GD.clk.dtIns)return q('#dtIns');if(q('#dtRun')&&!GD.clk.dtRun)return q('#dtRun');return q('#dtPick')&&!q('#dtRun')?q('#dtPick'):null}};
+ refs:()=>doc.refs.length?null:(q('#reAdd')||q('#addRefBtn')),
+ reph:()=>{const v=$('#rpIn').value.trim(),t=gVal('rp',v);if(!v)return null;if(!aiDone('reph',t))return row('#p-reph a[data-ai]');return $('#rpOut').value.trim()?q('#rpApply'):q('#rpOut')}};
 let gCur=null;function guide(){let el=null;try{const on=LS.get('am.guide',1)&&!$('#studio').hidden&&$('#modal').hidden&&(innerWidth>=1101||$('#panel').classList.contains('open'))&&!document.body.classList.contains('focus');if(on&&GSTEP[curTab])el=GSTEP[curTab]()}catch(e){el=null}
  if(el===gCur)return;gCur?.classList.remove('gpulse');gCur=el;if(el){el.classList.add('gpulse');if(el.closest('#panel')&&!el.matches(':focus-within'))el.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 setInterval(guide,600);
