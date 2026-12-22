@@ -173,7 +173,7 @@ const SIG=new WeakMap(),sigOf=d=>[d.html,d.title,d.style,JSON.stringify(d.refs||
 function demoCheck(){if(!doc.demo)return;const w=words(ed.innerText).length;if(doc.demoWc==null){doc.demoWc=w;return}if(Math.abs(w-doc.demoWc)>30||!['Teknik belajar berkesan','Effective study techniques'].includes($('#docTitle').value.trim())){delete doc.demo;delete doc.demoWc;$('#demoNote').hidden=true;if(typeof selHintShow==='function')selHintShow()}}
 function save(){pending=false;demoCheck();doc.html=ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');const sg=sigOf(doc);if(sg!==SIG.get(doc)){doc.updated=Date.now();SIG.set(doc,sg);LS.set(DK,docs);window.AM_ACC?.push?.(doc)}LS.set(DK+'.cur',doc.id);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
 let tmr;let pending=false;function dirty(){pending=true;$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
-let rt;function refresh(){if(window.CSS?.highlights?.has('amsug')){const h=CSS.highlights.get('amsug');const r=[...h][0];if(!r||!ed.contains(r.startContainer)||r.collapsed)CSS.highlights.delete('amsug')}renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='sug')runSug();if(curTab==='nat')natPreview()},500)}
+let rt;function refresh(){if(window.CSS?.highlights?.has('amsug')){const h=CSS.highlights.get('amsug');const r=[...h][0];if(!r||!ed.contains(r.startContainer)||r.collapsed)CSS.highlights.delete('amsug')}renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='proof')runSug();if(curTab==='ai')natPreview()},500)}
 ed.addEventListener('input',()=>{ed.querySelectorAll('p.hint').forEach(p=>{if(p.textContent.trim()||p.querySelector('img,table,span.cite'))p.classList.remove('hint')});dirty();refresh()});
 $('#docTitle').addEventListener('input',dirty);
 
@@ -550,7 +550,8 @@ $('#sugRun').onclick=runSug;
 
 /* ---------- tabs + drawers ---------- */
 let curTab='refs';
-function showTab(t){curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='sug')runSug();if(t==='nat')natPreview();if(t==='reph')buildPrompt();if(t==='idea')ideaRefresh();if(t==='slide')slidePreview()}
+const TALIAS={nat:'ai',sug:'proof'};
+function showTab(t){t=TALIAS[t]||t;curTab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});$$('.panel .pbody').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='ai')runAI();else highlight(false);if(t==='proof')runSug();if(t==='ai')natPreview();if(t==='reph')buildPrompt();if(t==='idea')ideaRefresh();if(t==='slide')slidePreview()}
 $$('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 {const tb=$('#tabs'),tw=$('#tabwrap');
  const upd=()=>{const max=tb.scrollWidth-tb.clientWidth-2;tw.classList.toggle('atstart',tb.scrollLeft<=2);tw.classList.toggle('atend',tb.scrollLeft>=max);$('#tabL').disabled=tb.scrollLeft<=2;$('#tabR').disabled=tb.scrollLeft>=max};
@@ -901,8 +902,8 @@ function tour(i=0){const [ic,h,d]=TOUR[i],last=i===TOUR.length-1;
 
 /* ---------- mudah untuk pengguna baharu: penerangan tab, menu "Apa nak buat?", bar teks dipilih ---------- */
 const TABDESC={refs:'Senarai sumber anda. Tekan Sitasi untuk letak (Pengarang, Tahun) dalam ayat.',search:'Cari jurnal dan buku untuk topik atau ayat anda, kemudian tambah ke senarai rujukan.',jur:'Muat naik PDF jurnal untuk diringkaskan oleh AI, atau semak ayat anda terlalu sama dengan jurnal.',idea:'Buntu? Dapatkan idea dan rangka untuk bahagian yang anda sedang tulis.',kuliah:'Tak faham sesuatu topik? AI terangkan dalam bahasa paling mudah, siap kuiz.',slide:'Tukar assignment anda jadi slide PowerPoint untuk pembentangan.',ai:'Skor 0 hingga 100: berapa banyak tulisan anda nampak macam ditulis AI. Rendah = bagus.',nat:'Buang frasa klise secara automatik, contohnya "Dalam era globalisasi ini".',reph:'Tulis semula ayat dengan AI percuma: pilih ayat, tekan AI, tampal jawapan, ganti.',sug:'Cadangan untuk ayat panjang, frasa berjela, bahasa tak formal dan ayat pasif.'};
-function openTool(t){exitFocus();showTab(t);if(innerWidth<1101){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
-const _st=showTab;showTab=function(t){_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
+function openTool(t){t=TALIAS[t]||t;exitFocus();showTab(t);if(innerWidth<1101){$('#side').classList.remove('open');$('#panel').classList.add('open');$('#dbg').classList.add('open');navOn('bnTools')}}
+const _st=showTab;showTab=function(t){t=TALIAS[t]||t;_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
  ['📂','Buka assignment saya (Word)','Muat naik fail .docx dan baiki di sini',()=>openWord()],
@@ -1352,7 +1353,7 @@ TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, 
  const P=$('#panel');
  function tbFill(t){const b=$(`#tabs button[data-t="${t}"]`);$('#tbIcon').textContent=ICO[t]||'🛠️';$('#tbName').textContent=b?b.textContent.trim():t;const v=LS.get('am.tabv',{});$('#tbDesc').textContent=(v[t]||0)<=2?T(TABDESC[t]||''):'';$('#tbDesc').hidden=!$('#tbDesc').textContent}
  window.AM_TBFILL=()=>tbFill(curTab);
- const _s6=showTab;showTab=function(t){_s6(t);tbFill(t);if(tbReady){P.classList.add('tcol');P.scrollTop=0}};
+ const _s6=showTab;showTab=function(t){t=TALIAS[t]||t;_s6(t);tbFill(t);if(tbReady){P.classList.add('tcol');P.scrollTop=0}};
  $('#tbSwitch').onclick=()=>{P.classList.remove('tcol');P.scrollTop=0;setTimeout(()=>$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest'}),50)};
  tbFill(curTab||'refs');document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>tbFill(curTab),30)})}
 document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.')));
