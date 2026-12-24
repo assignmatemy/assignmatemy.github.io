@@ -1,8 +1,9 @@
 /* AssignMate — enjin statistik (ala SPSS asas). Bergantung pada jStat. Tiada akses DOM. */
 (function(){
 const J=()=>window.jStat;
-const LIKERT={'sangat tidak setuju':1,'tidak setuju':2,'tidak pasti':3,'neutral':3,'neutral / tidak pasti':3,'setuju':4,'sangat setuju':5,'strongly disagree':1,'disagree':2,'neither agree nor disagree':3,'agree':4,'strongly agree':5,'sangat tidak puas hati':1,'tidak puas hati':2,'puas hati':4,'sangat puas hati':5,'tidak pernah':1,'jarang':2,'kadang-kadang':3,'kerap':4,'sangat kerap':5,'never':1,'rarely':2,'sometimes':3,'often':4,'always':5};
-function toNum(v){if(v==null)return NaN;if(typeof v==='number')return v;const s=String(v).trim();if(!s)return NaN;const k=s.toLowerCase();if(k in LIKERT)return LIKERT[k];const m=s.match(/^(-?\d+(?:[.,]\d+)?)(?:\s*[-–.)]\s*.*)?$/);return m?parseFloat(m[1].replace(',','.')):NaN}
+const LIKERT={'sangat tidak setuju':1,'tidak setuju':2,'tidak pasti':3,'neutral':3,'neutral / tidak pasti':3,'setuju':4,'sangat setuju':5,'strongly disagree':1,'disagree':2,'neither agree nor disagree':3,'agree':4,'strongly agree':5,'sangat tidak puas hati':1,'tidak puas hati':2,'puas hati':4,'sangat puas hati':5,'tidak pernah':1,'jarang':2,'kadang-kadang':3,'kerap':4,'sangat kerap':5,'never':1,'rarely':2,'sometimes':3,'often':4,'always':5,'sangat tidak bersetuju':1,'tidak bersetuju':2,'bersetuju':4,'sangat bersetuju':5,'amat tidak setuju':1,'amat tidak bersetuju':1,'amat setuju':5,'amat bersetuju':5,'berpuas hati':4,'sangat berpuas hati':5,'tidak berpuas hati':2,'sangat tidak berpuas hati':1,'selalu':5,'sentiasa':5};
+const likertKey=v=>String(v).trim().toLowerCase().replace(/\s+/g,' ').replace(/^kadang kadang$/,'kadang-kadang');
+function toNum(v){if(v==null)return NaN;if(typeof v==='number')return v;const s=String(v).trim();if(!s)return NaN;const k=likertKey(s);if(Object.hasOwn(LIKERT,k))return LIKERT[k];/* "5 - Sangat setuju" = 5, tetapi julat "18-25" bukan nombor */const m=s.match(/^(-?\d+(?:[.,]\d+)?)(?:\s*[-–.)]\s*(?![\s\d]).*)?$/);return m?parseFloat(m[1].replace(',','.')):NaN}
 const isNum=v=>Number.isFinite(v);
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const vari=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
@@ -45,5 +46,5 @@ function regress(y,Xs){const rows=[];for(let i=0;i<y.length;i++){const xr=Xs.map
  const sse=Y.reduce((s,v,i)=>s+(v-fit[i])**2,0),sst=Y.reduce((s,v)=>s+(v-my)**2,0),ssr=sst-sse,df1=k,df2=n-k-1,mse=sse/df2,R2=ssr/sst;
  const F=(ssr/df1)/mse,sy=sd(Y);const coefs=B.map((b,j)=>{const se=Math.sqrt(mse*Ii[j][j]),t=b/se,sx=j?sd(X.map(r=>r[j])):0;return{B:b,SE:se,beta:j?b*sx/sy:null,t,p:pT(t,df2)}});
  return{n,k,R:Math.sqrt(Math.max(0,R2)),R2,adjR2:1-(1-R2)*(n-1)/df2,F,df1,df2,p:pF(F,df1,df2),coefs}}
-window.AM_STATS={toNum,desc,freq,alpha,pear,tInd,tPair,anova,chisq,regress,LIKERT};
+window.AM_STATS={toNum,desc,freq,alpha,pear,tInd,tPair,anova,chisq,regress,LIKERT,likertKey};
 })();

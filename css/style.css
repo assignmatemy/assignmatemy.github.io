@@ -806,3 +806,10 @@ body.in-studio .mclose{box-shadow:none}
  body.simple.focus .side{display:none}
  body.in-studio .sdact .sbtn{font-size:11px!important;padding:0 2px}
 }
+
+/* status simpanan: hijau = selamat, kuning = menyimpan / dalam peranti sahaja, merah = belum disimpan */
+body.in-studio #saved[data-s="busy"]::before,body.in-studio #saved[data-s="dev"]::before{background:#d97706}
+body.in-studio #saved[data-s="bad"]{color:#b91c1c;font-weight:700}
+body.in-studio #saved[data-s="bad"]::before{background:#dc2626}
+@media(max-width:600px){body.in-studio #saved[data-s="bad"]{font-size:12px;gap:5px}}
+.dtwarn{color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:8px 10px;margin:8px 0}
