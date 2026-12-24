@@ -196,8 +196,12 @@ window.AM_APP={
  key(){return DK}
 };
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
-function unnest(){ed.querySelectorAll('td table,th table').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
-function load(d){doc=d;hist.length=0;progT=0;olHist=[];$('#olUndo').hidden=true;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';applyLayout(d);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();SIG.set(d,sigOf({...d,html:curHtml(),title:$('#docTitle').value.trim()||T('Tanpa tajuk')}));renderDocs();LS.set(DK+'.cur',d.id);setStat()}
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+function unnest(){
+ /* teks biasa di luar perenggan (dari versi lama) dijadikan perenggan */
+ [...ed.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.before(p);p.append(n)}else if(n.nodeName==='DIV'&&!n.className&&!n.querySelector('p,div,table,ul,ol,h1,h2,h3,h4,blockquote')){const p=document.createElement('p');if(n.getAttribute('style'))p.setAttribute('style',n.getAttribute('style'));p.append(...n.childNodes);n.replaceWith(p)}});
+ ed.querySelectorAll('td table,th table,h1 table,h2 table,h3 table,h1 .toc,h2 .toc,h3 .toc').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
+function load(d){doc=d;fixRefs(d);hist.length=0;progT=0;olHist=[];$('#olUndo').hidden=true;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';applyLayout(d);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();SIG.set(d,sigOf({...d,html:curHtml(),title:$('#docTitle').value.trim()||T('Tanpa tajuk')}));renderDocs();LS.set(DK+'.cur',d.id);setStat()}
 const SIG=new WeakMap(),sigOf=d=>[d.html,d.title,d.style,JSON.stringify(d.refs||[]),d.mg,d.ls,d.ps,d.pn,d.thesis,d.demo?1:0,JSON.stringify(d.script||null),d.brief||'',d.rubric||''].join('\u0001');
 function demoCheck(){if(!doc.demo)return;const w=words(ed.innerText).length;if(doc.demoWc==null){doc.demoWc=w;return}if(Math.abs(w-doc.demoWc)>30||!['Teknik belajar berkesan','Effective study techniques'].includes($('#docTitle').value.trim())){delete doc.demo;delete doc.demoWc;$('#demoNote').hidden=true;if(typeof selHintShow==='function')selHintShow()}}
 const curHtml=()=>ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});
@@ -233,7 +237,7 @@ function renderDocs(){const box=$('#docList'),fmt=t=>new Date(t).toLocaleDateStr
  const all=docs.filter(d=>!d.trash).sort((a,b)=>b.updated-a.updated),q=docQ.trim().toLowerCase(),list=q?all.filter(d=>(d.title||'').toLowerCase().includes(q)):all,LIM=5,show=q||docAll?list:list.slice(0,LIM);
  if(!$('#docQ')&&all.length>LIM){box.insertAdjacentHTML('beforebegin',`<input id="docQ" class="inp docq" type="search" placeholder="${T('🔍 Cari dokumen…')}">`);$('#docQ').oninput=e=>{docQ=e.target.value;renderDocs()}}
  if($('#docQ'))$('#docQ').hidden=all.length<=LIM;
- box.innerHTML=show.map(d=>`<div class="dli${d.id===doc.id?' on':''}"><button class="dgo" data-id="${esc(d.id)}"><span class="dt">${esc(d.title)}</span><small>${d.id===doc.id?`<em>${T('Sedang dibuka')}</em> · `:''}${fmt(d.updated)} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button><button class="dm" data-dm="${esc(d.id)}" aria-label="${T('Lagi')}">⋯</button></div>`).join('')
+ box.innerHTML=show.map(d=>`<div class="dli${d.id===doc.id?' on':''}"><button class="dgo" data-id="${esc(d.id)}"><span class="dt">${esc(d.title)}</span><small>${d.id===doc.id?`<em>${T('Sedang dibuka')}</em> · `:''}${fmt(d.updated)} · ${docWords(d)} ${T('perkataan')}</small></button><button class="dm" data-dm="${esc(d.id)}" aria-label="${T('Lagi')}">⋯</button></div>`).join('')
   +(q&&!list.length?`<p class="pnote">${T('Tiada dokumen bernama “{q}”.',{q:esc(docQ)})}</p>`:'')
   +(!q&&list.length>LIM?`<button class="sbtn sm docmore" id="docMore">${docAll?T('Tunjuk 5 terbaru sahaja'):T('Lihat semua dokumen ({n})',{n:list.length})}</button>`:'');
  $$('#docList .dgo').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers();freshen()});
@@ -321,6 +325,14 @@ document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.ran
 function restore(){ed.focus();if(savedRange&&ed.contains(savedRange.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(savedRange)}}
 function changed(){ed.dispatchEvent(new Event('input'))}
 function insertNode(node){window.AM_SNAP?.();restore();const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode)){ed.appendChild(node)}else{const r=s.getRangeAt(0);if(node.classList?.contains('cite'))r.collapse(false);else r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);s.removeAllRanges();s.addRange(r)}changed()}
+/* Jadual dan jadual kandungan berdiri sendiri: letak di antara blok, bukan di dalam tajuk atau perenggan. */
+function insertBlock(node){window.AM_SNAP?.();restore();const s=getSelection(),r=s.rangeCount&&ed.contains(s.anchorNode)?s.getRangeAt(0):null;let b=r&&r.startContainer===ed?ed.childNodes[r.startOffset]||ed.lastChild:r?.startContainer;while(b&&b.parentNode!==ed)b=b.parentNode;
+ if(!b)ed.appendChild(node);
+ else if(b.nodeName==='P'&&!b.textContent.trim()&&!b.querySelector('img,table'))b.before(node);
+ else{const q=document.createRange();let top=false;if(b.nodeType===1&&b.contains(r.startContainer)&&/^(P|H2|H3)$/.test(b.nodeName)){q.setStart(b,0);q.setEnd(r.startContainer,r.startOffset);top=!q.toString().trim()&&!q.cloneContents().querySelector?.('img')}
+  if(top)b.before(node);else b.after(node)}
+ let nx=node.nextSibling;while(nx&&nx.nodeType===3&&!nx.data.trim())nx=nx.nextSibling;if(!nx||(nx.nodeType===1&&nx.matches('table,.pbr,.toc'))){nx=document.createElement('p');nx.innerHTML='<br>';node.after(nx)}
+ const c=node.querySelector('th,td')||nx,k=document.createRange();k.selectNodeContents(c);k.collapse(c===nx);s.removeAllRanges();s.addRange(k);savedRange=k.cloneRange();changed()}
 function curBlock(){let n=savedRange?.startContainer;while(n&&n.parentNode!==ed)n=n.parentNode;return n}
 $$('#tb button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 $$('[data-cmd]').forEach(b=>b.onclick=()=>{restore();document.execCommand(b.dataset.cmd,false,null);changed()});
@@ -329,11 +341,11 @@ $('#fontName').onchange=e=>{restore();document.execCommand('fontName',false,e.ta
 $('#fontSize').onchange=e=>{restore();document.execCommand('fontSize',false,e.target.value);changed()};
 $('#fore').oninput=e=>{restore();document.execCommand('foreColor',false,e.target.value);changed()};
 $('#back').oninput=e=>{restore();document.execCommand('hiliteColor',false,e.target.value);changed()};
-$('#insTable').onclick=()=>{const t=document.createElement('table'),c=T('Lajur');t.innerHTML=`<tr><th>${c} 1</th><th>${c} 2</th><th>${c} 3</th></tr>`+'<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(2);insertNode(t)};
+$('#insTable').onclick=()=>{const t=document.createElement('table'),c=T('Lajur');t.innerHTML=`<tr><th>${c} 1</th><th>${c} 2</th><th>${c} 3</th></tr>`+'<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(2);insertBlock(t)};
 $('#insImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const im=document.createElement('img');im.src=r.result.length>4e5?await shrinkImg(f.type,r.result.split(',')[1]):r.result;im.alt=f.name;insertNode(im);addCaption(T('Rajah'))};r.readAsDataURL(f);e.target.value=''};
 function addCaption(k){const p=document.createElement('p');p.className='cap';p.dataset.k=k;p.innerHTML=`<span class="capn" contenteditable="false">${esc(k)}:</span> ${T('Tulis kapsyen di sini')}`;const b=curBlock();if(b&&b.nextSibling)ed.insertBefore(p,b.nextSibling);else ed.appendChild(p);changed()}
-$('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
-$('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertNode(d)};
+$('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();window.AM_SNAP?.();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
+$('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertBlock(d)};
 function lay(d=doc){return{mg:d.mg||(d.thesis?'tesis':'biasa'),ls:+(d.ls||(d.thesis?2:1.5)),ps:d.ps??8,pn:d.pn!==false}}
 function applyLayout(d=doc){if(!d)return;const L=lay(d),P=$('#page');if($('#rbMg')){$('#rbMg').value=L.mg;$('#rbLs').value=String(L.ls);$('#rbPs').value=String(L.ps);$('#rbPn').checked=L.pn}P.classList.toggle('thesis',L.mg==='tesis');P.classList.toggle('mg-sempit',L.mg==='sempit');P.style.lineHeight=L.ls;P.style.setProperty('--ps',L.ps+'pt');ed.querySelectorAll('.pbr').forEach(x=>x.dataset.l=T('Pemisah halaman'))}
 const MARG={biasa:[2.5,2.5,2.5,2.5],tesis:[2.5,2.5,2.5,4],sempit:[1.27,1.27,1.27,1.27]};
@@ -388,7 +400,13 @@ $('#addH').onclick=()=>{const t=$('#newHT').value.trim();if(!t){$('#newHT').focu
 $('#newHT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#addH').click()}};
 
 /* ---------- stats ---------- */
-function docText(root=ed){const out=[];root.querySelectorAll('h1,h2,h3,p,li,td,th').forEach(n=>{if(!n.closest('.toc')&&!n.querySelector('p,li'))out.push(n.textContent)});return out.join('\n')}
+const BLK=/^(P|DIV|H[1-6]|LI|UL|OL|TABLE|THEAD|TBODY|TR|TD|TH|BLOCKQUOTE|PRE|FIGURE|FIGCAPTION|SECTION|ARTICLE|HR)$/;
+function docText(root=ed){const out=[];let b='';const end=()=>{if(b.trim())out.push(b);b=''};
+ (function walk(n){n.childNodes.forEach(c=>{if(c.nodeType===3){b+=c.data;return}if(c.nodeType!==1||c.classList.contains('toc'))return;if(c.nodeName==='BR'){end();return}
+  if(!BLK.test(c.nodeName)){walk(c);return}end();const k=out.length;walk(c);end();if(c.nodeName==='P'&&out.length===k)out.push('')})})(root);end();return out.join('\n')}
+const wcMemo=new Map();
+/* kiraan dalam senarai dokumen = kiraan di bawah halaman */
+function docWords(d){if(d===doc&&started)return words(docText()).length;const m=wcMemo.get(d.id);if(m&&m.h===d.html)return m.n;const n=words(docText(new DOMParser().parseFromString(d.html||'','text/html').body)).length;wcMemo.set(d.id,{h:d.html,n});return n}
 function renderStats(){const t=docText(),w=words(t).length;$('#stat').innerHTML=`<span><b>${w}</b> ${T('perkataan')}</span><span><b>${t.replace(/\s/g,'').length}</b> ${T('aksara')}</span><span>≈ <b>${Math.max(1,Math.ceil(w/300))}</b> ${T('halaman')}</span><span><b>${Math.max(1,Math.round(w/200))}</b> ${T('min bacaan')}</span>`}
 
 /* ---------- citations ---------- */
@@ -397,18 +415,18 @@ const ini=f=>f.split(/[\s.]+/).filter(Boolean).map(p=>p.split('-').filter(Boolea
 const J=(a,two,many)=>a.length<2?(a[0]||''):a.length===2?a[0]+two+a[1]:a.slice(0,-1).join(', ')+many+a[a.length-1];
 const dot=s=>/[.?!]$/.test(s)?s:s+'.';
 const link=r=>r.doi?(/^https?:/.test(r.doi)?r.doi:'https://doi.org/'+r.doi.replace(/^doi:\s*/i,'')):'';
-function fmtRef(r,st,n){const A=parseA(r.authors),y=esc(r.year||T('t.t.')),t=esc(r.title||T('Tanpa tajuk')),src=esc(r.source||''),v=esc(r.vol||''),is=esc(r.iss||''),pg=esc(String(r.pages||'').replace(/\s*[-‐‑–—]+\s*/g,'–')),L=esc(link(r)),J1=r.type==='jurnal',B=r.type==='buku';
+function fmtRef(r,st,n){const A=parseA(r.authors),y=esc(r.year||T('t.t.')),t=esc(r.title||T('Tanpa tajuk')),src=esc(r.source||''),v=esc(r.vol||''),is=esc(r.iss||''),pg=esc(String(r.pages||'').replace(/\s*[-‐‑–—]+\s*/g,'–')),L=esc(link(r)),artN=(pg.match(/^Article\s+(.+)$/i)||[])[1],J1=r.type==='jurnal',B=r.type==='buku';
  const fn=a=>esc((a.first?a.first+' ':'')+a.last),inv=a=>esc(a.last+(a.first?', '+a.first:''));
  if(st==='apa'){const au=J(A.map(a=>esc(a.last+(a.first?', '+ini(a.first):''))),', & ',', & ');if(!au){const tt=J1||!B?dot(t):`<i>${dot(t)}</i>`;let s=`${tt} (${y}). `;if(J1)s+=`<i>${src}</i>${v?`, <i>${v}</i>`:''}${is?`(${is})`:''}${pg?`, ${pg}`:''}.`;else s+=src?dot(src):'';return s+(L?' '+L:'')}let s=`${dot(au)} (${y}). `;
   if(J1)s+=`${dot(t)} <i>${src}</i>${v?`, <i>${v}</i>`:''}${is?`(${is})`:''}${pg?`, ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?dot(src):''}`;else s+=`<i>${t}</i>. ${src?dot(src):''}`;return s+(L?' '+L:'')}
  if(st==='harvard'){const au=J(A.map(a=>esc(a.last+(a.first?', '+ini(a.first).replace(/\. /g,'.'):''))),' and ',' and ');let s=au?`${au} (${y}) `:`<i>${t}</i> (${y}) `;if(!au){s+=src?dot(src):'';return s+(L?` ${T('Tersedia di:')} ${L}`:'')}
-  if(J1)s+=`‘${t}’, <i>${src}</i>${v?`, ${v}`:''}${is?`(${is})`:''}${pg?`, pp. ${pg}`:''}.${L?` doi: ${L}`:''}`;else if(B)s+=`<i>${t}</i>. ${src?dot(src):''}`;else s+=`<i>${t}</i>. ${src?dot(src):''}${L?` ${T('Tersedia di:')} ${L}`:''}`;return s}
+  if(J1)s+=`‘${t}’, <i>${src}</i>${v?`, ${v}`:''}${is?`(${is})`:''}${artN?`, article ${artN}`:pg?`, pp. ${pg}`:''}.${L?` doi: ${L}`:''}`;else if(B)s+=`<i>${t}</i>. ${src?dot(src):''}`;else s+=`<i>${t}</i>. ${src?dot(src):''}${L?` ${T('Tersedia di:')} ${L}`:''}`;return s}
  if(st==='mla'){const au=A.length===0?'':A.length===1?inv(A[0]):A.length===2?`${inv(A[0])}, and ${fn(A[1])}`:`${inv(A[0])}, et al`;let s=au?dot(au)+' ':'';
-  if(J1)s+=`“${dot(t)}” <i>${src}</i>${v?`, vol. ${v}`:''}${is?`, no. ${is}`:''}, ${y}${pg?`, pp. ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?src+', ':''}${y}.`;else s+=`“${dot(t)}” <i>${src}</i>, ${y}.`;return s+(L?' '+L+'.':'')}
+  if(J1)s+=`“${dot(t)}” <i>${src}</i>${v?`, vol. ${v}`:''}${is?`, no. ${is}`:''}, ${y}${artN?`, article ${artN}`:pg?`, pp. ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?src+', ':''}${y}.`;else s+=`“${dot(t)}” <i>${src}</i>, ${y}.`;return s+(L?' '+L+'.':'')}
  if(st==='ieee'){const au=J(A.map(a=>esc((a.first?ini(a.first)+' ':'')+a.last)),' and ',', and ');let s=`[${n}] ${au?au+', ':''}`;
-  if(J1)s+=`“${t},” <i>${src}</i>${v?`, vol. ${v}`:''}${is?`, no. ${is}`:''}${pg?`, pp. ${pg}`:''}, ${y}${L?`, doi: ${esc((r.doi||'').replace(/^https?:\/\/doi.org\//,''))}`:''}.`;else if(B)s+=`<i>${t}</i>. ${src?src+', ':''}${y}.`;else s+=`“${t},” <i>${src}</i>, ${y}.${L||r.url?` ${T('[Dalam talian]. Tersedia:')} ${L||esc(r.url)}`:''}`;return s}
- const names=A.map((a,i)=>i?fn(a):inv(a));const au=J(names,', and ',', and ');if(!au){let s=`${J1||!B?`“${dot(t)}”`:`<i>${dot(t)}</i>`} ${y}. `;s+=J1?`<i>${src}</i>${v?' '+v:''}${is?` (${is})`:''}${pg?`: ${pg}`:''}.`:(src?dot(src):'');return s+(L?' '+L+'.':'')}let s=`${dot(au)} ${y}. `;
- if(J1)s+=`“${dot(t)}” <i>${src}</i>${v?' '+v:''}${is?` (${is})`:''}${pg?`: ${pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?dot(src):''}`;else s+=`“${dot(t)}” ${src?dot(src):''}`;return s+(L?' '+L+'.':'')}
+  if(J1)s+=`“${t},” <i>${src}</i>${v?`, vol. ${v}`:''}${is?`, no. ${is}`:''}${artN?`, Art. no. ${artN}`:pg?`, pp. ${pg}`:''}, ${y}${L?`, doi: ${esc((r.doi||'').replace(/^https?:\/\/doi.org\//,''))}`:''}.`;else if(B)s+=`<i>${t}</i>. ${src?src+', ':''}${y}.`;else s+=`“${t},” <i>${src}</i>, ${y}.${L||r.url?` ${T('[Dalam talian]. Tersedia:')} ${L||esc(r.url)}`:''}`;return s}
+ const names=A.map((a,i)=>i?fn(a):inv(a));const au=J(names,', and ',', and ');if(!au){let s=`${J1||!B?`“${dot(t)}”`:`<i>${dot(t)}</i>`} ${y}. `;s+=J1?`<i>${src}</i>${v?' '+v:''}${is?` (${is})`:''}${pg?`: ${artN||pg}`:''}.`:(src?dot(src):'');return s+(L?' '+L+'.':'')}let s=`${dot(au)} ${y}. `;
+ if(J1)s+=`“${dot(t)}” <i>${src}</i>${v?' '+v:''}${is?` (${is})`:''}${pg?`: ${artN||pg}`:''}.`;else if(B)s+=`<i>${dot(t)}</i> ${src?dot(src):''}`;else s+=`“${dot(t)}” ${src?dot(src):''}`;return s+(L?' '+L+'.':'')}
 function shortName(r,st){const A=parseA(r.authors);if(!A.length)return esc(r.title||T('Tanpa nama')).split(' ').slice(0,3).join(' ');const amp=st==='apa'?' &amp; ':' and ',L=A.map(x=>esc(x.last));if(A.length===1)return L[0];if(A.length===2)return L[0]+amp+L[1];if(A.length===3&&st==='harvard')return `${L[0]}, ${L[1]} and ${L[2]}`;if(A.length===3&&st==='chicago')return `${L[0]}, ${L[1]}, and ${L[2]}`;return L[0]+' et al.'}
 function ieeeOrder(){const o=[];ed.querySelectorAll('.cite').forEach(c=>(c.dataset.ids||'').split(',').forEach(id=>{if(id&&!o.includes(id))o.push(id)}));doc.refs.forEach(r=>{if(!o.includes(r.id))o.push(r.id)});return o}
 function renderCites(){const st=doc.style||'apa',o=ieeeOrder(),by=Object.fromEntries(doc.refs.map(r=>[r.id,r]));
@@ -693,14 +711,20 @@ async function related(r){modal(`<h3>${T('Kertas berkaitan')}</h3><p class="pnot
 function docRefLines(){const kids=[...ed.children];let start=-1;
  for(let i=kids.length-1;i>=0;i--){const t=kids[i].textContent.replace(/^[\d.\s]+/,'').trim().toLowerCase();if(/^(references?|rujukan|senarai rujukan|bibliografi|bibliography|works cited|karya yang dipetik)$/.test(t)&&(/^H[1-3]$/.test(kids[i].tagName)||t.length<25)){start=i;break}}
  if(start<0)return[];const out=[];for(let i=start+1;i<kids.length;i++){const n=kids[i];if(/^H[1-3]$/.test(n.tagName))break;(n.matches('ul,ol')?[...n.querySelectorAll('li')]:[n]).forEach(x=>{const t=x.textContent.replace(/\s+/g,' ').trim();if(t.length>15)out.push(t)})}return out}
+/* ", 49(2), 12–20" atau ", 49, Article 100737": jilid, isu, halaman / nombor artikel */
+const VIP=String.raw`,\s*(\d+)\s*(?:\(([^)]+)\))?\s*(?:,\s*((?:(?:Article|Artikel|Art\.)(?:\s*(?:no|number|nombor)\.?)?\s*)?\w+(?:\s*[–-]\s*\w+)?))?\s*`;
+const pgFix=p=>(p||'').replace(/\s*-\s*/,'–').replace(/^(article|artikel|art\.)(\s*(no|number|nombor)\.?)?\s*/i,'Article ');
+/* rujukan lama yang tersalah dibaca sebagai buku/web kerana ada "Article 100737" */
+function fixRefs(d){(d.refs||[]).forEach(r=>{if(r.type==='jurnal'||r.vol||!/,\s*\d+\s*(\([^)]+\))?,\s*(Article|Artikel|Art\.)\s*\S+\s*$/i.test(r.source||''))return;const m=r.source.match(new RegExp('^(.+?)'+VIP+'$','i'));if(m)Object.assign(r,{type:'jurnal',source:m[1].trim(),vol:m[2],iss:m[3]||'',pages:pgFix(m[4])})})}
 function parseRefLine(l){const doi=(l.match(/10\.\d{4,9}\/[^\s"<>]+/)||[''])[0].replace(/[.)]+$/,''),url=doi?'':(l.match(/https?:\/\/\S+/)||[''])[0].replace(/[.)]+$/,'');
  const m=l.match(/^(.+?)\s*\((\d{4}[a-z]?|n\.d\.|t\.t\.)[^)]*\)\.?\s*(.+)$/i);if(!m)return null;
  let au=m[1].replace(/,?\s*&\s*/g,', ').trim().replace(/[.,]$/,'');const parts=au.split(/,\s*/);const names=[];for(let i=0;i<parts.length;i+=2)names.push(parts[i]+(parts[i+1]?', '+parts[i+1]:''));
  let rest=m[3].replace(/https?:\/\/\S+/g,'').replace(/\bdoi:\s*\S+/i,'').trim().replace(/\.\s*$/,'');let title=rest,source='',vol='',iss='',pages='';
- const jm=rest.match(/^(.*[.?!])\s+([^.?!]+?),\s*(\d+)\s*(?:\(([^)]+)\))?\s*(?:,\s*([\w]+(?:\s*[–-]\s*[\w]+)?))?\s*$/);
- if(jm){title=jm[1].replace(/\.$/,'').trim();source=jm[2].trim();vol=jm[3];iss=jm[4]||'';pages=(jm[5]||'').replace(/\s*-\s*/,'–')}
+ const adv=/[.,]\s*Advance online publication$/i.test(rest);if(adv)rest=rest.replace(/[.,]\s*Advance online publication$/i,'');
+ const jm=rest.match(new RegExp('^(.*[.?!][”"’]?)\\s+([^.?!]+?)'+VIP+'$','i'));
+ if(jm){title=jm[1].replace(/\.$/,'').trim();source=jm[2].trim();vol=jm[3];iss=jm[4]||'';pages=pgFix(jm[5])}
  else{const k=rest.lastIndexOf('. ');if(k>0){title=rest.slice(0,k).trim();source=rest.slice(k+2).trim()}}
- return{type:vol?'jurnal':/https?:/.test(l)&&!vol?'web':'buku',authors:names.join('; '),year:/^\d/.test(m[2])?m[2]:'',title,source:source.replace(/\.$/,'').trim(),vol,iss,pages,doi:doi||url}}
+ return{type:vol||adv?'jurnal':/https?:/.test(l)&&!vol?'web':'buku',authors:names.join('; '),year:/^\d/.test(m[2])?m[2]:'',title,source:source.replace(/\.$/,'').trim(),vol,iss,pages,doi:doi||url}}
 async function importFromDoc(){const lines=docRefLines();if(!lines.length){toast(T('Tiada bahagian References / Rujukan ditemui dalam dokumen.'));return 0}
  let n=0;const seen=new Set(doc.refs.map(r=>(r.title||'').toLowerCase()));
  for(const l of lines){let r=parseRefLine(l);if(!r)continue;if(seen.has(r.title.toLowerCase()))continue;seen.add(r.title.toLowerCase());doc.refs.push({...r,id:'r'+uid()});n++}
@@ -1139,7 +1163,7 @@ function snapDocHist(){const now=Date.now();if(now<progUntil)return;hist.push({h
  const mine=hist[hist.length-1];setTimeout(()=>{if(hist[hist.length-1]!==mine)return;if(mine.html===ed.innerHTML){hist.pop();progT=hist.length?hist[hist.length-1].t:0;return}const tt=document.querySelector('.toast');if(tt&&!tt.querySelector('.tundo')){const m=tt.querySelector('span')?.textContent||tt.textContent;toast(m,true)}},300)}
 window.AM_SNAP=snapDocHist;
 ed.addEventListener('input',()=>{if(Date.now()>progUntil)typeT=Date.now()});
-function appUndo(){if(!hist.length)return false;const h=hist.pop();ed.innerHTML=h.html;progT=hist.length?hist[hist.length-1].t:0;typeT=0;changed();if(typeof renderCites==='function')refresh();toast(T('Dibuat asal'));return true}
+function appUndo(){if(!hist.length)return false;const h=hist.pop();ed.innerHTML=h.html;progT=hist.length?hist[hist.length-1].t:0;changed();typeT=0;if(typeof renderCites==='function')refresh();toast(T('Dibuat asal'));return true}
 window.AM_UNDO=appUndo;
 function smartUndo(){if(hist.length&&progT>=typeT)return appUndo();restore();document.execCommand('undo',false,null);changed();return true}
 {const ub=document.querySelector('[data-cmd="undo"]');if(ub)ub.onclick=()=>smartUndo()}
