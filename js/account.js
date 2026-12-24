@@ -26,9 +26,24 @@ function deviceInfo() {
 const waNum = ph => { let d = String(ph || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0')) d = '6' + d; else if (!d.startsWith('6')) d = '60' + d; return d.length >= 10 ? d : ''; };
 const appUrl = () => (location.origin + location.pathname).replace(/index\.html$/, '');
 function buyerWa(u, uid) {
-  const n = waNum(u?.phone); if (!n) return '';
+  const n = waNum(u?.phone); if (!n && !u?.email) return '';
   const msg = T('Hai {n}, bayaran AssignMate anda (no. rujukan {r}) sudah disahkan ✅. Akaun anda kini aktif. Log masuk di {u} dan selamat menulis! Lesen: 2 peranti.', { n: u.full_name || '', r: refCode(uid), u: appUrl() });
-  return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(msg)}` : `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(T('Akaun AssignMate anda kini aktif'))}&body=${encodeURIComponent(msg)}`;
+}
+const buyerLbl = u => waNum(u?.phone) ? T('WhatsApp pembeli') : T('E-mel pembeli');
+/* cadangkan pembetulan bila domain e-mel nampak tersilap taip, cth gmial.com. Cadangan sahaja, tidak menghalang. */
+const MAILOK = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'yahoo.com.my', 'live.com', 'live.com.my', 'hotmail.my', 'outlook.my', 'ymail.com', 'mail.com', 'email.com', 'gmx.com', 'aol.com', 'me.com', 'msn.com', 'googlemail.com', 'rocketmail.com', 'proton.me', 'protonmail.com'];
+function editDist(a, b) {
+  const d = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function mailFix(e) {
+  const m = String(e || '').trim().match(/^(\S+)@([^\s@]+)$/); if (!m) return ''; const h = m[2].toLowerCase(); if (MAILOK.includes(h)) return '';
+  const best = MAILOK.slice(0, 6).map(x => [editDist(h, x), x]).sort((a, b) => a[0] - b[0])[0]; return best[0] <= 2 ? `${m[1]}@${best[1]}` : '';
 }
 const kindName = k => T(k === 'telefon' ? 'telefon' : 'komputer');
 const fmtDate = d => new Date(d).toLocaleString(window.AM_LANG?.() === 'en' ? 'en-GB' : 'ms-MY', { dateStyle: 'medium', timeStyle: 'short' });
@@ -271,39 +286,42 @@ function renderAuth() {
     <p class="amuted">${L ? T('Log masuk untuk sambung menulis.') : T('Daftar, bayar sekali, dan guna semua alat selamanya.')}</p>
     ${msgBox()}
     <form id="authForm" novalidate>
-      ${L ? '' : `<div class="f"><label for="aName">${T('Nama penuh')}</label><input id="aName" autocomplete="name" required></div>`}
-      <div class="f"><label for="aEmail">${T('E-mel')}</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" required></div>
-      ${L ? '' : `<div class="f"><label for="aPhone">${T('No. telefon (WhatsApp)')}</label><input id="aPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0123456789"></div>`}
+      <div class="f"><label for="aEmail">${T('E-mel')}</label><input id="aEmail" type="email" autocomplete="email" inputmode="email" required>${L ? '' : '<div id="aFix" aria-live="polite"></div>'}</div>
       <div class="f"><label for="aPass">${T('Kata laluan')}</label><input id="aPass" type="password" autocomplete="${L ? 'current-password' : 'new-password'}" minlength="6" required>
         ${L ? '' : `<small class="amuted">${T('Sekurang-kurangnya 6 aksara.')}</small>`}</div>
-      ${L ? '' : `<div class="f"><label for="aRef">${T('Kod rujukan (pilihan)')}</label><input id="aRef" autocomplete="off"></div>`}
+      ${L ? '' : `<details class="aopt"${state.form.referral ? ' open' : ''}><summary>${T('Ada kod rujukan?')}</summary><div class="f"><label for="aRef">${T('Kod rujukan (pilihan)')}</label><input id="aRef" autocomplete="off"></div></details>`}
       ${L ? '' : `<p class="amuted small">${T('Lesen untuk seorang pengguna, boleh digunakan pada 2 peranti. Perkongsian akaun boleh menyebabkan akaun digantung.')}</p>`}
       <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : (L ? T('Log masuk') : T('Daftar & teruskan ke bayaran'))}</button>
     </form>
     ${L ? `<p class="small" style="margin-top:12px"><a href="#akaun" data-forgot>${T('Lupa kata laluan?')}</a></p>` : ''}
   </div>`);
-  const F = state.form, ids = { aName: 'full_name', aEmail: 'email', aPhone: 'phone', aPass: 'password', aRef: 'referral' };
+  const F = state.form, ids = { aEmail: 'email', aPass: 'password', aRef: 'referral' };
   Object.entries(ids).forEach(([id, k]) => { const el = $('#' + id); if (el && F[k]) el.value = F[k]; el && el.addEventListener('input', () => { F[k] = el.value }) });
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; setMsg(''); renderAuth(); });
   const fg = document.querySelector('[data-forgot]'); if (fg) fg.onclick = e => { e.preventDefault(); state.tab = 'forgot'; setMsg(''); render(); };
+  /* amaran salah taip: dipaparkan bila keluar dari kotak e-mel, atau pada tekanan Daftar yang pertama */
+  const showFix = () => { const box = $('#aFix'); if (!box) return false; const fx = mailFix($('#aEmail').value); if (!fx) { box.innerHTML = ''; return false; }
+    if (box.dataset.e !== fx || !box.innerHTML) { box.dataset.e = fx; box.innerHTML = `<div class="afix"><span>${T('Maksud anda {e}?', { e: `<b>${esc(fx)}</b>` })}</span> <button class="sbtn sm" type="button">${T('Tukar')}</button></div>`; box.querySelector('button').onclick = () => { F.email = $('#aEmail').value = fx; box.innerHTML = ''; }; } return true; };
+  if (!L) { $('#aEmail').addEventListener('change', () => { const e = $('#aEmail').value.trim(); if (showFix()) setTimeout(() => { state.mailSeen = e; }, 500); }); if (F.email) showFix(); }
   $('#authForm').onsubmit = async e => {
     e.preventDefault(); if (state.busy) return;
     const v = id => ($('#' + id)?.value || '');
-    Object.assign(state.form, { email: v('aEmail').trim(), password: v('aPass'), ...(L ? {} : { full_name: v('aName').trim(), phone: v('aPhone').trim(), referral: v('aRef').trim() }) });
-    const { email, password, full_name = '', phone = '', referral = '' } = state.form;
-    if (!L && !full_name) { setMsg(T('Sila isi nama penuh.')); return renderAuth(); }
-    if (!L && !waNum(phone)) { setMsg(T('Sila isi no. telefon WhatsApp yang sah, cth 0123456789.')); return renderAuth(); }
+    Object.assign(state.form, { email: v('aEmail').trim(), password: v('aPass'), ...(L ? {} : { referral: v('aRef').trim() }) });
+    const { email, password, referral = '' } = state.form;
     if (!email || !password) { setMsg(T('Sila isi e-mel dan kata laluan.')); return renderAuth(); }
+    if (!L && !/^\S+@\S+\.\S+$/.test(email)) { setMsg(T('Sila isi e-mel yang sah.')); return renderAuth(); }
+    if (!L && password.length < 6) { setMsg(T('Kata laluan mesti sekurang-kurangnya 6 aksara.')); return renderAuth(); }
+    if (!L && mailFix(email) && state.mailSeen !== email) { state.mailSeen = email; showFix(); setMsg(T('Semak ejaan e-mel anda. Jika sudah betul, tekan Daftar sekali lagi.')); return renderAuth(); }
     state.busy = true; setMsg(''); renderAuth();
     try {
       if (L) {
         const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
       } else {
-        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name, phone, referral } } }); if (error) throw error;
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { referral } } }); if (error) throw error;
         if (!data.session) { state.busy = false; state.tab = 'login'; setMsg(T('Akaun dibuat. Sila semak e-mel anda untuk sahkan, kemudian log masuk.'), true); return renderAuth(); }
-        await sb.from('am_profiles').insert({ id: data.user.id, email, full_name, phone, referral });
+        await sb.from('am_profiles').insert({ id: data.user.id, email, full_name: '', phone: '', referral });
       }
-      state.form = {}; await refreshState(); state.busy = false;
+      state.form = {}; state.payForm = null; await refreshState(); state.busy = false;
       location.hash = allowed() ? '#studio' : '#bayar'; render();
     } catch (err) { state.busy = false; setMsg(errText(err)); renderAuth(); }
   };
@@ -315,8 +333,9 @@ function renderPay() {
   }
   const p = state.payment, pending = p?.status === 'pending', rejected = p?.status === 'rejected';
   const name = state.profile?.full_name || state.user.user_metadata?.full_name || state.user.email;
+  const PF = state.payForm && state.payForm.uid === state.user.id ? state.payForm : (state.payForm = { uid: state.user.id, name: name === state.user.email ? '' : name, phone: state.profile?.phone || '' });
   shell(`<div class="acard">
-    <p class="amuted">${T('Hai, {n}', { n: esc(name) })}</p>
+    <p class="amuted">${T('Akaun anda: {e}', { e: `<b class="amail">${esc(state.user.email)}</b>` })}${pending || p ? '' : ` · <a href="#akaun" id="payWrong">${T('E-mel salah?')}</a>`}</p>
     ${pending ? `<div class="abadge wait">⏳</div><h2>${T('Resit diterima')}</h2>
       <p>${T('Kami sedang menyemak bayaran anda. Akaun akan diaktifkan selepas disahkan, biasanya dalam masa 24 jam.')}</p>
       <p class="amuted small">${T('Dihantar pada {d}', { d: esc(fmtDate(p.created_at)) })} · ${T('No. rujukan')}: <b>${refCode(state.user.id)}</b></p>
@@ -336,6 +355,8 @@ function renderPay() {
       </ol>
       <div class="aqr"><img id="payQr" src="${esc(C.QR_IMAGE || '')}" alt="${T('Kod QR DuitNow')}"></div>
       ${msgBox()}
+      <div class="f"><label for="pName">${T('Nama penuh')}</label><input id="pName" autocomplete="name" required value="${esc(PF.name)}"></div>
+      <div class="f"><label for="pPhone">${T('No. WhatsApp (pilihan)')}</label><input id="pPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0123456789" value="${esc(PF.phone)}"><small class="amuted">${T('Supaya kami boleh maklumkan bila akaun anda aktif.')}</small></div>
       <div class="f"><span>${T('Resit bayaran (gambar atau PDF, maks 5 MB)')}</span>
         <label class="apick" for="payFile">${state.payFile ? `✓ ${esc(state.payFile.name)}` : T('📎 Pilih gambar resit')}</label>
         <input id="payFile" type="file" accept="image/*,application/pdf" hidden>
@@ -346,16 +367,22 @@ function renderPay() {
   const qr = $('#payQr'); if (qr) { const ph = () => { const d = document.createElement('div'); d.className = 'aqrph'; d.textContent = T('Kod QR DuitNow akan dipaparkan di sini'); qr.replaceWith(d) }; qr.onerror = ph; if (qr.complete && !qr.naturalWidth) ph(); }
   $('#payCheck') && ($('#payCheck').onclick = async () => { setMsg(''); await refreshState(); if (!allowed()) setMsg(T('Belum disahkan lagi. Cuba semak semula nanti.')); render(); });
   $('#refCopy') && ($('#refCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#refTxt').textContent); $('#refCopy').textContent = T('Disalin ✓') } catch (e) { const r = document.createRange(); r.selectNodeContents($('#refTxt')); getSelection().removeAllRanges(); getSelection().addRange(r) } });
+  [['#pName', 'name'], ['#pPhone', 'phone']].forEach(([q, k]) => { const el = $(q); if (el) el.oninput = () => { PF[k] = el.value; }; });
+  $('#payWrong') && ($('#payWrong').onclick = async e => { e.preventDefault(); state.form = { email: state.user.email }; state.tab = 'signup'; setMsg(T('Betulkan e-mel anda dan daftar semula.'), true); await sb.auth.signOut(); state.user = null; state.payForm = null; location.hash = '#akaun'; render(); });
   const pf = $('#payFile');
   if (pf) pf.onchange = () => { const f = pf.files[0]; if (!f) return; state.payFile = f; setMsg('');
     if (state.payPreview) URL.revokeObjectURL(state.payPreview); state.payPreview = /^image\//.test(f.type) ? URL.createObjectURL(f) : ''; renderPay(); };
   $('#paySend') && ($('#paySend').onclick = async () => {
-    const f = state.payFile || $('#payFile')?.files[0];
+    if (state.busy) return;
+    const f = state.payFile || $('#payFile')?.files[0], full_name = PF.name.trim(), phone = PF.phone.trim();
+    if (!full_name) { setMsg(T('Sila isi nama penuh.')); return renderPay(); }
+    if (phone && !waNum(phone)) { setMsg(T('No. WhatsApp tidak sah. Contoh: 0123456789, atau biarkan kosong.')); return renderPay(); }
     if (!f) { setMsg(T('Sila pilih gambar resit dahulu.')); return renderPay(); }
     if (!/^image\/|application\/pdf/.test(f.type)) { setMsg(T('Hanya gambar atau PDF dibenarkan.')); return renderPay(); }
     if (f.size > 5 * 1024 * 1024) { setMsg(T('Fail terlalu besar. Maksimum 5 MB.')); return renderPay(); }
     state.busy = true; setMsg(''); renderPay();
     try {
+      const pr = await sb.from('am_profiles').update({ full_name, phone }).eq('id', state.user.id); if (pr.error) throw pr.error;
       const ext = ((f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg').slice(0, 5);
       const path = `${state.user.id}/${Date.now()}.${ext}`;
       const up = await sb.storage.from('am-receipts').upload(path, f, { contentType: f.type, upsert: false }); if (up.error) throw up.error;
@@ -416,7 +443,7 @@ async function renderAdmin() {
       <div class="amuted small">${esc(fmtDate(p.created_at))} · ${esc(C.PRICE || 'RM10')}</div>
       <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rc="${esc(p.receipt_path)}">${T('Lihat resit')}</button>
       ${p.status === 'pending' ? `<button class="sbtn sm pri" data-ok="${p.id}">${T('Sahkan')}</button><button class="sbtn sm" data-no="${p.id}">${T('Tolak')}</button>` : ''}
-      ${p.status === 'approved' && buyerWa(u, p.user_id) ? `<a class="sbtn sm wa" href="${esc(buyerWa(u, p.user_id))}" target="_blank" rel="noopener">${T('WhatsApp pembeli')}</a>` : ''}</div>
+      ${p.status === 'approved' && buyerWa(u, p.user_id) ? `<a class="sbtn sm wa" href="${esc(buyerWa(u, p.user_id))}" target="_blank" rel="noopener">${buyerLbl(u)}</a>` : ''}</div>
     </div>` }).join('') : `<p class="amuted center">${state.adminFilter === 'pending' ? T('Tiada resit yang menunggu. 🎉') : T('Belum ada bayaran.')}</p>`}
     <p style="margin-top:16px"><a class="sbtn abig" href="#studio">${T('Buka studio →')}</a></p>
   </div>`);
@@ -464,7 +491,7 @@ async function renderAdmin() {
         if (ok) {
           const wa = pay ? buyerWa(u, pay.user_id) : '';
           box.innerHTML = `<div class="center"><div class="abadge ok">✓</div><h3>${T('Bayaran disahkan. Akaun {n} kini aktif.', { n: esc(u.full_name || '') })}</h3>
-            ${wa ? `<p class="amuted">${T('Beritahu pembeli melalui WhatsApp:')}</p><a class="sbtn pri abig wa" href="${esc(wa)}" target="_blank" rel="noopener" id="waGo">${T('WhatsApp pembeli')}</a>` : `<p class="amuted">${T('Pembeli ini tiada no. telefon yang sah.')}</p>`}
+            ${wa ? `<p class="amuted">${T('Beritahu pembeli bahawa akaun mereka aktif:')}</p><a class="sbtn pri abig wa" href="${esc(wa)}" target="_blank" rel="noopener" id="waGo">${buyerLbl(u)}</a>` : `<p class="amuted">${T('Pembeli ini tiada no. telefon atau e-mel.')}</p>`}
             <button class="sbtn abig" id="rvX">${T('Tutup')}</button></div>`;
           $('#rvX').onclick = () => box.hidden = true; const g = $('#waGo'); if (g) g.addEventListener('click', () => setTimeout(() => box.hidden = true, 300));
         } else box.hidden = true;
