@@ -987,6 +987,7 @@ function openTool(t){t=TALIAS[t]||t;exitFocus();showTab(t);if(innerWidth<1101){$
 const _st=showTab;showTab=function(t){t=TALIAS[t]||t;_st(t);const d=$('#tabDesc');if(d)d.textContent=T(TABDESC[t]||'')};
 $('#tabDesc').textContent=T(TABDESC[curTab]||'');
 const HUB=[
+ ['📖','Panduan bergambar','Langkah demi langkah dengan gambar, dibuka di tab baharu',()=>{const a=document.createElement('a');a.href='panduan.html';a.target='_blank';document.body.append(a);a.click();a.remove()}],
  ['📂','Buka assignment saya (Word)','Muat naik fail .docx dan baiki di sini',()=>openWord()],
  ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();openTool('refs');toast(T('Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada sumber.'))}],
  ['🔎','Cari jurnal atau buku','Cari sumber untuk topik anda',()=>{openTool('search');setTimeout(()=>$('#sQ').focus(),200)}],
