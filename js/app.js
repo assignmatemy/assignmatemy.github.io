@@ -17,7 +17,7 @@ function applyLang(){document.documentElement.lang=lang==='en'?'en':'ms';
  $$('[data-en]').forEach(e=>{if(e.dataset.ms==null)e.dataset.ms=e.innerHTML;e.innerHTML=lang==='en'?e.dataset.en:e.dataset.ms});
  $$('[placeholder],[title],[aria-label]').forEach(e=>{if(e.closest('#ed'))return;e._at=e._at||{};['placeholder','title','aria-label'].forEach(a=>{if(!e.hasAttribute(a))return;if(e._at[a]==null)e._at[a]=e.getAttribute(a);const k=e._at[a];if(D[k]!=null)e.setAttribute(a,lang==='en'?D[k]:k)})});
  $$('.langbtn').forEach(b=>b.textContent=lang==='en'?'BM':'EN');
- $('#saved').textContent=T('Disimpan');$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus');
+ setStat();$('#focusBtn').textContent=T(document.body.classList.contains('focus')?'Keluar fokus':'Fokus');
  if(!$('#rId').value)$('#refFormSum').textContent=T('+ Tambah rujukan');
  if(started){renderDocs();refresh();showTab(curTab);if(typeof applyMode==='function')applyMode()}window.AM_ACC?.render?.()}
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn')){lang=lang==='en'?'ms':'en';LS.set('am.lang',lang);applyLang();toast(lang==='en'?'Language: English':'Bahasa: Melayu')}});
@@ -148,7 +148,7 @@ const FMT=[['blank','📄','Halaman kosong','Blank page','Kertas kosong, sedia u
  ['tugasan','📝','Tugasan','Assignment','Muka depan, kandungan, pengenalan hingga kesimpulan, rujukan','Cover page, contents, introduction to conclusion, references'],
  ['laporan','📊','Laporan','Report','Muka depan, abstrak, kandungan, bab laporan, rujukan, lampiran','Cover page, abstract, contents, report sections, references, appendices'],
  ['tesis','🎓','Tesis / disertasi','Thesis / dissertation','Format tesis lengkap: pengakuan, abstrak, Bab 1 hingga 5, margin kiri 4 cm, jarak baris 2.0','Full thesis format: declaration, abstract, Chapters 1 to 5, 4 cm left margin, double spacing']];
-function newFmt(kind,title){const f=fmtDoc(kind,title);save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html:f.html,...f.lay};docs.push(d);load(d);save();renderDocs();closeDrawers();
+function newFmt(kind,title){const f=fmtDoc(kind,title);save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html:f.html,...f.lay};docs.push(d);load(d);save(true);renderDocs();closeDrawers();
  if(kind!=='blank')toast(T('Format siap ✓ Tekan pada tulisan kelabu dan mula menaip. Isi muka depan dengan maklumat anda.'))}
 
 /* panduan 'Cara guna' dilipat (satu baris) supaya panel ringkas */
@@ -156,26 +156,72 @@ function foldHowto(){$$('.panel .howto').forEach(h=>{if(h.dataset.fold)return;h.
 /* ---------- state ---------- */
 const ed=$('#ed');let started=false;
 let DK='am.docs',docs=[],doc=null;
-function initDocs(){docs=LS.get(DK,null);if(!Array.isArray(docs)||!docs.some(d=>!d.trash))docs=[...(Array.isArray(docs)?docs:[]),sampleDoc()];doc=docs.find(d=>d.id===LS.get(DK+'.cur','')&&!d.trash)||docs.find(d=>!d.trash);setTimeout(purgeTrash,4000)}
+let mem=null; // senarai selepas segerak; diguna jika storan peranti penuh
+function initDocs(){docs=mem&&mem.k===DK?mem.l:LS.get(DK,null);if(!Array.isArray(docs)||!docs.some(d=>!d.trash))docs=[...(Array.isArray(docs)?docs:[]),sampleDoc()];doc=docs.find(d=>d.id===LS.get(DK+'.cur','')&&!d.trash)||docs.find(d=>!d.trash);setTimeout(purgeTrash,4000)}
+/* Segerak: d.base = versi awan (ms) yang menjadi asal salinan ini. d.updated > d.base bermaksud ada perubahan yang belum sampai ke awan. */
+const isDirty=d=>!!d&&!d.demo&&!d.deleted&&(d.base==null||(d.updated||0)>d.base);
+const stamp=d=>d.updated=Math.max(Date.now(),(d.updated||0)+1,(d.base||0)+1);
+const sameDoc=(a,b)=>sigOf(a)===sigOf(b)&&(a.trash||0)===(b.trash||0);
+let localOk=true;
+/* Tulis ke peranti tanpa menindih dokumen yang lebih baharu dari tab lain. */
+function persist(){const cur=LS.get(DK,[]),gone=window.AM_APP.gone();
+ if(Array.isArray(cur))cur.forEach(c=>{if(!c||!c.id||gone.has(c.id))return;const i=docs.findIndex(d=>d.id===c.id);if(i<0)docs.push(c);else if(docs[i]!==doc&&(c.updated||0)>(docs[i].updated||0))docs[i]=c});
+ localOk=LS.set(DK,docs);return localOk}
+/* Dua versi berbeza: versi awan kekal pada id asal, versi peranti ini menjadi dokumen sendiri. Tiada yang dibuang. */
+function forkDoc(l,remote,list){const old=l.id,data=LS.get('am.data:'+old,null);l.id=uid();delete l.base;l.title=(l.title||T('Tanpa tajuk'))+' '+T('(versi peranti ini)');stamp(l);if(data)LS.set('am.data:'+l.id,data);list.push(remote);
+ setTimeout(()=>toast(T('Dokumen ini juga diedit di peranti lain. Kedua-dua versi disimpan dalam Dokumen saya.')),900)}
 /* Antara muka untuk account.js */
 window.AM_APP={
  toast(m){toast(m)},
  setKey(k){DK=k},
- merge(rows){let local=LS.get(DK,null);if(!Array.isArray(local))local=[];const gone=new Set(LS.get(DK+'.gone',[]));const by=Object.fromEntries(local.filter(d=>!gone.has(d.id)).map(d=>[d.id,d]));
-  (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id)return;if(d.deleted||gone.has(d.id)){delete by[d.id];return}const l=by[d.id];if(!l||(d.updated||0)>(l.updated||0))by[d.id]=d});
-  LS.set(DK,Object.values(by))},
+ merge(rows){if(started&&pending)save();let list=started?docs:LS.get(DK,null);if(!Array.isArray(list))list=[];const gone=new Set(LS.get(DK+'.gone',[]));list=list.filter(d=>d&&!gone.has(d.id));
+  (rows||[]).forEach(r=>{const d=r.data;if(!d||!d.id||gone.has(d.id))return;const b=Date.parse(r.updated_at)||d.updated||0,i=list.findIndex(x=>x.id===d.id),l=list[i];
+   const edited=l&&(l.base!=null?(l.updated||0)>l.base:(l.updated||0)>(d.updated||0));
+   if(d.deleted){if(l&&!(edited&&l.base!=null))list.splice(i,1);return}
+   const R={...d,base:b};if(!l){list.push(R);return}
+   if(!edited){if(l.base!==b)list[i]=R;return}
+   if(l.base===b)return;
+   if(l.base==null||window.AM_ACC?.known?.(d.id,b)){l.base=b;return}
+   if(sameDoc(l,d)){list[i]=R;return}
+   forkDoc(l,R,list)});
+  mem={k:DK,l:list};localOk=LS.set(DK,list);
+  if(started){docs=list;if(!docs.includes(doc)){const n=docs.find(d=>d.id===doc.id&&!d.trash)||docs.find(d=>!d.trash);if(n)load(n);else{const s=sampleDoc();docs.push(s);load(s)}}else $('#docTitle').value=doc.title;renderDocs();setStat()}},
+ conflict(l,data,base){if(started&&l===doc&&pending)save();forkDoc(l,{...data,base},docs);if(l===doc){$('#docTitle').value=l.title;SIG.set(l,sigOf({...l,html:curHtml()}));LS.set(DK+'.cur',l.id)}persist();renderDocs();setStat()},
+ synced(d,base){d.base=base;if(!started)return;persist();setStat()},
+ dirty(){return (window.AM_APP.all()||[]).filter(isDirty)},
+ status(){setStat()},
  gone(){return new Set(LS.get(DK+'.gone',[]))},
- all(){return LS.get(DK,[])},
+ all(){return started?docs:mem&&mem.k===DK?mem.l:LS.get(DK,[])||[]},
  isStarted(){return started},
  key(){return DK}
 };
 window.AM_T=(s,v)=>T(s,v);window.AM_LANG=()=>lang;
 function unnest(){ed.querySelectorAll('td table,th table').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
-function load(d){doc=d;SIG.set(d,sigOf(d));ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';applyLayout(d);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();renderDocs();LS.set(DK+'.cur',d.id)}
+function load(d){doc=d;hist.length=0;progT=0;olHist=[];$('#olUndo').hidden=true;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';applyLayout(d);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();SIG.set(d,sigOf({...d,html:curHtml(),title:$('#docTitle').value.trim()||T('Tanpa tajuk')}));renderDocs();LS.set(DK+'.cur',d.id);setStat()}
 const SIG=new WeakMap(),sigOf=d=>[d.html,d.title,d.style,JSON.stringify(d.refs||[]),d.mg,d.ls,d.ps,d.pn,d.thesis,d.demo?1:0,JSON.stringify(d.script||null),d.brief||'',d.rubric||''].join('\u0001');
 function demoCheck(){if(!doc.demo)return;const w=words(ed.innerText).length;if(doc.demoWc==null){doc.demoWc=w;return}if(Math.abs(w-doc.demoWc)>30||!['Teknik belajar berkesan','Effective study techniques'].includes($('#docTitle').value.trim())){delete doc.demo;delete doc.demoWc;$('#demoNote').hidden=true;if(typeof selHintShow==='function')selHintShow()}}
-function save(){pending=false;demoCheck();doc.html=ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');const sg=sigOf(doc);if(sg!==SIG.get(doc)){doc.updated=Date.now();SIG.set(doc,sg);LS.set(DK,docs);window.AM_ACC?.push?.(doc)}LS.set(DK+'.cur',doc.id);$('#saved').textContent=T('Disimpan');$('#saved').style.color='var(--mint)'}
-let tmr;let pending=false;function dirty(){pending=true;$('#saved').textContent=T('Menyimpan…');$('#saved').style.color='var(--sun)';clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
+const curHtml=()=>ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});
+/* force: dokumen baharu/salinan mesti disimpan walaupun isinya belum diubah */
+function save(force){pending=false;demoCheck();doc.html=curHtml();doc.title=$('#docTitle').value.trim()||T('Tanpa tajuk');const sg=sigOf(doc);if(force===true||sg!==SIG.get(doc)){stamp(doc);SIG.set(doc,sg);persist();window.AM_ACC?.push?.(doc)}LS.set(DK+'.cur',doc.id);setStat()}
+/* Status jujur: "Disimpan" hanya jika kerja memang ada dalam peranti atau akaun. */
+function showStat(k,t){const s=$('#saved');s.dataset.s=k;s.textContent=T(t);s.title=T(t)}
+let warnedLost=false;
+function setStat(){if(!doc||pending)return;const acc=window.AM_ACC,trial=!acc||acc.isTrial(),bad=!trial&&acc.cloudBad(doc.id);
+ if(localOk){showStat(bad?'dev':'ok',bad?'Disimpan dalam peranti':'Disimpan');warnedLost=false;return}
+ if(!trial&&!isDirty(doc)){showStat('ok','Disimpan');warnedLost=false;return}
+ if(trial||bad){showStat('bad','Belum disimpan');if(!warnedLost){warnedLost=true;setTimeout(()=>toast(T('Dokumen ini BELUM disimpan: storan peranti penuh dan akaun tidak dapat dihubungi. Jangan tutup tab ini. Kami akan cuba lagi secara automatik.')),50)}return}
+ showStat('busy','Menyimpan…')}
+const unsafe=()=>!localOk&&docs.some(isDirty);
+/* Semak versi awan selepas dokumen dibuka, supaya kita tidak mengedit salinan lama. */
+async function freshen(){if(!started||!doc||!window.AM_ACC?.pull)return;const me=doc,r=await AM_ACC.pull(me.id);if(!r||r.data.deleted||doc!==me||r.base===me.base||AM_ACC.known(me.id,r.base))return;
+ if(pending)return;if(isDirty(me)){AM_ACC.push(me);return}
+ const i=docs.indexOf(me);if(i<0)return;docs[i]={...r.data,base:r.base};load(docs[i]);persist();toast(T('Dokumen dikemas kini dengan versi terbaru dari peranti lain.'))}
+/* Tab lain dalam pelayar yang sama menyimpan perubahan */
+addEventListener('storage',e=>{if(!started||e.key!==DK||!e.newValue)return;let L;try{L=JSON.parse(e.newValue)}catch(x){return}if(!Array.isArray(L))return;const gone=window.AM_APP.gone();
+ L.forEach(c=>{if(!c||!c.id||gone.has(c.id))return;const i=docs.findIndex(d=>d.id===c.id),m=docs[i];if(!m){docs.push(c);return}
+  if((c.updated||0)===(m.updated||0)){if((c.base||0)>(m.base||0))m.base=c.base;return}
+  if((c.updated||0)<(m.updated||0)||(m===doc&&pending))return;window.AM_ACC?.know?.(c.id,c.updated);docs[i]=c;if(m===doc&&!c.trash)load(c)});renderDocs()});
+let tmr;let pending=false;function dirty(){pending=true;showStat('busy','Menyimpan…');clearTimeout(tmr);tmr=setTimeout(()=>{save();renderDocs()},600)}
 let rt;function refresh(){if(window.CSS?.highlights?.has('amsug')){const h=CSS.highlights.get('amsug');const r=[...h][0];if(!r||!ed.contains(r.startContainer)||r.collapsed)CSS.highlights.delete('amsug')}renumber();updateTOC();renderCites();renderOutline();renderStats();clearTimeout(rt);rt=setTimeout(()=>{if(curTab==='ai')runAI();if(curTab==='proof')runSug();if(curTab==='ai')natPreview()},500)}
 ed.addEventListener('input',()=>{ed.querySelectorAll('p.hint').forEach(p=>{if(p.textContent.trim()||p.querySelector('img,table,span.cite'))p.classList.remove('hint')});dirty();refresh()});
 $('#docTitle').addEventListener('input',dirty);
@@ -190,11 +236,11 @@ function renderDocs(){const box=$('#docList'),fmt=t=>new Date(t).toLocaleDateStr
  box.innerHTML=show.map(d=>`<div class="dli${d.id===doc.id?' on':''}"><button class="dgo" data-id="${esc(d.id)}"><span class="dt">${esc(d.title)}</span><small>${d.id===doc.id?`<em>${T('Sedang dibuka')}</em> · `:''}${fmt(d.updated)} · ${words(d.html.replace(/<[^>]+>/g,' ')).length} ${T('perkataan')}</small></button><button class="dm" data-dm="${esc(d.id)}" aria-label="${T('Lagi')}">⋯</button></div>`).join('')
   +(q&&!list.length?`<p class="pnote">${T('Tiada dokumen bernama “{q}”.',{q:esc(docQ)})}</p>`:'')
   +(!q&&list.length>LIM?`<button class="sbtn sm docmore" id="docMore">${docAll?T('Tunjuk 5 terbaru sahaja'):T('Lihat semua dokumen ({n})',{n:list.length})}</button>`:'');
- $$('#docList .dgo').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers()});
+ $$('#docList .dgo').forEach(b=>b.onclick=()=>{save();load(docs.find(d=>d.id===b.dataset.id));closeDrawers();freshen()});
  $$('#docList .dm').forEach(b=>b.onclick=()=>docMenu(docs.find(d=>d.id===b.dataset.dm)));
  if($('#docMore'))$('#docMore').onclick=()=>{docAll=!docAll;renderDocs()};
  const tn=docs.filter(d=>d.trash).length;let tb=$('#trashBtn');if(!tb){tb=document.createElement('button');tb.id='trashBtn';tb.type='button';tb.className='sbtn sm trashbtn';box.after(tb);tb.onclick=trashModal}tb.hidden=!tn;tb.textContent=T('🗑️ Tong sampah ({n})',{n:tn})}
-function docMenu(d){if(!d)return;modal(`<h3>${esc(d.title)}</h3><div style="display:grid;gap:8px;margin-top:10px">${d.id!==doc.id?`<button class="sbtn pri" data-dmx="open">${T('Buka')}</button>`:''}<button class="sbtn" data-dmx="dup">📄 ${T('Buat salinan')}</button><button class="sbtn" data-dmx="del" style="color:var(--acc)">🗑️ ${T('Pindah ke Tong sampah')}</button><button class="sbtn" data-dmx="x">${T('Batal')}</button></div>`,b=>b.querySelectorAll('[data-dmx]').forEach(x=>x.onclick=()=>{const v=x.dataset.dmx;closeModal();if(v==='x')return;if(d.id!==doc.id){save();load(d)}if(v==='dup')$('#dupDoc').click();else if(v==='del')$('#delDoc').click();else closeDrawers()}))}
+function docMenu(d){if(!d)return;modal(`<h3>${esc(d.title)}</h3><div style="display:grid;gap:8px;margin-top:10px">${d.id!==doc.id?`<button class="sbtn pri" data-dmx="open">${T('Buka')}</button>`:''}<button class="sbtn" data-dmx="dup">📄 ${T('Buat salinan')}</button><button class="sbtn" data-dmx="del" style="color:var(--acc)">🗑️ ${T('Pindah ke Tong sampah')}</button><button class="sbtn" data-dmx="x">${T('Batal')}</button></div>`,b=>b.querySelectorAll('[data-dmx]').forEach(x=>x.onclick=()=>{const v=x.dataset.dmx;closeModal();if(v==='x')return;if(d.id!==doc.id){save();load(docs.find(y=>y.id===d.id)||d);freshen()}if(v==='dup')$('#dupDoc').click();else if(v==='del')$('#delDoc').click();else closeDrawers()}))}
 function cleanImport(html){const t=document.createElement('template');t.innerHTML=html;const R=t.content;
  R.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(n=>n.remove());
  R.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||a.name==='id'||a.name==='class'||a.name==='style')n.removeAttribute(a.name)});
@@ -248,19 +294,19 @@ $('#openFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
   const h1=(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1],ttl=h1?h1.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim().slice(0,120):'';
   newDoc(ttl||name,html);closeDrawers();toast(T('Fail dibuka ✓ Sitasi dalam fail asal kekal sebagai teks biasa.'))}
  catch(err){console.error(err);toast(T('Fail tidak dapat dibuka. Pastikan ia fail Word (.docx) yang sah.'))}};
-function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save();renderDocs()}
+function newDoc(title,html){save();const d={id:uid(),title,style:doc.style||'apa',updated:Date.now(),refs:[],html,thesis:false};docs.push(d);load(d);save(true);renderDocs()}
 $('#newDoc').onclick=()=>modal(`<h3>${T('Dokumen baharu')}</h3><div class="f"><label for="nfTitle">${T('Tajuk dokumen')}</label><input id="nfTitle" placeholder="${esc(T('cth: Kesan Media Sosial terhadap Pelajar'))}"></div>
  <div class="nfgrid">${FMT.map(([k,ic,ms,en,dm,de])=>`<button type="button" class="nfc" data-nf="${k}"><span class="nfi">${ic}</span><b>${lang==='en'?en:ms}</b><small>${lang==='en'?de:dm}</small></button>`).join('')}</div>
  <div class="row" style="margin-top:12px;justify-content:space-between"><button type="button" class="sbtn sm" id="ndWord">📂 ${T('Buka fail Word')}</button><button type="button" class="sbtn sm" id="ndTpl">🗂️ ${T('Templat lain (esei, amali, proposal…)')}</button></div>`,
  b=>{b.querySelector('#ndWord').onclick=()=>{closeModal();openWord()};b.querySelector('#ndTpl').onclick=()=>{closeModal();$('#tplBtn').click()};
   b.querySelectorAll('[data-nf]').forEach(x=>x.onclick=()=>{const k=x.dataset.nf,ti=b.querySelector('#nfTitle').value.trim()||T(k==='blank'?'Dokumen baharu':k==='laporan'?'Tajuk laporan':k==='tesis'?'Tajuk tesis':'Tajuk tugasan');closeModal();newFmt(k,ti)});
   setTimeout(()=>b.querySelector('#nfTitle')?.focus(),50)});
-$('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save();toast(T('Salinan dibuat dan dibuka.'))};
+$('#dupDoc').onclick=()=>{save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();delete d.base;d.title+=T(' (salinan)');d.updated=Date.now();docs.push(d);load(d);save(true);toast(T('Salinan dibuat dan dibuka.'))};
 function hardDelete(d){const g=LS.get(DK+'.gone',[]);if(!g.includes(d.id)){g.push(d.id);LS.set(DK+'.gone',g.slice(-500))}window.AM_ACC?.remove?.(d.id);docs=docs.filter(x=>x!==d);LS.set(DK,docs)}
 function purgeTrash(){const lim=Date.now()-30*864e5;docs.filter(d=>d.trash&&d.trash<lim).forEach(hardDelete);renderDocs()}
 function toastAct(m,lbl,fn){toast(m);const t=document.querySelector('.toast');if(!t)return;const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent=lbl;b.onclick=()=>{t.remove();fn()};t.appendChild(b)}
-function restoreDoc(d){save();delete d.trash;d.updated=Date.now();LS.set(DK,docs);window.AM_ACC?.push?.(d);load(d);toast(T('“{t}” dipulihkan.',{t:d.title}))}
-$('#delDoc').onclick=()=>{save();const d=doc;d.trash=Date.now();d.updated=Date.now();LS.set(DK,docs);window.AM_ACC?.push?.(d);let nx=docs.filter(x=>!x.trash).sort((a,b)=>b.updated-a.updated)[0];if(!nx){nx=sampleDoc();docs.push(nx)}load(nx);LS.set(DK,docs);
+function restoreDoc(d){save();delete d.trash;stamp(d);persist();window.AM_ACC?.push?.(d);load(d);toast(T('“{t}” dipulihkan.',{t:d.title}))}
+$('#delDoc').onclick=()=>{save();const d=doc;d.trash=Date.now();stamp(d);persist();window.AM_ACC?.push?.(d);let nx=docs.filter(x=>!x.trash).sort((a,b)=>b.updated-a.updated)[0];if(!nx){nx=sampleDoc();docs.push(nx)}load(nx);persist();
  toastAct(T('“{t}” dipindah ke Tong sampah.',{t:d.title}),T('↺ Pulihkan'),()=>restoreDoc(d))};
 function trashModal(){const L=docs.filter(d=>d.trash).sort((a,b)=>b.trash-a.trash);if(!L.length){closeModal();renderDocs();return}
  modal(`<h3>🗑️ ${T('Tong sampah')}</h3><p class="pnote">${T('Dokumen di sini dipadam kekal selepas 30 hari.')}</p><div style="display:grid;gap:8px;margin-top:10px">${L.map((d,i)=>{const left=Math.max(0,30-Math.floor((Date.now()-d.trash)/864e5));return`<div class="trow"><div style="min-width:0"><b>${esc(d.title)}</b><small>${T('Dipadam kekal dalam {n} hari',{n:left})}</small></div><button class="sbtn sm pri" data-tr="${i}">${T('Pulihkan')}</button><button class="sbtn sm" data-tx="${i}" aria-label="${T('Padam kekal')}">✕</button></div>`}).join('')}</div><button class="sbtn" id="trClose" style="margin-top:12px;width:100%">${T('Tutup')}</button>`,b=>{
@@ -284,7 +330,7 @@ $('#fontSize').onchange=e=>{restore();document.execCommand('fontSize',false,e.ta
 $('#fore').oninput=e=>{restore();document.execCommand('foreColor',false,e.target.value);changed()};
 $('#back').oninput=e=>{restore();document.execCommand('hiliteColor',false,e.target.value);changed()};
 $('#insTable').onclick=()=>{const t=document.createElement('table'),c=T('Lajur');t.innerHTML=`<tr><th>${c} 1</th><th>${c} 2</th><th>${c} 3</th></tr>`+'<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(2);insertNode(t)};
-$('#insImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=document.createElement('img');im.src=r.result;im.alt=f.name;insertNode(im);addCaption(T('Rajah'))};r.readAsDataURL(f);e.target.value=''};
+$('#insImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const im=document.createElement('img');im.src=r.result.length>4e5?await shrinkImg(f.type,r.result.split(',')[1]):r.result;im.alt=f.name;insertNode(im);addCaption(T('Rajah'))};r.readAsDataURL(f);e.target.value=''};
 function addCaption(k){const p=document.createElement('p');p.className='cap';p.dataset.k=k;p.innerHTML=`<span class="capn" contenteditable="false">${esc(k)}:</span> ${T('Tulis kapsyen di sini')}`;const b=curBlock();if(b&&b.nextSibling)ed.insertBefore(p,b.nextSibling);else ed.appendChild(p);changed()}
 $('#insCap').onclick=()=>modal(`<h3>${T('Tambah kapsyen')}</h3><div class="row"><button class="sbtn pri" data-k="${T('Rajah')}">${T('Rajah')}</button><button class="sbtn pri" data-k="${T('Jadual')}">${T('Jadual')}</button><button class="sbtn" id="cx">${T('Batal')}</button></div>`,b=>{b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();addCaption(x.dataset.k)});b.querySelector('#cx').onclick=closeModal});
 $('#insToc').onclick=()=>{if(ed.querySelector('.toc')){toast(T('Jadual kandungan sudah ada'));return}const d=document.createElement('div');d.className='toc';d.contentEditable='false';insertNode(d)};
@@ -347,7 +393,7 @@ function renderStats(){const t=docText(),w=words(t).length;$('#stat').innerHTML=
 
 /* ---------- citations ---------- */
 function parseA(s){return String(s||'').split(';').map(a=>a.trim()).filter(Boolean).map(a=>{const i=a.indexOf(',');return i<0?{last:a,first:''}:{last:a.slice(0,i).trim(),first:a.slice(i+1).trim()}})}
-const ini=f=>f.split(/[\s.]+/).filter(Boolean).map(p=>p.split('-').map(q=>q[0].toUpperCase()+'.').join('-')).join(' ');
+const ini=f=>f.split(/[\s.]+/).filter(Boolean).map(p=>p.split('-').filter(Boolean).map(q=>q[0].toUpperCase()+'.').join('-')).join(' ');
 const J=(a,two,many)=>a.length<2?(a[0]||''):a.length===2?a[0]+two+a[1]:a.slice(0,-1).join(', ')+many+a[a.length-1];
 const dot=s=>/[.?!]$/.test(s)?s:s+'.';
 const link=r=>r.doi?(/^https?:/.test(r.doi)?r.doi:'https://doi.org/'+r.doi.replace(/^doi:\s*/i,'')):'';
@@ -736,17 +782,20 @@ $('#jSim').onclick=()=>{const src=$('#jText').value;if(words(src).length<30){toa
  el.querySelectorAll('[data-sr2]').forEach(b=>b.onclick=()=>{const x=res[b.dataset.sr2];rpRange=findRange(x.p,x.s);$('#rpIn').value=x.s;$('#rpTone').value='parafrasa';buildPrompt();showTab('reph');if(!rpRange)toast(T('Pilih ayat itu dalam dokumen dan tekan Guna teks dipilih sebelum Ganti.'))})};
 
 /* tatabahasa English (LanguageTool) */
-function applyExact(p,a,r){const g=findRange(p,a);if(!g)return false;g.deleteContents();g.insertNode(document.createTextNode(r));p.normalize();return true}
+function exactRange(p,a,at){const t=p.textContent;if(at==null||t.substr(at,a.length)!==a){const L=c=>!!c&&/[\p{L}\p{N}]/u.test(c),ok=[];for(let i=t.indexOf(a);i>=0;i=t.indexOf(a,i+1))if(!(L(a[0])&&L(t[i-1]))&&!(L(a[a.length-1])&&L(t[i+a.length])))ok.push(i);if(ok.length!==1)return null;at=ok[0]}
+ const r=document.createRange(),w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n,pos=0,on=false;while(n=w.nextNode()){const e=pos+n.data.length;if(e>at&&pos<at+a.length){if(n.parentElement.closest('.cite,.toc,.capn'))return null;if(!on){r.setStart(n,at-pos);on=true}if(e>=at+a.length){r.setEnd(n,at+a.length-pos);return r}}pos=e}return null}
+/* at = kedudukan kesilapan dalam perenggan; tanpa padanan yang pasti, jangan ubah apa-apa */
+function applyExact(p,a,r,at){const g=ed.contains(p)?exactRange(p,a,at):null;if(!g)return false;g.deleteContents();g.insertNode(document.createTextNode(r));p.normalize();return true}
 $('#gBtn').onclick=async()=>{const ps=[...ed.querySelectorAll('h2,h3,p,li,td')].filter(p=>!p.closest('.toc')&&!p.querySelector('p,li')&&p.textContent.trim());
  let text='',map=[];for(const p of ps){const t=p.textContent;if(text.length+t.length>18000)break;map.push({p,start:text.length,end:text.length+t.length});text+=t+'\n\n'}
  if(!text.trim()){toast(T('Tiada teks untuk disemak'));return}
  const ms=(text.match(/(?<![\p{L}])(yang|dan|dengan|untuk|dalam|adalah|ini|itu|kepada|pelajar)(?![\p{L}])/giu)||[]).length,ws=words(text).length;
  const el=$('#gList');el.innerHTML=`<p class="pnote">${T('Menyemak…')}</p>`;$('#gBtn').disabled=true;
  try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text,language:'en-GB'})});if(!r.ok)throw new Error(r.status);const j=await r.json();
-  const items=(j.matches||[]).slice(0,60).map(m=>{const e=map.find(x=>m.offset>=x.start&&m.offset<x.end);if(!e)return null;const err=text.substr(m.offset,m.length),rep=m.replacements?.[0]?.value;return{p:e.p,err,rep,msg:m.message,ctx:m.context?.text||err}}).filter(Boolean);
+  const items=(j.matches||[]).slice(0,60).map(m=>{const e=map.find(x=>m.offset>=x.start&&m.offset<x.end);if(!e)return null;const err=text.substr(m.offset,m.length),rep=m.replacements?.[0]?.value;return{p:e.p,err,rep,at:m.offset-e.start,msg:m.message,ctx:m.context?.text||err}}).filter(Boolean);
   el.innerHTML=(ms/ws>0.06?`<p class="pnote">⚠️ ${T('Dokumen ini nampak dalam Bahasa Melayu. Semakan ini hanya tepat untuk English.')}</p>`:'')+(items.length?items.map((x,i)=>`<div class="item"><span class="tag">${T('Tatabahasa')}</span><q>${esc(x.ctx)}</q><div>${esc(x.msg)}${x.rep?` → <b>${esc(x.rep)}</b>`:''}</div><div class="row" style="margin-top:6px"><button class="sbtn sm" data-gl="${i}">${T('Lihat')}</button>${x.rep?`<button class="sbtn sm pri" data-gf="${i}">${T('Betulkan')}</button>`:''}</div></div>`).join(''):`<p class="pnote">${T('Tiada kesalahan tatabahasa ditemui. Bagus!')}</p>`);
   el.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{items[b.dataset.gl].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
-  el.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{const x=items[b.dataset.gf];if(applyExact(x.p,x.err,x.rep)){b.closest('.item').remove();changed();toast(T('Dibetulkan'))}else toast(T('Teks itu sudah berubah. Semak semula.'))})}
+  el.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{const x=items[b.dataset.gf];if(applyExact(x.p,x.err,x.rep,x.at)){shiftAt(items,x);b.closest('.item').remove();changed();toast(T('Dibetulkan'))}else toast(T('Teks itu sudah berubah. Semak semula.'))})}
  catch(err){el.innerHTML=`<p class="pnote">${T('Semakan tatabahasa tidak dapat dihubungi. Cuba lagi sebentar.')}</p>`}
  $('#gBtn').disabled=false};
 
@@ -1111,12 +1160,15 @@ const mkRe=w=>new RegExp('(?<![\\p{L}])'+w.trim().replace(/[.*+?^${}()|[\]\\]/g,
 const caseLike=(src,r)=>src[0]===src[0].toUpperCase()&&src[0]!==src[0].toLowerCase()?r[0].toUpperCase()+r.slice(1):r;
 const isEn=t=>{const w=(t.toLowerCase().match(/\p{L}+/gu)||[]);if(w.length<6)return false;const en=w.filter(x=>/^(the|and|of|to|in|is|are|that|this|for|with|as|on|by|be|it|which|from|can|has|have|was|were)$/.test(x)).length,ms=w.filter(x=>/^(yang|dan|di|untuk|dalam|ini|itu|dengan|adalah|kepada|pada|tidak|ke|oleh|akan|telah|boleh|juga)$/.test(x)).length;return en>ms*1.5&&en/w.length>.06};
 let prItems=[];
+function shiftAt(L,x){const d=x.rep.length-x.err.length;L.forEach(y=>{if(y!==x&&y.p===x.p&&y.at>x.at)y.at+=d})}
+/* perkataan fungsi yang berulang = tersilap taip; selain itu dalam BM ia kata ganda yang tertinggal sempang */
+const FUNGSI=/^(yang|dan|di|ke|dari|daripada|untuk|dengan|dalam|pada|kepada|adalah|ialah|ini|itu|oleh|akan|telah|boleh|tidak|atau|juga|the|a|an|and|of|to|in|is|are|was|were|that|this|for|with|on|by|be|it|or|as|at|from)$/i;
 function prRender(){const el=$('#prList');const fixable=prItems.filter(x=>x.rep!=null);
  $('#prSum').innerHTML=prItems.length?`<div class="row" style="justify-content:space-between;align-items:center;margin:10px 0"><b>${T('{n} cadangan ditemui',{n:prItems.length})}</b>${fixable.length>1?`<button class="sbtn sm pri" type="button" id="prAll">${T('Betulkan semua ({n})',{n:fixable.length})}</button>`:''}</div>`:`<div class="natok">✓ ${T('Tiada kesilapan ejaan atau tatabahasa ditemui.')}</div>`;
  el.innerHTML=prItems.map((x,i)=>`<div class="item"><span class="tag">${T(x.k)}</span><q>${esc(x.ctx)}</q><div>${esc(x.msg)}${x.rep!=null&&!x.hide?` → <b>${esc(x.rep||T('(buang)'))}</b>`:''}</div><div class="row" style="margin-top:6px"><button class="sbtn sm" data-prl="${i}">${T('Lihat')}</button>${x.rep!=null?`<button class="sbtn sm pri" data-prf="${i}">${T('Betulkan')}</button>`:''}</div></div>`).join('');
  el.querySelectorAll('[data-prl]').forEach(b=>b.onclick=()=>{const x=prItems[b.dataset.prl];closeDrawers();x.p.scrollIntoView({behavior:'smooth',block:'center'});x.p.classList.add('amflash');setTimeout(()=>x.p.classList.remove('amflash'),3200)});
- el.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{const x=prItems[b.dataset.prf];if(applyExact(x.p,x.err,x.rep)){prItems.splice(b.dataset.prf,1);changed();prRender();toast(T('Dibetulkan'))}else toast(T('Teks itu sudah berubah. Semak semula.'))});
- const all=$('#prAll');if(all)all.onclick=()=>{let n=0;[...prItems].reverse().forEach(x=>{if(x.rep!=null&&applyExact(x.p,x.err,x.rep))n++});changed();prItems=prItems.filter(x=>x.rep==null);prRender();toast(T('{n} pembetulan dibuat',{n}))}}
+ el.querySelectorAll('[data-prf]').forEach(b=>b.onclick=()=>{const x=prItems[b.dataset.prf];if(applyExact(x.p,x.err,x.rep,x.at)){shiftAt(prItems,x);prItems.splice(b.dataset.prf,1);changed();prRender();toast(T('Dibetulkan'))}else toast(T('Teks itu sudah berubah. Semak semula.'))});
+ const all=$('#prAll');if(all)all.onclick=()=>{let n=0;const done=new Set();[...prItems].sort((a,b)=>b.at-a.at).forEach(x=>{if(x.rep!=null&&applyExact(x.p,x.err,x.rep,x.at)){n++;done.add(x);shiftAt(prItems,x)}});changed();prItems=prItems.filter(x=>!done.has(x));prRender();toast(T('{n} pembetulan dibuat',{n}))}}
 function prChecklist(){const out=[],refIds=new Set(doc.refs.map(r=>r.id)),citedIds=new Set();
  const PH=['Nama · No. matrik · Kursus','Name · Matric no. · Course','Tulis kapsyen di sini','Write the caption here','Teruskan hujah anda di sini','Continue your argument here'];
  leafs().forEach(p=>{const t=p.textContent;PH.forEach(ph=>{if(t.includes(ph))out.push({p,msg:T('Teks templat belum diganti: "{t}"',{t:ph})})})});
@@ -1129,16 +1181,16 @@ function prChecklist(){const out=[],refIds=new Set(doc.refs.map(r=>r.id)),citedI
 $('#prRun').onclick=async()=>{const btn=$('#prRun');btn.disabled=true;btn.textContent=T('Menyemak…');prItems=[];
  const blocks=leafs().filter(p=>!p.closest('.toc')&&p.textContent.trim());
  blocks.forEach(p=>{const t=p.textContent;
-  BMR.forEach(([w,r])=>{const re=mkRe(w);let m;while(m=re.exec(t))prItems.push({k:'Ejaan',p,err:m[0],rep:caseLike(m[0],r),msg:T('Ejaan baku'),ctx:t.slice(Math.max(0,m.index-30),m.index+m[0].length+30)})});
-  let m;const r1=/[^\s\u00a0] {2,}(?=\S)/g;while(m=r1.exec(t))prItems.push({k:'Tanda baca',p,err:m[0],rep:m[0][0]+' ',hide:1,msg:T('Jarak berganda'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
-  const r2=/(\p{L}) +([,.;:!?])(?=\s|$)/gu;while(m=r2.exec(t))prItems.push({k:'Tanda baca',p,err:m[0],rep:m[1]+m[2],msg:T('Jarak sebelum tanda baca'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
-  const r2b=/(\p{L}) +([,;:])(?=\p{L})/gu;while(m=r2b.exec(t))prItems.push({k:'Tanda baca',p,err:m[0],rep:m[1]+m[2]+' ',hide:1,msg:T('Jarak sebelum tanda baca'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
-  const r3=/(\p{L})([,;])(\p{L})/gu;while(m=r3.exec(t))prItems.push({k:'Tanda baca',p,err:m[0],rep:m[1]+m[2]+' '+m[3],msg:T('Tiada jarak selepas koma'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
-  const r4=/(?<![\p{L}])(\p{L}{2,})\s+\1(?![\p{L}])/giu;while(m=r4.exec(t))if(!/^(\p{L}+)\s+\1$/u.test(m[0])||m[1].toLowerCase()!=='had')prItems.push({k:'Ulang',p,err:m[0],rep:m[1],msg:T('Perkataan berulang'),ctx:t.slice(Math.max(0,m.index-25),m.index+m[0].length+25)})});
+  BMR.forEach(([w,r])=>{const re=mkRe(w);let m;while(m=re.exec(t))prItems.push({k:'Ejaan',p,at:m.index,err:m[0],rep:caseLike(m[0],r),msg:T('Ejaan baku'),ctx:t.slice(Math.max(0,m.index-30),m.index+m[0].length+30)})});
+  let m;const r1=/[^\s\u00a0] {2,}(?=\S)/g;while(m=r1.exec(t))prItems.push({k:'Tanda baca',p,at:m.index,err:m[0],rep:m[0][0]+' ',hide:1,msg:T('Jarak berganda'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
+  const r2=/(\p{L}) +([,.;:!?])(?=\s|$)/gu;while(m=r2.exec(t))prItems.push({k:'Tanda baca',p,at:m.index,err:m[0],rep:m[1]+m[2],msg:T('Jarak sebelum tanda baca'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
+  const r2b=/(\p{L}) +([,;:])(?=\p{L})/gu;while(m=r2b.exec(t))prItems.push({k:'Tanda baca',p,at:m.index,err:m[0],rep:m[1]+m[2]+' ',hide:1,msg:T('Jarak sebelum tanda baca'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
+  const r3=/(\p{L})([,;])(\p{L})/gu;while(m=r3.exec(t))prItems.push({k:'Tanda baca',p,at:m.index,err:m[0],rep:m[1]+m[2]+' '+m[3],msg:T('Tiada jarak selepas koma'),ctx:t.slice(Math.max(0,m.index-25),m.index+30)});
+  const r4=/(?<![\p{L}])(\p{L}{2,})\s+\1(?![\p{L}])/giu;while(m=r4.exec(t))if(!/^(\p{L}+)\s+\1$/u.test(m[0])||m[1].toLowerCase()!=='had'){const ganda=!FUNGSI.test(m[1])&&!isEn(t);prItems.push({k:ganda?'Ejaan':'Ulang',p,at:m.index,err:m[0],rep:ganda?m[0].replace(/\s+/,'-'):m[1],msg:T(ganda?'Kata ganda perlu tanda sempang':'Perkataan berulang'),ctx:t.slice(Math.max(0,m.index-25),m.index+m[0].length+25)})}});
  const enBlocks=blocks.filter(p=>isEn(p.textContent));let ltNote='';
  if(enBlocks.length){let text='',map=[];for(const p of enBlocks){const t=p.textContent;if(text.length+t.length>18000)break;map.push({p,start:text.length,end:text.length+t.length});text+=t+'\n\n'}
   try{const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text,language:'en-GB'})});if(!r.ok)throw 0;const j=await r.json();
-   (j.matches||[]).slice(0,80).forEach(mm=>{const e=map.find(x=>mm.offset>=x.start&&mm.offset<x.end);if(!e)return;const err=text.substr(mm.offset,mm.length),rp=mm.replacements?.[0]?.value;if(!err.trim())return;prItems.push({k:'Grammar',p:e.p,err,rep:rp??null,msg:mm.message,ctx:mm.context?.text||err})})}
+   (j.matches||[]).slice(0,80).forEach(mm=>{const e=map.find(x=>mm.offset>=x.start&&mm.offset<x.end);if(!e)return;const err=text.substr(mm.offset,mm.length),rp=mm.replacements?.[0]?.value;if(!err.trim())return;prItems.push({k:'Grammar',p:e.p,err,rep:rp??null,at:mm.offset-e.start,msg:mm.message,ctx:mm.context?.text||err})})}
   catch(e){ltNote=T('Semakan English tidak dapat dihubungi sekarang. Bahasa Melayu tetap disemak.')}}
  prRender();if(ltNote)$('#prSum').insertAdjacentHTML('beforeend',`<p class="pnote">${ltNote}</p>`);prChecklist();btn.disabled=false;btn.textContent=T('🔍 Semak seluruh dokumen')};
 $('#prAi').onmousedown=e=>e.preventDefault();
@@ -1214,9 +1266,9 @@ $('#trPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readTex
  if(!t){toast(T('Tak dapat baca jawapan yang disalin. Salin jawapan AI dahulu, kemudian cuba lagi.'));return}
  const M={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*\[\[(\d+)\]\]\s*(.*)$/);if(m)M[+m[1]]=(M[+m[1]]?M[+m[1]]+' ':'')+m[2].trim()});
  const keys=Object.keys(M);if(!keys.length){toast(/\[\[1\]\]/.test(t)?T('Yang disalin masih arahan, bukan jawapan AI.'):T('Format jawapan tidak dikenali. Pastikan setiap baris bermula dengan penanda seperti [[1]].'));return}
- const src=trBlocks(),cnt=src.length;save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();d.title=(doc.title||'')+($('#trTo').value==='en'?' (English)':' (Bahasa Melayu)');d.updated=Date.now();d.demo=false;docs.push(d);load(d);
+ const src=trBlocks(),cnt=src.length;save();const d=JSON.parse(JSON.stringify(doc));d.id=uid();delete d.base;d.title=(doc.title||'')+($('#trTo').value==='en'?' (English)':' (Bahasa Melayu)');d.updated=Date.now();d.demo=false;docs.push(d);load(d);
  const B=trBlocks();let n=0;B.forEach((p,i)=>{const v=M[i+1];if(v==null)return;const cm=citeMap(p);p.textContent=v;relinkCites(cm,p);p.classList.add('amflash');setTimeout(()=>p.classList.remove('amflash'),3200);n++});
- changed();save();renderDocs();closeDrawers();toast(T('Salinan terjemahan dibuat: {n} daripada {c} bahagian diterjemah. Dokumen asal tidak berubah.',{n,c:cnt}))};
+ changed();save(true);renderDocs();closeDrawers();toast(T('Salinan terjemahan dibuat: {n} daripada {c} bahagian diterjemah. Dokumen asal tidak berubah.',{n,c:cnt}))};
 
 /* ---------- skrip pembentangan ---------- */
 function scPrompt(){const L=slideList();if(L.length<2)return'';const en=$('#scLang').value==='en',min=+$('#scMin').value,tone=$('#scTone').value,wpm=130,tw=min*wpm;
@@ -1260,9 +1312,13 @@ const fp=p=>!Number.isFinite(p)?'–':p<.001?'< .001':'= '+p.toFixed(3).replace(
 const EN=()=>lang==='en';
 const L2=(ms,en)=>EN()?en:ms;
 async function dtLibs(){if(!window.jStat)await loadScript('js/vendor/jstat-1.9.6/jstat.min.js');if(!window.XLSX)await loadScript('js/vendor/xlsx-0.18.5/xlsx.mini.min.js')}
-function dtTypes(){DT.types=DT.cols.map((c,j)=>{let num=0,ne=0;const vals=new Set();DT.rows.forEach(r=>{const v=r[j];if(v===''||v==null)return;ne++;vals.add(String(v).trim());if(Number.isFinite(ST().toNum(v)))num++});return{num:ne&&num/ne>=.8,ne,distinct:vals.size}})}
+function dtTypes(){DT.types=DT.cols.map((c,j)=>{let num=0,ne=0;const vals=new Set();DT.rows.forEach(r=>{const v=r[j];if(v===''||v==null)return;ne++;vals.add(String(v).trim());if(Number.isFinite(ST().toNum(v)))num++});const isN=ne&&num/ne>=.8,bad={};let nb=0;if(isN)DT.rows.forEach(r=>{const v=r[j];if(v===''||v==null||!String(v).trim()||Number.isFinite(ST().toNum(v)))return;nb++;const k=String(v).trim();bad[k]=(bad[k]||0)+1});
+ const by={};if(isN)vals.forEach(v=>{const n=ST().LIKERT[ST().likertKey(v)];if(n)(by[n]=by[n]||[]).push(v)});const dup=Object.values(by).filter(a=>new Set(a.map(ST().likertKey)).size>1);
+ return{num:isN,ne,distinct:vals.size,nb,bad:Object.keys(bad).slice(0,5),dup}})}
+/* jangan buang jawapan secara senyap */
+function dtWarn(js){return js.map(j=>{const y=DT.types[j],o=[];if(!y)return'';if(y.nb)o.push(T('{n} jawapan dalam “{c}” tidak dikenali dan tidak dikira: {v}. Tukar kepada nombor dalam fail anda, kemudian muat naik semula.',{n:y.nb,c:DT.cols[j],v:y.bad.map(v=>`“${v}”`).join(', ')}));(y.dup||[]).forEach(a=>o.push(T('Dalam “{c}”, {v} diberi nilai yang sama. Semak skala anda.',{c:DT.cols[j],v:a.map(v=>`“${v}”`).join(', ')})));return o.map(x=>`<p class="pnote dtwarn" role="alert">⚠️ ${esc(x)}</p>`).join('')}).join('')}
 function dtSave(){try{LS.set('am.data:'+doc.id,DT)}catch(e){}}
-function dtLoad(){DT=LS.get('am.data:'+doc.id,null);dtInfo()}
+function dtLoad(){DT=LS.get('am.data:'+doc.id,null);if(DT)dtTypes();dtInfo()}
 $('#dtFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await dtLibs();const buf=await f.arrayBuffer();const wb=/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder().decode(buf),{type:'string'}):XLSX.read(buf,{type:'array'});
  const ws=wb.Sheets[wb.SheetNames[0]],A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).filter(r=>r.some(v=>String(v).trim()!==''));if(A.length<3){toast(T('Data terlalu sedikit. Perlu sekurang-kurangnya 2 baris jawapan.'));return}
  let cols=A[0].map((c,i)=>String(c||'').trim()||`V${i+1}`);const seen={};cols=cols.map(c=>{seen[c]=(seen[c]||0)+1;return seen[c]>1?`${c} (${seen[c]})`:c});
@@ -1280,7 +1336,7 @@ const TESTS=[
  {k:'reg',ic:'🎯',n:['Regresi linear berganda','Multiple linear regression'],w:['Ketahui pemboleh ubah mana yang meramal skor bersandar.','Find which variables predict the dependent score.'],v:[{id:'dv',num:1,l:['Pemboleh ubah bersandar (Y)','Dependent variable (Y)']},{id:'ivs',multi:1,num:1,min:1,l:['Peramal (X)','Predictors (X)']}]}];
 function dtInfo(){if(!DT){$('#dtInfo').innerHTML='';$('#dtWork').hidden=true;$('#dtPick').textContent='📊 '+T('Muat naik data (Excel / CSV)');return}
  $('#dtPick').textContent='✓ '+DT.name+' · '+T('tukar fail');$('#dtWork').hidden=false;
- $('#dtInfo').innerHTML=`<div class="slaion" style="margin-top:10px"><span>${T('{n} baris · {c} pemboleh ubah',{n:DT.rows.length,c:DT.cols.length})}</span><button class="sbtn sm" type="button" id="dtClear">${T('Buang data')}</button></div><div class="vchips">${DT.cols.map((c,j)=>`<span class="vchip ${DT.types[j].num?'n':'c'}" title="${esc(c)}">${DT.types[j].num?'#':'Aa'} ${esc(c.length>28?c.slice(0,28)+'…':c)}</span>`).join('')}</div><p class="pnote"># = ${T('berangka')} · Aa = ${T('kategori')}</p>`;
+ $('#dtInfo').innerHTML=`<div class="slaion" style="margin-top:10px"><span>${T('{n} baris · {c} pemboleh ubah',{n:DT.rows.length,c:DT.cols.length})}</span><button class="sbtn sm" type="button" id="dtClear">${T('Buang data')}</button></div><div class="vchips">${DT.cols.map((c,j)=>`<span class="vchip ${DT.types[j].num?'n':'c'}" title="${esc(c)}">${DT.types[j].num?'#':'Aa'} ${esc(c.length>28?c.slice(0,28)+'…':c)}</span>`).join('')}</div><p class="pnote"># = ${T('berangka')} · Aa = ${T('kategori')}</p>${dtWarn(DT.cols.map((_,j)=>j))}`;
  $('#dtClear').onclick=()=>{DT=null;LS.set('am.data:'+doc.id,null);$('#dtRes').innerHTML='';$('#dtVars').innerHTML='';dtInfo()};
  $('#dtCompVars').innerHTML=DT.cols.map((c,j)=>DT.types[j].num?`<label><input type="checkbox" value="${j}"> ${esc(c)}</label>`:'').join('');
  $('#dtTests').innerHTML=TESTS.map(t=>`<button type="button" class="hubi${dtTest===t.k?' on':''}" data-dt="${t.k}"><span class="hic">${t.ic}</span><span><b>${L2(...t.n)}</b><small>${L2(...t.w)}</small></span></button>`).join('');
@@ -1335,7 +1391,7 @@ async function dtRun(){await dtLibs();const S=ST(),t=dtTest;let title='',html=''
   interp=L2(`Model regresi ${R.p<.05?'adalah signifikan':'tidak signifikan'}, F(${R.df1}, ${R.df2}) = ${f2(R.F)}, p ${fp(R.p)}, dan menerangkan ${f2(R.R2*100,1)}% varians dalam ${nm(dv)} (R² = ${nz(R.R2,3)}).`,`The regression model was ${R.p<.05?'significant':'not significant'}, F(${R.df1}, ${R.df2}) = ${f2(R.F)}, p ${fp(R.p)}, explaining ${f2(R.R2*100,1)}% of the variance in ${nm(dv)} (R² = ${nz(R.R2,3)}).`)
    +(s1.length?' '+L2(`${s1.map(x=>`${x.n} (β = ${nz(x.c.beta,3)}, p ${fp(x.c.p)})`).join(' dan ')} merupakan peramal yang signifikan`,`${s1.map(x=>`${x.n} (β = ${nz(x.c.beta,3)}, p ${fp(x.c.p)})`).join(' and ')} ${s1.length>1?'were':'was a'} significant predictor${s1.length>1?'s':''}`):'')+(s0.length?(s1.length?L2(', manakala ',', while '):' ')+L2(`${s0.map(x=>x.n).join(' dan ')} tidak signifikan`,`${s0.map(x=>x.n).join(' and ')} ${s0.length>1?'were':'was'} not significant`):'')+'.'}
  }catch(e){toast(typeof e==='string'?e:T('Analisis tidak dapat dijalankan. Semak pemboleh ubah yang dipilih.'));if(typeof e!=='string')console.error(e);return}
- $('#dtRes').innerHTML=`<h4>3. ${T('Keputusan')}</h4><div class="dtres"><p class="dtsub"><b>${esc(title)}</b></p>${html}<p class="dtint">${esc(interp)}</p></div>
+ $('#dtRes').innerHTML=`<h4>3. ${T('Keputusan')}</h4><div class="dtres"><p class="dtsub"><b>${esc(title)}</b></p>${html}<p class="dtint">${esc(interp)}</p></div>${['freq','chi'].includes(t)?'':dtWarn([...new Set(TESTS.find(x=>x.k===t).v.filter(f=>f.num).flatMap(f=>[].concat(getV(f.id)??[])))])}
   <div class="row"><button class="sbtn pri" type="button" id="dtIns">${T('Masukkan ke dokumen')}</button><button class="sbtn" type="button" id="dtCopy">${T('Salin tafsiran')}</button></div>`;
  $('#dtCopy').onclick=async()=>{try{await navigator.clipboard.writeText(interp);toast(T('Tafsiran disalin.'))}catch(e){toast(T('Tidak dapat menyalin.'))}};
  $('#dtIns').onmousedown=e=>e.preventDefault();
@@ -1359,7 +1415,7 @@ TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, 
  const _s6=showTab;showTab=function(t){t=TALIAS[t]||t;_s6(t);tbFill(t);if(tbReady){P.classList.add('tcol');P.scrollTop=0}};
  $('#tbSwitch').onclick=()=>{P.classList.remove('tcol');P.scrollTop=0;setTimeout(()=>$('#tabs button.on')?.scrollIntoView({inline:'center',block:'nearest'}),50)};
  tbFill(curTab||'refs');document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>tbFill(curTab),30)})}
-document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Kerja masih disimpan dalam akaun anda, tetapi padam dokumen lama atau gambar besar supaya ia juga disimpan dalam peranti.')));
+document.addEventListener('am-full',()=>toast(T('Storan peranti penuh. Dokumen kini bergantung pada simpanan akaun, jadi pastikan ada internet. Padam dokumen lama atau gambar besar untuk kosongkan ruang.')));
 /* ---------- landing: lihat di dalam studio ---------- */
 {const S=[
  ['refs',['Rujukan & sitasi','References & citations'],['Senarai rujukan dibina sendiri. Tukar gaya sekali, semua sitasi ikut.','Your reference list builds itself. Change the style once and every citation follows.'],[['APA 7, Harvard dan MLA','APA 7, Harvard and MLA'],['Tambah dari DOI, ISBN, carian atau borang','Add from a DOI, ISBN, search or a form'],['"📍 Di mana?" tunjuk tempat setiap sumber dipetik','"📍 Where?" shows where each source is cited']]],
@@ -1407,9 +1463,7 @@ document.addEventListener('am-full',()=>toast(T('Storan peranti hampir penuh. Ke
  ed.addEventListener('input',()=>{if(!FB.hidden)setTimeout(scan,0)});document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>applyLayout(),40)})}
 /* ---------- versi terbaru dari peranti lain ---------- */
 {let hidAt=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){hidAt=Date.now();if(started&&pending)save();return}
- if(!started||!doc||Date.now()-hidAt<15000||!window.AM_ACC?.pull)return;const me=doc,r=await AM_ACC.pull(me.id);if(!r||r.deleted||doc!==me)return;
- if((r.updated||0)>(me.updated||0)+2000){if(!pending){const i=docs.indexOf(me);if(i>=0)docs[i]=r;LS.set(DK,docs);load(r);toast(T('Dokumen dikemas kini dengan versi terbaru dari peranti lain.'))}
-  else{const c={...r,id:uid(),title:(r.title||'')+' '+T('(versi peranti lain)'),updated:Date.now()};docs.push(c);LS.set(DK,docs);window.AM_ACC?.push?.(c,true);renderDocs();toast(T('Dokumen ini juga diedit di peranti lain. Versi tersebut disimpan sebagai salinan dalam Dokumen saya.'))}}})}
+ if(Date.now()-hidAt>=15000)freshen()})}
 {const dt=$('#docTitle');let before='';let selOnUp=false;dt.addEventListener('focus',()=>{before=dt.value;dt.select();selOnUp=true});dt.addEventListener('mouseup',e=>{if(selOnUp){e.preventDefault();selOnUp=false}});dt.addEventListener('keydown',()=>{selOnUp=false});dt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dt.blur()}else if(e.key==='Escape'){dt.value=before;dt.blur()}});
  dt.addEventListener('blur',()=>{if(!dt.value.trim())dt.value=before||T('Tanpa tajuk');if(dt.value!==before){doc.title=dt.value.trim();dirty();renderDocs();toast(T('Nama dokumen ditukar.'))}})}
 /* ---------- panduan berkelip: tunjuk langkah seterusnya dalam alat ---------- */
@@ -1432,9 +1486,9 @@ function route(){const h=location.hash,st=h==='#studio',acc=['#akaun','#bayar','
  if(st&&!started){started=true;initDocs();load(doc);if(!LS.get('am.start',0)){LS.set('am.start',1);LS.set('am.tour',1);setTimeout(startChooser,350)}}if(!acc)scrollTo(0,0)}
 window.AM_ROUTE=route;
 addEventListener('hashchange',route);foldHowto();applyLang();if(!window.AM_ACC)route();
-addEventListener('beforeunload',()=>{if(started)save()});
+addEventListener('beforeunload',e=>{if(!started)return;save();if(unsafe()){e.preventDefault();e.returnValue=''}});
 
 /* ---------- PWA ---------- */
-if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;save();location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;if(started){save();if(unsafe())return}location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
 }
 

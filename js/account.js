@@ -44,59 +44,130 @@ function errText(e) {
 }
 
 /* ---------- keadaan akaun ---------- */
-async function refreshState() {
-  const { data: { session } } = await sb.auth.getSession();
-  state.user = session?.user || null; state.profile = null; state.admin = false; state.payment = null;
-  if (state.user) {
-    const uid = state.user.id;
-    const [p, a, pay] = await Promise.all([
+/* Ralat rangkaian BUKAN bermaksud "belum bayar". Status aktif terakhir disimpan dalam peranti
+   supaya pengguna berbayar boleh terus menulis tanpa internet (sehingga 30 hari). */
+const OKKEY = uid => 'am.ok:' + uid, GRACE = 30 * 864e5;
+const okCache = uid => { const c = uid && LS.get(OKKEY(uid), null); return c && Date.now() - c.t < GRACE ? c : null; };
+const storedUser = () => { try { return JSON.parse(localStorage.getItem('sb-' + new URL(C.SUPABASE_URL).hostname.split('.')[0] + '-auth-token'))?.user || null; } catch (e) { return null; } };
+const within = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('network timeout')), ms); Promise.resolve(p).then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); }); });
+let refreshing = null;
+function refreshState(ms) { return refreshing || (refreshing = doRefresh(ms).finally(() => { refreshing = null; })); }
+function goOffline(user) {
+  const c = okCache(user.id);
+  Object.assign(state, { user, payment: null, admin: false, blocked: false, ready: true, offline: !!c, neterr: !c, profile: c ? { id: user.id, full_name: c.n, status: 'active' } : null });
+  if (c) openLocal();
+}
+async function doRefresh(ms) {
+  const before = storedUser(), wait = ms || (okCache(before?.id) ? 6000 : 30000);
+  if (before && okCache(before.id) && navigator.onLine === false) return goOffline(before);
+  let session, uid;
+  try {
+    const { data, error } = await within(sb.auth.getSession(), wait);
+    session = data?.session;
+    if (!session && error && storedUser()) throw error;
+  } catch (e) { if (before && storedUser()) return goOffline(before); throw e; }
+  if (!session) { Object.assign(state, { user: null, profile: null, admin: false, payment: null, offline: false, neterr: false, ready: true }); return; }
+  const user = session.user; uid = user.id;
+  let p, a, pay, blocked = false, blockedKind;
+  try {
+    [p, a, pay] = await within(Promise.all([
       sb.from('am_profiles').select('*').eq('id', uid).maybeSingle(),
       sb.rpc('am_is_admin'),
       sb.from('am_payments').select('id,status,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1)
-    ]);
-    if (p.error || pay.error) console.warn('AssignMate:', p.error || pay.error);
-    state.profile = p.data || null; state.admin = !!a.data; state.payment = pay.data?.[0] || null;
-    const mn = state.user.user_metadata?.full_name;
-    if (state.profile && !state.profile.full_name && mn) { await sb.from('am_profiles').update({ full_name: mn }).eq('id', uid); state.profile.full_name = mn; }
-    if (!state.profile) {
-      const m = state.user.user_metadata || {};
-      await sb.from('am_profiles').insert({ id: uid, email: state.user.email, full_name: m.full_name || '', phone: m.phone || '', referral: m.referral || '' });
-      state.profile = (await sb.from('am_profiles').select('*').eq('id', uid).maybeSingle()).data;
+    ]), wait);
+    if (p.error || (p.data?.status !== 'active' && (a.error || pay.error))) throw p.error || a.error || pay.error;
+    const m = user.user_metadata || {};
+    if (p.data && !p.data.full_name && m.full_name) { await sb.from('am_profiles').update({ full_name: m.full_name }).eq('id', uid); p.data.full_name = m.full_name; }
+    if (!p.data) {
+      await within(sb.from('am_profiles').insert({ id: uid, email: user.email, full_name: m.full_name || '', phone: m.phone || '', referral: m.referral || '' }), wait);
+      p = await within(sb.from('am_profiles').select('*').eq('id', uid).maybeSingle(), wait);
+      if (p.error) throw p.error;
     }
-    state.blocked = false;
-    if (!state.admin) {
+    if (!a.data) {
       const d = deviceInfo();
-      const r = await sb.rpc('am_register_device', { p_device: d.id, p_kind: d.kind, p_label: d.label });
-      if (!r.error && r.data === 'limit') { state.blocked = true; state.blockedKind = d.kind; }
+      const r = await within(sb.rpc('am_register_device', { p_device: d.id, p_kind: d.kind, p_label: d.label }), wait);
+      if (!r.error && r.data === 'limit') { blocked = true; blockedKind = d.kind; }
     }
-    if (allowed()) {
-      const needReload = window.AM_APP?.isStarted() && window.AM_APP.key() !== 'am.docs:' + uid;
-      await syncDown();
-      if (needReload) { location.hash = '#studio'; location.reload(); return; }
-    }
-  }
+  } catch (e) { console.warn('AssignMate:', e); return goOffline(user); }
+  Object.assign(state, { user, profile: p.data || null, admin: !!a.data, payment: pay.data?.[0] || null, blocked, blockedKind, offline: false, neterr: false });
+  if (allowed()) {
+    LS.set(OKKEY(uid), { t: Date.now(), n: state.profile?.full_name || '' });
+    const needReload = window.AM_APP?.isStarted() && window.AM_APP.key() !== 'am.docs:' + uid;
+    await syncDown(wait);
+    if (needReload) { location.hash = '#studio'; location.reload(); return; }
+  } else localStorage.removeItem(OKKEY(uid));
   state.ready = true;
 }
+/* cuba sambung semula di belakang tabir */
+async function recheck() {
+  if (!(state.offline || state.neterr || state.needSync) || navigator.onLine === false) return;
+  try { await refreshState(25000); } catch (e) { return; }
+  if (state.offline || state.neterr) return;
+  retryAll(); render();
+  if (location.hash === '#studio') { window.AM_ROUTE?.(); render(); }
+}
+setInterval(recheck, 30000);
+addEventListener('online', () => { recheck(); retryAll(); });
 
 /* ---------- simpanan awan dokumen ---------- */
-async function syncDown() {
-  const uid = state.user.id, key = 'am.docs:' + uid;
+function openLocal() {
+  const key = 'am.docs:' + state.user.id;
   if (!LS.get(key, null) && LS.get('am.docs', null)) LS.set(key, LS.get('am.docs', []));   // bawa dokumen lama ke akaun
-  window.AM_APP?.setKey(key);
-  const { data, error } = await sb.from('am_documents').select('data');
-  if (!error) window.AM_APP?.merge(data);
-  // hantar dokumen tempatan yang belum ada di awan, atau yang lebih baharu (diedit semasa luar talian)
-  const remote = new Map((data || []).map(r => [r.data?.id, r.data?.updated || 0]));
-  const gone = window.AM_APP?.gone?.() || new Set();
-  (window.AM_APP?.all() || []).filter(d => !d.demo && !gone.has(d.id) && !d.deleted && (!remote.has(d.id) || (d.updated || 0) > remote.get(d.id))).forEach(d => push(d, true));
+  if (!window.AM_APP?.isStarted()) window.AM_APP?.setKey(key);
 }
-const timers = {};
+async function syncDown(ms) {
+  if (window.AM_APP?.isStarted() && window.AM_APP.key() !== 'am.docs:' + state.user.id) return;   // akaun lain: halaman akan dimuat semula
+  openLocal();
+  let data;
+  try { const r = await within(sb.from('am_documents').select('data,updated_at'), Math.max(ms || 0, 20000)); if (r.error) throw r.error; data = r.data || []; }
+  catch (e) { state.needSync = true; return; }
+  state.needSync = false;
+  window.AM_APP?.merge(data);
+  // hantar dokumen yang belum ada di awan, atau yang diedit semasa luar talian
+  const remote = new Set(data.map(r => r.data?.id)), dirty = new Set(window.AM_APP?.dirty() || []);
+  (window.AM_APP?.all() || []).filter(d => !d.demo && (dirty.has(d) || !remote.has(d.id))).forEach(d => push(d, true));
+}
+/* Simpan hanya jika versi awan masih versi asal salinan ini (d.base). Jika tidak, kedua-dua versi disimpan. */
+const timers = {}, sending = new Set(), bad = new Set(), seen = new Map(), iso = ms => new Date(ms).toISOString();
+const know = (id, ts) => { if (!seen.has(id)) seen.set(id, new Set()); seen.get(id).add(ts); };
+const known = (id, ts) => !!seen.get(id)?.has(ts);
+const canPush = doc => allowed() && !!doc?.id && !doc.deleted && !doc.demo && !window.AM_APP?.gone?.().has(doc.id);
+let retryT, tries = 0;
+function retryAll() { clearTimeout(retryT); (window.AM_APP?.dirty() || []).forEach(d => push(d, true)); }
+function retrySoon() { clearTimeout(retryT); retryT = setTimeout(retryAll, Math.min(60000, 4000 * 2 ** Math.min(tries++, 4))); }
 function push(doc, now) {
-  if (!allowed() || !doc?.id || doc.deleted || doc.demo || window.AM_APP?.gone?.().has(doc.id)) return;
+  if (!canPush(doc)) return;
   clearTimeout(timers[doc.id]);
-  const go = () => sb.from('am_documents').upsert({ user_id: state.user.id, id: doc.id, title: doc.title, data: doc, updated_at: new Date(doc.updated || Date.now()).toISOString() })
-    .then(({ error }) => { const s = $('#saved'); if (s && error) { s.textContent = T('Disimpan dalam peranti'); } });
-  if (now) go(); else timers[doc.id] = setTimeout(go, 1500);
+  if (now) send(doc); else timers[doc.id] = setTimeout(() => send(doc), 1500);
+}
+async function send(doc) {
+  if (!canPush(doc) || sending.has(doc)) return;   // jika sedang dihantar, perubahan baharu dihantar selepas selesai
+  const live = (window.AM_APP?.all() || []).find(d => d.id === doc.id);
+  if (!live) return;
+  if (live !== doc) { if ((window.AM_APP?.dirty() || []).includes(live)) send(live); return; }   // salinan ini sudah diganti
+  sending.add(doc);
+  const id = doc.id, uid = state.user.id, at = doc.updated || Date.now(), { base: _b, ...data } = JSON.parse(JSON.stringify(doc));
+  const row = { title: doc.title, data, updated_at: iso(at) }, tbl = () => sb.from('am_documents');
+  const swap = async base => { const r = await within(tbl().update(row).eq('user_id', uid).eq('id', id).eq('updated_at', iso(base)).select('id'), 45000); if (r.error) throw r.error; return r.data?.length > 0; };
+  let again = false;
+  try {
+    know(id, at);
+    let done = doc.base != null && await swap(doc.base);
+    if (!done) {
+      const cur = await within(tbl().select('data,updated_at').eq('user_id', uid).eq('id', id).maybeSingle(), 45000); if (cur.error) throw cur.error;
+      if (!cur.data) { const ins = await within(tbl().insert({ user_id: uid, id, ...row }), 45000); if (ins.error) throw ins.error; done = true; }
+      else {
+        const rd = cur.data.data, rb = Date.parse(cur.data.updated_at);
+        if (rb === at && known(id, at)) done = true;   // penghantaran tadi berjaya, cuma jawapannya hilang
+        else if (rd?.deleted || known(id, rb)) { if (!(done = await swap(rb))) throw new Error('berubah semasa disimpan'); }
+        else { window.AM_APP.conflict(doc, rd, rb); again = true; }
+      }
+    }
+    bad.delete(id); tries = 0;
+    if (done) window.AM_APP?.synced(doc, at);
+  } catch (e) { bad.add(id); window.AM_APP?.status?.(); retrySoon(); }
+  sending.delete(doc);
+  if (!bad.has(id) && (again || (doc.updated || 0) > at)) push(doc, again);
 }
 function remove(id) {
   clearTimeout(timers[id]);
@@ -108,7 +179,7 @@ function remove(id) {
 
 /* ---------- pintu masuk studio ---------- */
 function gate() {
-  if (!state.ready) return false;
+  if (!state.ready || state.neterr) return false;
   if (!state.user) return '#akaun';
   if (state.blocked) return '#peranti';
   if (!allowed()) return '#bayar';
@@ -125,7 +196,7 @@ function upsell() {
   $('#upNo').onclick = () => m.hidden = true; $('#upGo').onclick = () => { m.hidden = true; if (!state.user) state.tab = 'signup'; };
 }
 
-async function logout() { await sb.auth.signOut(); location.hash = ''; location.reload(); }
+async function logout() { if (state.user) localStorage.removeItem(OKKEY(state.user.id)); await sb.auth.signOut(); location.hash = ''; location.reload(); }
 
 /* ---------- paparan ---------- */
 function shell(inner) { $('#accBody').innerHTML = inner; }
@@ -133,7 +204,7 @@ function msgBox() { return state.msg ? `<div class="amsg ${state.msgOk ? 'ok' : 
 function setMsg(m, ok) { state.msg = m; state.msgOk = !!ok; }
 
 function render() {
-  const h = location.hash, waiting = h === '#studio' && !state.ready;
+  const h = location.hash, waiting = h === '#studio' && (!state.ready || state.neterr);
   const show = ACC.includes(h) || waiting || (state.recovery && !!state.user);
   $('#account').hidden = !show;
   if (show) { $('#landing').hidden = true; $('#studio').hidden = true; }
@@ -141,6 +212,7 @@ function render() {
   renderSide();
   if (!show) return;
   if (!state.ready) return shell(`<div class="acard"><p class="center">${T('Memuatkan…')}</p></div>`);
+  if (state.neterr) return renderNetErr();
   if (state.recovery && state.user) { if (h !== '#akaun') { location.hash = '#akaun'; return; } return renderNewPass(); }
   if (h === '#akaun' && state.tab === 'forgot' && !state.user) return renderForgot();
   if (h === '#admin') return state.admin ? renderAdmin() : (location.hash = state.user ? '#bayar' : '#akaun');
@@ -151,6 +223,12 @@ function render() {
   renderAuth();
 }
 
+function renderNetErr() {
+  shell(`<div class="acard center"><div class="abadge wait">📶</div><h2>${T('Tidak dapat menyemak akaun anda')}</h2>
+    <p>${T('Sambungan ke pelayan terputus. Akaun anda tidak terjejas. Jika anda sudah bayar, anda tidak perlu bayar semula.')}</p>
+    <button class="sbtn pri abig" id="netTry">${T('Cuba lagi')}</button></div>`);
+  $('#netTry').onclick = async () => { const b = $('#netTry'); b.disabled = true; b.textContent = T('Sila tunggu…'); try { await refreshState(15000); } catch (e) {} render(); window.AM_ROUTE?.(); render(); };
+}
 function renderForgot() {
   shell(`<div class="acard"><h2>${T('Set semula kata laluan')}</h2>
     <p class="amuted">${T('Masukkan e-mel akaun anda. Kami akan hantar pautan untuk tetapkan kata laluan baharu.')}</p>${msgBox()}
@@ -478,14 +556,14 @@ document.addEventListener('click', e => {
 });
 async function pull(id) {
   if (!allowed() || !id) return null;
-  try { const { data, error } = await sb.from('am_documents').select('data').eq('id', id).maybeSingle(); return error ? null : (data?.data || null); } catch (e) { return null; }
+  try { const { data, error } = await sb.from('am_documents').select('data,updated_at').eq('id', id).maybeSingle(); return error || !data?.data ? null : { data: data.data, base: Date.parse(data.updated_at) }; } catch (e) { return null; }
 }
-window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell, pull, renderTopAcc };
+window.AM_ACC = { gate, push, remove, render, state, isTrial, upsell, pull, renderTopAcc, know, known, cloudBad: id => bad.has(id) || !!state.offline };
 document.addEventListener("click", e => { if (e.target.closest(".langbtn")) setTimeout(renderTopAcc, 60); });
 
 async function init() {
   render();
-  try { await refreshState(); } catch (e) { state.ready = true; }
+  try { await refreshState(); } catch (e) { state.ready = true; if (storedUser()) state.neterr = true; }
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { state.user = null; state.recovery = false; render(); } if (ev === 'PASSWORD_RECOVERY') { state.recovery = true; refreshState().then(render); } });
   if (state.recovery && state.user) render();
   window.AM_ROUTE?.(); render();
