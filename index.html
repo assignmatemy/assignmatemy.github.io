@@ -24,7 +24,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=135">
+<link rel="stylesheet" href="css/style.css?v=136">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 </head>
@@ -161,7 +161,7 @@
   <label class="ib" title="Warna teks">A<input type="color" id="fore" value="#000000"></label><label class="ib" title="Serlah">▮<input type="color" id="back" value="#ffcf3d"></label><button data-cmd="removeFormat" title="Buang format"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/></svg></button><span class="sep"></span><button data-cmd="justifyLeft" title="Kiri"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H3"/><path d="M15 12H3"/><path d="M17 18H3"/></svg></button><button data-cmd="justifyCenter" title="Tengah"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H3"/><path d="M17 12H7"/><path d="M19 18H5"/></svg></button><button data-cmd="justifyRight" title="Kanan"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/></svg></button><button data-cmd="justifyFull" title="Justifikasi"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg></button>
   <button data-cmd="insertUnorderedList" title="Senarai"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></button><button data-cmd="insertOrderedList" title="Senarai bernombor"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button><button data-cmd="outdent" title="Kurang inden"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H11"/><path d="M21 12H11"/><path d="M21 18H11"/><path d="m7 8-4 4 4 4"/></svg></button><button data-cmd="indent" title="Tambah inden"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H11"/><path d="M21 12H11"/><path d="M21 18H11"/><path d="m3 8 4 4-4 4"/></svg></button><span class="sep"></span><button id="frBtn" title="Cari & ganti (Ctrl+F)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div>
   <div class="rg" data-rg="ins" hidden><button id="insTable" title="Jadual">▦ Jadual</button><label class="ib" title="Gambar">🖼️ Gambar<input type="file" id="insImg" accept="image/*" hidden></label><button id="insCap" title="Kapsyen">🏷️ Kapsyen</button><button id="insToc" title="Jadual kandungan">📑 Kandungan</button><button id="insCite" title="Sitasi di kursor">📌 Sitasi</button><button id="insPb" title="Pemisah halaman (Ctrl+Enter)">📄 Pemisah halaman</button></div>
-  <div class="rg" data-rg="lay" hidden><button id="lyThesisQ" title="Margin kiri 4 cm, jarak baris 2.0">🎓 Format tesis</button><span class="sep"></span><label class="rl">Margin <select id="rbMg"><option value="biasa">Biasa (2.5 cm)</option><option value="tesis">Tesis (kiri 4 cm)</option><option value="sempit">Sempit (1.27 cm)</option></select></label><label class="rl">Jarak baris <select id="rbLs"><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option></select></label><label class="rl">Selepas perenggan <select id="rbPs"><option value="0">0 pt</option><option value="6">6 pt</option><option value="8">8 pt</option><option value="12">12 pt</option></select></label><label class="rl"><input type="checkbox" id="rbPn"> Nombor halaman</label><span class="sep"></span><button id="thesisBtn" title="Margin, jarak baris, pemisah halaman, nombor halaman">⚙️ Semua tetapan</button></div>
+  <div class="rg" data-rg="lay" hidden><button id="fmGo" type="button" title="Semak fon, jarak baris, margin dan rujukan">📐 Semak format</button><button id="lyThesisQ" title="Margin kiri 4 cm, jarak baris 2.0">🎓 Format tesis</button><span class="sep"></span><label class="rl">Margin <select id="rbMg"><option value="biasa">Biasa (2.5 cm)</option><option value="tesis">Tesis (kiri 4 cm)</option><option value="sempit">Sempit (1.27 cm)</option></select></label><label class="rl">Jarak baris <select id="rbLs"><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option></select></label><label class="rl">Selepas perenggan <select id="rbPs"><option value="0">0 pt</option><option value="6">6 pt</option><option value="8">8 pt</option><option value="12">12 pt</option></select></label><label class="rl"><input type="checkbox" id="rbPn"> Nombor halaman</label><span class="sep"></span><button id="thesisBtn" title="Margin, jarak baris, pemisah halaman, nombor halaman">⚙️ Semua tetapan</button></div>
 </div></div>
 
 <div class="grid">
@@ -197,7 +197,7 @@
     <div class="tabwrap" id="tabwrap">
       <button class="tabarr l" id="tabL" type="button" aria-label="Tab sebelumnya">‹</button>
       <div class="tabs" id="tabs">
-      <button data-en="Sources" data-t="refs" class="on" title="Rujukan & sitasi">Rujukan</button><button data-en="Search" data-t="search" title="Cari jurnal dan buku">Cari</button><button data-t="jur" class="adv">Ringkas jurnal</button><button data-t="idea" class="adv">Idea seterusnya</button><button data-t="kuliah" class="adv">Terangkan topik</button><button data-t="slide" class="adv">Slide</button><button data-en="Natural" data-t="reph" title="Natural writing: tulis semula ayat">Natural</button><button data-en="Proofread" data-t="proof" title="Semak ejaan, tatabahasa dan cadangan ayat">Semak</button><button data-en="AI check" data-t="ai" title="Semak gaya AI dan buang klise">Gaya AI</button><button data-en="Review" data-t="eval" title="Nilai assignment sebelum hantar">Nilai</button><button data-t="data" class="adv">Analisis data</button>
+      <button data-en="Sources" data-t="refs" class="on" title="Rujukan & sitasi">Rujukan</button><button data-en="Search" data-t="search" title="Cari jurnal dan buku">Cari</button><button data-t="jur" class="adv">Ringkas jurnal</button><button data-t="idea" class="adv">Idea seterusnya</button><button data-t="kuliah" class="adv">Terangkan topik</button><button data-t="fmt" class="adv">Semak format</button><button data-t="slide" class="adv">Slide</button><button data-en="Natural" data-t="reph" title="Natural writing: tulis semula ayat">Natural</button><button data-en="Proofread" data-t="proof" title="Semak ejaan, tatabahasa dan cadangan ayat">Semak</button><button data-en="AI check" data-t="ai" title="Semak gaya AI dan buang klise">Gaya AI</button><button data-en="Review" data-t="eval" title="Nilai assignment sebelum hantar">Nilai</button><button data-t="data" class="adv">Analisis data</button>
       </div>
       <button class="tabarr r" id="tabR" type="button" aria-label="Tab seterusnya">›</button>
     </div>
@@ -340,10 +340,12 @@
       <div class="row"><button class="sbtn pri" id="natRun">Baiki semua dokumen</button><button class="sbtn" id="natSel">Baiki teks dipilih</button><button class="sbtn" id="natUndo" disabled>Buat asal</button></div>
     
     </div>
+    <div class="pbody" id="p-fmt" hidden></div>
     <div class="pbody" id="p-proof" hidden>
       <div class="howto" data-en="&lt;b&gt;Check your writing&lt;/b&gt;&lt;ol&gt;&lt;li&gt;Tap &lt;b&gt;Check whole document&lt;/b&gt; for spelling and grammar&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Fix&lt;/b&gt; on each suggestion, or &lt;b&gt;Fix all&lt;/b&gt;&lt;/li&gt;&lt;li&gt;The &lt;b&gt;Sentence tips&lt;/b&gt; below (long sentences, passive voice and more) update by themselves as you type&lt;/li&gt;&lt;/ol&gt;"><b>Semak tulisan</b><ol><li>Tekan <b>Semak seluruh dokumen</b> untuk ejaan dan tatabahasa</li><li>Tekan <b>Betulkan</b> pada setiap cadangan, atau <b>Betulkan semua</b></li><li><b>Cadangan ayat</b> di bawah (ayat panjang, ayat pasif dan lain-lain) dikemas kini sendiri bila anda menaip</li></ol></div>
       <button class="sbtn pri" type="button" id="prRun" style="width:100%;min-height:48px;font-size:16px">🔍 Semak seluruh dokumen</button>
       <p class="pnote" style="margin-top:6px">Bahasa Melayu: ejaan dan tanda baca yang biasa tersilap. English: tatabahasa (British English, melalui LanguageTool).</p>
+      <button class="sbtn" type="button" id="fmGo2" style="width:100%">📐 Semak format (fon, margin, rujukan)</button>
       <div id="prSum"></div>
       <div id="prList"></div>
       <h4>💡 Cadangan ayat</h4>
@@ -433,11 +435,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=135"></script>
-<script src="js/config.js?v=135"></script>
+<script src="js/i18n.js?v=136"></script>
+<script src="js/config.js?v=136"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=135"></script>
-<script src="js/stats.js?v=135"></script>
-<script src="js/app.js?v=135"></script>
+<script src="js/account.js?v=136"></script>
+<script src="js/stats.js?v=136"></script>
+<script src="js/app.js?v=136"></script>
 </body>
 </html>
