@@ -392,13 +392,55 @@ function renderPay() {
   });
 }
 
+const devWa = () => C.WHATSAPP ? `https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya {e} (no. rujukan {r}). Saya perlukan reset peranti kerana tukar peranti baharu. Terima kasih.', { e: state.user.email, r: refCode(state.user.id) }))}` : '';
+const DEVDAY = 30;
+/* senarai peranti sendiri dan tarikh boleh buang seterusnya. null = pelayan belum menyokong (devices-3.sql belum dijalankan) atau tiada sambungan */
+async function loadDevices() {
+  try {
+    const uid = state.user.id, [d, w] = await within(Promise.all([
+      sb.from('am_devices').select('device_id,kind,label,last_seen').eq('user_id', uid).order('last_seen', { ascending: false }),
+      sb.from('am_device_swaps').select('swapped_at').eq('user_id', uid).order('swapped_at', { ascending: false }).limit(1)]), 12000);
+    if (d.error || w.error || !Array.isArray(d.data)) return null;
+    const t = w.data?.[0] ? new Date(w.data[0].swapped_at).getTime() + DEVDAY * 864e5 : 0;
+    return { list: d.data, next: t > Date.now() && !state.admin ? t : 0 };
+  } catch (e) { return null; }
+}
+const dayFmt = t => new Date(t).toLocaleDateString(window.AM_LANG?.() === 'en' ? 'en-GB' : 'ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+function devRows(D) {
+  const me = deviceInfo().id;
+  return `<ul class="devs">${D.list.map((d, i) => `<li><span><b>${d.kind === 'telefon' ? '📱' : '💻'} ${esc(d.label || kindName(d.kind))}</b><small>${d.device_id === me ? T('Peranti ini') : T('Kali terakhir digunakan: {d}', { d: esc(dayFmt(d.last_seen)) })}</small></span>${d.device_id === me || D.next ? '' : `<button class="sbtn sm" type="button" data-dv="${i}">${T('Buang')}</button>`}</li>`).join('')}</ul>
+    ${D.next ? `<p class="pnote">${T('Anda sudah buang satu peranti baru-baru ini. Anda boleh buang lagi mulai {d}. Perlu lebih awal? Hubungi admin.', { d: esc(dayFmt(D.next)) })}</p>` : `<p class="pnote">${T('Anda boleh buang satu peranti setiap 30 hari.')}</p>`}`;
+}
+/* pasang butang Buang dalam kotak el; done() dipanggil selepas berjaya */
+function wireDevices(el, D, redraw, done) {
+  el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => {
+    const d = D.list[b.dataset.dv];
+    el.innerHTML = `<div class="devask"><b>${T('Buang {n}?', { n: esc(d.label || kindName(d.kind)) })}</b><p>${T('Peranti itu tidak lagi boleh membuka akaun anda. Kerja yang belum disimpan ke akaun pada peranti itu tidak akan dapat dilihat di sini.')}</p><p>${T('Selepas ini, anda perlu tunggu 30 hari untuk buang peranti lain.')}</p><div class="row"><button class="sbtn pri" type="button" data-y>${T('Ya, buang')}</button><button class="sbtn" type="button" data-n>${T('Batal')}</button></div><p class="amsg" role="alert" hidden></p></div>`;
+    el.querySelector('[data-n]').onclick = redraw;
+    el.querySelector('[data-y]').onclick = async e => {
+      const y = e.target, m = el.querySelector('.amsg'); y.disabled = true; y.textContent = T('Sila tunggu…'); m.hidden = true;
+      let x; try { x = await within(sb.rpc('am_remove_device', { p_device: d.device_id }), 15000); } catch (err) { x = { error: err }; }
+      if (!x.error && (x.data === 'ok' || x.data === 'missing')) return done();
+      if (!x.error && x.data === 'wait') return redraw(true);
+      y.disabled = false; y.textContent = T('Ya, buang'); m.hidden = false; m.textContent = T('Tidak dapat membuang peranti sekarang. Cuba lagi.');
+    };
+  });
+}
 function renderBlocked() {
-  const k = kindName(state.blockedKind), wa = C.WHATSAPP ? `https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent(T('Hai admin AssignMate. Saya {e} (no. rujukan {r}). Saya perlukan reset peranti kerana tukar peranti baharu. Terima kasih.', { e: state.user.email, r: refCode(state.user.id) }))}` : '';
-  shell(`<div class="acard center"><div class="abadge wait">📱</div><h2>${T('Had peranti dicapai')}</h2>
-    <p>${T('Akaun ini sudah digunakan pada 2 peranti lain. Setiap lesen AssignMate boleh digunakan pada 2 peranti sahaja.')}</p>
-    <p class="amuted small">${T('Tukar telefon atau komputer baharu? Hubungi admin untuk reset peranti.')}</p>
-    ${wa ? `<a class="sbtn pri abig" href="${wa}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : ''}
-    <button class="sbtn abig" data-logout>${T('Log keluar')}</button></div>`);
+  const wa = devWa(), uid = state.user.id;
+  shell(`<div class="acard"><div class="center"><div class="abadge wait">📱</div><h2>${T('Had peranti dicapai')}</h2>
+    <p>${T('Akaun ini sudah digunakan pada 2 peranti lain. Setiap lesen AssignMate boleh digunakan pada 2 peranti sahaja.')}</p></div>
+    <div id="devBox"><p class="amuted small center">${T('Memuatkan…')}</p></div>
+    <div id="devWa"></div><button class="sbtn abig" data-logout>${T('Log keluar')}</button></div>`);
+  const here = () => $('#devBox') && state.user?.id === uid && state.blocked;
+  const draw = async (D, fresh) => {
+    if (!D || fresh) D = await loadDevices(); if (!here()) return;
+    const el = $('#devBox'), can = D && D.list.length && !D.next;
+    el.innerHTML = D && D.list.length ? `${can ? `<p><b>${T('Tukar telefon atau komputer? Buang peranti yang tidak digunakan lagi, dan peranti ini akan mengambil tempatnya.')}</b></p>` : ''}${devRows(D)}` : `<p class="amuted small center">${T('Tukar telefon atau komputer baharu? Hubungi admin untuk reset peranti.')}</p>`;
+    $('#devWa').innerHTML = wa ? `<a class="sbtn ${can ? '' : 'pri '}abig" href="${wa}" target="_blank" rel="noopener">${T('Hubungi admin di WhatsApp')}</a>` : '';
+    if (D) wireDevices(el, D, x => draw(D, x === true), async () => { el.innerHTML = `<p class="center">${T('Sila tunggu…')}</p>`; await refreshState(); if (state.blocked) return draw(null); location.hash = allowed() ? '#studio' : '#bayar'; window.AM_ROUTE?.(); render(); });
+  };
+  draw(null);
 }
 
 let adminData = null;
@@ -565,9 +607,15 @@ function accModal() {
     <div class="ainfo"><div><span>${T('Nama')}</span><b>${esc(accName())}</b></div><div><span>${T('E-mel')}</span><b>${esc(state.user.email || '')}</b></div>
     <div><span>${T('Status')}</span><b style="color:${ok ? 'var(--ok)' : 'var(--acc)'}">${ok ? '✓ ' + T('Aktif') : T('Belum aktif')}</b></div>
     <div><span>${T('Lesen')}</span><b>${T('Seumur hidup · 2 peranti')}</b></div><div><span>${T('No. rujukan')}</span><b>${refCode(state.user.id)}</b></div></div>
-    <p class="pnote">${T('Perlu tukar peranti? Hubungi admin untuk reset peranti.')}</p>
+    <h4>${T('Peranti saya')}</h4><div id="devMine"><p class="pnote">${T('Memuatkan…')}</p></div>
     <div class="row">${ok ? '' : `<a class="sbtn pri" href="#bayar">${T('Bayar sekarang')}</a>`}<button class="sbtn" data-chpw>🔑 ${T('Tukar kata laluan')}</button><button class="sbtn" data-logout>🚪 ${T('Log keluar')}</button></div>`;
   m.hidden = false;
+  const draw = async (D, fresh) => {
+    if (!D || fresh) D = await loadDevices(); const el = $('#devMine'); if (!el || !state.user) return;
+    if (!D || !D.list.length) { el.innerHTML = `<p class="pnote">${T('Perlu tukar peranti? Hubungi admin untuk reset peranti.')}</p>`; return; }
+    el.innerHTML = devRows(D); wireDevices(el, D, x => draw(D, x === true), () => { window.AM_APP?.toast?.(T('Peranti dibuang.')); draw(null); });
+  };
+  draw(null);
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest('#accBtn'), menu = $('#accMenu');
