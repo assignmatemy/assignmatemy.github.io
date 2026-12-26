@@ -109,7 +109,7 @@ window.AM_DICT={
 ,"Peranti ini":"This device","Kali terakhir digunakan: {d}":"Last used: {d}","Anda sudah buang satu peranti baru-baru ini. Anda boleh buang lagi mulai {d}. Perlu lebih awal? Hubungi admin.":"You removed a device recently. You can remove another from {d}. Need it sooner? Contact the admin.","Anda boleh buang satu peranti setiap 30 hari.":"You can remove one device every 30 days.","Buang {n}?":"Remove {n}?","Peranti itu tidak lagi boleh membuka akaun anda. Kerja yang belum disimpan ke akaun pada peranti itu tidak akan dapat dilihat di sini.":"That device will no longer be able to open your account. Any work on it that was not saved to your account will not appear here.","Selepas ini, anda perlu tunggu 30 hari untuk buang peranti lain.":"After this, you must wait 30 days before removing another device.","Ya, buang":"Yes, remove","Tidak dapat membuang peranti sekarang. Cuba lagi.":"The device could not be removed right now. Try again.","Tukar telefon atau komputer? Buang peranti yang tidak digunakan lagi, dan peranti ini akan mengambil tempatnya.":"Changed your phone or computer? Remove the device you no longer use, and this one will take its place.","Peranti saya":"My devices","Peranti dibuang.":"Device removed."
 ,"{n}/{m} perkataan":"{n}/{m} words"
 ,"Humanize satu dokumen penuh":"Humanize a full document"
-,"Cubaan percuma menggunakan {m} perkataan pertama sahaja.":"The free trial uses the first {m} words only."
+,"Cubaan ini menggunakan {m} perkataan pertama sahaja.":"This trial uses the first {m} words only."
 ,"Lihat {n} frasa yang ditukar":"See what changed ({n})"
 ,"Tiada frasa klise untuk ditukar dalam teks ini.":"There are no clichés to change in this text."
 ,"Skornya datang daripada panjang ayat yang hampir sama dan perkataan yang berulang. Untuk itu, guna Tulis semula di dalam studio.":"The score comes from similar sentence lengths and repeated words. For that, use Rewrite in the studio."
@@ -119,5 +119,5 @@ window.AM_DICT={
 ,"Tekan Ctrl+C untuk salin":"Press Ctrl+C to copy"
 ,"Tampal satu perenggan dahulu.":"Paste a paragraph first."
 ,"Teks terlalu pendek. Tampal sekurang-kurangnya 25 perkataan.":"The text is too short. Paste at least 25 words."
-,"Anda sudah guna {n} cubaan percuma hari ini. Cuba lagi esok, atau dapatkan akses tanpa had dengan RM10 sekali bayar.":"You have used your {n} free tries for today. Try again tomorrow, or get unlimited access for RM10, paid once."
+,"Anda sudah guna {n} cubaan hari ini. Cuba lagi esok, atau dapatkan akses tanpa had dengan RM10 sekali bayar.":"You have used your {n} tries for today. Try again tomorrow, or get unlimited access for RM10, paid once."
 };
