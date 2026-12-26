@@ -1643,14 +1643,14 @@ const more=()=>`<a class="btn" href="#akaun">${T('Humanize satu dokumen penuh')}
 function draw(){if(!last)return;const{t,trim}=last,[x,n]=natStr(t),res=x.replace(/[\u0002\u0003]/g,''),a=analyze(t).score,b=analyze(res,1).score;
  const sc=(k,v,c)=>`<div><span>${k}</span><b class="${c}">${v??'–'}</b><small>${level(v)}</small></div>`;
  out.innerHTML=`<div class="hzsc">${sc(lang==='en'?'Before':'Sebelum',a,'bad')}${n?`<i aria-hidden="true">→</i>${sc(T('Selepas'),b,'good')}`:''}</div>
- ${trim?`<p class="hzmsg">${T('Cubaan percuma menggunakan {m} perkataan pertama sahaja.',{m:MAX})}</p>`:''}
+ ${trim?`<p class="hzmsg">${T('Cubaan ini menggunakan {m} perkataan pertama sahaja.',{m:MAX})}</p>`:''}
  ${n?`<details class="hzb"><summary>${T('Lihat {n} frasa yang ditukar',{n})}</summary><p>${mark(t)}</p></details><div class="hzres" id="hzRes" tabindex="-1">${esc(x).replace(/\u0002/g,'<ins>').replace(/\u0003/g,'</ins>')}</div>`:`<p class="hzmsg">${T('Tiada frasa klise untuk ditukar dalam teks ini.')} ${a>=25?T('Skornya datang daripada panjang ayat yang hampir sama dan perkataan yang berulang. Untuk itu, guna Tulis semula di dalam studio.'):T('Ayat anda sudah semula jadi.')}</p>`}
  <div class="hzgo">${n?`<button class="btn ghost" type="button" id="hzCopy">${lang==='en'?'Copy':'Salin'}</button>`:''}${more()}</div>
  <p class="hzfine">${T('Cubaan ini menukar frasa klise. Di dalam studio, anda boleh menulis semula keseluruhan ayat dengan ChatGPT, Claude atau Gemini.')}</p>`;
  const c=$('#hzCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(res);toast(T('Disalin'))}catch(e){getSelection().selectAllChildren($('#hzRes'));toast(T('Tekan Ctrl+C untuk salin'))}}}
 $('#hzGo').onclick=()=>{const raw=inp.value.trim();last=null;if(!raw){say(T('Tampal satu perenggan dahulu.'));inp.focus();return}
  const[t,trim]=cut(raw);if(words(t).length<25){say(T('Teks terlalu pendek. Tampal sekurang-kurangnya 25 perkataan.'));return}
- const free=raw===SAMPLE(),n=natStr(t)[1];if(!free&&n){if(used()>=DAY){out.innerHTML=`<p class="hzmsg">${T('Anda sudah guna {n} cubaan percuma hari ini. Cuba lagi esok, atau dapatkan akses tanpa had dengan RM10 sekali bayar.',{n:DAY})}</p><div class="hzgo">${more()}</div>`;return}LS.set('am.hz',{d:day(),n:used()+1})}
+ const free=raw===SAMPLE(),n=natStr(t)[1];if(!free&&n){if(used()>=DAY){out.innerHTML=`<p class="hzmsg">${T('Anda sudah guna {n} cubaan hari ini. Cuba lagi esok, atau dapatkan akses tanpa had dengan RM10 sekali bayar.',{n:DAY})}</p><div class="hzgo">${more()}</div>`;return}LS.set('am.hz',{d:day(),n:used()+1})}
  last={t,trim};draw();if(innerWidth<900)out.scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('#hzEx').onclick=()=>{inp.value=SAMPLE();count();$('#hzGo').click()};
 inp.oninput=count;$('#hzTry').onclick=e=>{e.preventDefault();inp.scrollIntoView({behavior:'smooth',block:'center'});inp.focus({preventScroll:true})};
