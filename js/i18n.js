@@ -125,4 +125,6 @@ window.AM_DICT={
 ,"Tengok apa dalam soalan yang belum ditulis":"See what the question asks for that you have not written"
 ,"Tampal soalan tugasan. Lihat topik yang belum ditulis dan berapa perkataan lagi diperlukan.":"Paste the assignment question. See which topics are missing and how many words you still need."
 ,"Semua alat ada di sini. Tekan satu nama untuk membukanya.":"All the tools are here. Tap a name to open it."
+,"Pautan dalam e-mel itu sudah tamat tempoh atau sudah digunakan. Minta pautan baharu di bawah, dan tekan pautan dalam e-mel yang paling baharu.":"That email link has expired or was already used. Ask for a new link below, then tap the link in the newest email."
+,"Jika e-mel ini berdaftar, pautan set semula telah dihantar. Buka e-mel yang paling baharu dan tekan pautannya sekali sahaja.":"If this email is registered, a reset link has been sent. Open the newest email and tap its link once only."
 };
