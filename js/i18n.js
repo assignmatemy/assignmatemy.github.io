@@ -124,4 +124,5 @@ window.AM_DICT={
 ,"Semak soalan tugasan":"Check the assignment question"
 ,"Tengok apa dalam soalan yang belum ditulis":"See what the question asks for that you have not written"
 ,"Tampal soalan tugasan. Lihat topik yang belum ditulis dan berapa perkataan lagi diperlukan.":"Paste the assignment question. See which topics are missing and how many words you still need."
+,"Semua alat ada di sini. Tekan satu nama untuk membukanya.":"All the tools are here. Tap a name to open it."
 };

@@ -1059,20 +1059,14 @@ function showDiff(before,close){const ranges=[],els=[];
  const _mh=moveH;moveH=function(h,d){const r=_mh(h,d);setTimeout(()=>{h.classList.add('amflash');h.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{h.classList.remove('amflash');if(h.getAttribute('class')==='')h.removeAttribute('class')},3400)},60);return r}}
 
 /* ---------- Mod Mudah / Mod Penuh ---------- */
-const moreBtn=document.createElement('button');moreBtn.type='button';moreBtn.className='morebtn';moreBtn.textContent=T('Lagi ▾');$('#tabs').appendChild(moreBtn);
 const SIMPLE_LBL={reph:['Natural','Natural']};
 function isSimple(){return LS.get('am.mode')!=='full'}
 function applyMode(){const s=isSimple();document.body.classList.toggle('simple',s);
  Object.entries(SIMPLE_LBL).forEach(([t,[full,simp]])=>{const b=$(`#tabs button[data-t="${t}"]`);if(b)b.textContent=T(s?simp:full)});
- moreBtn.textContent=T('Lagi ▾');const nAll=$$('#tabs button[data-t]').length,nMain=$$('#tabs button[data-t]:not(.adv)').length;$('#modeBtn').innerHTML=s?`${T('Mod Mudah: {n} alat utama sahaja',{n:nMain})} · <u>${T('Tunjuk semua {n} alat',{n:nAll})}</u>`:`${T('Mod Penuh: semua {n} alat ditunjuk',{n:nAll})} · <u>${T('Tunjuk alat utama sahaja')}</u>`;
+ const nAll=$$('#tabs button[data-t]').length,nMain=$$('#tabs button[data-t]:not(.adv)').length;$('#modeBtn').innerHTML=s?`${T('Mod Mudah: {n} alat utama sahaja',{n:nMain})} · <u>${T('Tunjuk semua {n} alat',{n:nAll})}</u>`:`${T('Mod Penuh: semua {n} alat ditunjuk',{n:nAll})} · <u>${T('Tunjuk alat utama sahaja')}</u>`;
  if(!s){$('#side').classList.remove('open');$('#dbg').classList.remove('open')}}
 function setMode(m){LS.set('am.mode',m);applyMode();toast(T(m==='full'?'Mod Penuh: semua alat dan butang format ditunjuk.':'Mod Mudah: hanya alat utama ditunjuk. Alat lain dalam "+ Lagi alat".'))}
 $('#modeBtn').onclick=()=>setMode(isSimple()?'full':'simple');
-const MORE=[['jur','📄','Ringkas jurnal'],['idea','🧭','Idea seterusnya'],['kuliah','💡','Terangkan topik'],['slide','🖥️','Slide'],['data','📈','Analisis data'],['fmt','📐','Semak format'],['soal','🎯','Semak soalan']];
-{const _sM=showTab;showTab=function(t){_sM(t);const b=$(`#tabs button[data-t="${curTab}"]`);const adv=!!b&&b.classList.contains('adv');moreBtn.classList.toggle('on',adv);moreBtn.textContent=adv?(({jur:['Jurnal','Journal'],idea:['Idea','Ideas'],kuliah:['Terangkan','Explain'],slide:['Slide','Slides'],data:['Data','Data'],fmt:['Format','Format'],soal:['Soalan','Question']}[curTab]||[b.textContent.trim(),b.textContent.trim()])[lang==='en'?1:0])+' ▾':T('Lagi ▾')}}
-moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="grid-template-columns:1fr">${MORE.map(([t,ic,n])=>`<button type="button" class="hubi" data-mt="${t}"><span class="hic">${ic}</span><span><b>${T(n)}</b><small>${T(TABDESC[t])}</small></span></button>`).join('')}</div>
- `,b=>{
- b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});});
 $('#docBtn').onclick=()=>{exitFocus();const o=!$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#dbg').classList.toggle('open',o)};
 applyMode();
 
@@ -1081,7 +1075,7 @@ const TSTEPS=()=>{const mob=innerWidth<1101,simple=document.body.classList.conta
  {ic:'👋',h:'Selamat datang ke AssignMate',d:'Lawatan 1 minit ini tunjuk setiap bahagian app. Tekan Seterusnya untuk mula.'},
  {t:'#page',h:'Ini kertas anda',d:'Tekan mana-mana ayat untuk mula menaip. Teks contoh ini boleh dipadam. Semua kerja disimpan sendiri.'},
  {t:'#tb',h:'Bar format',d:'Tajuk, tebal, senarai, jadual, gambar dan kapsyen. Sama macam Microsoft Word.'},
- mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:simple?'Semua alat ada di sini. Mod Mudah tunjuk alat utama sahaja. Alat lain ada dalam + Lagi alat.':'Semua alat ada di sini. Leret atau tekan anak panah untuk lihat semua tab.'},
+ mob?{t:'#bnTools',h:'Alat',d:'Tekan Alat untuk buka semua alat: rujukan & sitasi, cari jurnal, tulis semula, buang klise dan lain-lain.'}:{t:'#tabs',h:'Alat',d:'Semua alat ada di sini. Tekan satu nama untuk membukanya.'},
  mob?{t:'#bnTools',h:'Rujukan & sitasi',d:'Dalam Alat → Rujukan: tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'}:{t:'#refList',h:'Rujukan & sitasi',d:'Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada rujukan di sini. (Pengarang, Tahun) dan senarai rujukan dibuat sendiri.'},
  {t:(document.body.classList.contains('has-acc')?'#accBtn':'#helpBtn'),h:'Tak tahu nak buat apa?',d:(document.body.classList.contains('has-acc')?'Tekan nama anda, kemudian Panduan pengguna, untuk menu "Apa nak buat?".':'Tekan ? untuk menu "Apa nak buat?": pilih apa yang anda perlukan dalam bahasa mudah, app bawa anda ke tempatnya.')},
  {t:mob?'#bnDocs':(simple?'#docBtn':'#side'),h:'Dokumen anda',d:'Buat dokumen baharu, guna templat tugasan, laporan atau tesis 5 bab, atau buka fail Word yang dah ditulis.'},
