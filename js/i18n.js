@@ -127,4 +127,7 @@ window.AM_DICT={
 ,"Semua alat ada di sini. Tekan satu nama untuk membukanya.":"All the tools are here. Tap a name to open it."
 ,"Pautan dalam e-mel itu sudah tamat tempoh atau sudah digunakan. Minta pautan baharu di bawah, dan tekan pautan dalam e-mel yang paling baharu.":"That email link has expired or was already used. Ask for a new link below, then tap the link in the newest email."
 ,"Jika e-mel ini berdaftar, pautan set semula telah dihantar. Buka e-mel yang paling baharu dan tekan pautannya sekali sahaja.":"If this email is registered, a reset link has been sent. Open the newest email and tap its link once only."
+,"Video tutorial":"Video tutorial"
+,"Tengok cara guna dalam 3 minit, dibuka di tab baharu":"See how it works in 3 minutes, opens in a new tab"
+,"Tengok video cara guna (3 minit)":"Watch how it works (3 minutes)"
 };

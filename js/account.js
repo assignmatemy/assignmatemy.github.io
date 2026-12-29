@@ -300,6 +300,7 @@ function renderAuth() {
       <button class="sbtn pri abig" type="submit" ${state.busy ? 'disabled' : ''}>${state.busy ? T('Sila tunggu…') : (L ? T('Log masuk') : T('Daftar & teruskan ke bayaran'))}</button>
     </form>
     ${L ? `<p class="small" style="margin-top:12px"><a href="#akaun" data-forgot>${T('Lupa kata laluan?')}</a></p>` : ''}
+    <p class="small" style="margin-top:12px"><a href="panduan.html#video" target="_blank" rel="noopener">▶ ${T('Tengok video cara guna (3 minit)')}</a></p>
   </div>`);
   const F = state.form, ids = { aEmail: 'email', aPass: 'password', aRef: 'referral' };
   Object.entries(ids).forEach(([id, k]) => { const el = $('#' + id); if (el && F[k]) el.value = F[k]; el && el.addEventListener('input', () => { F[k] = el.value }) });
@@ -342,6 +343,7 @@ function renderPay() {
   const PF = state.payForm && state.payForm.uid === state.user.id ? state.payForm : (state.payForm = { uid: state.user.id, name: name === state.user.email ? '' : name, phone: state.profile?.phone || '' });
   shell(`<div class="acard">
     <p class="amuted">${T('Akaun anda: {e}', { e: `<b class="amail">${esc(state.user.email)}</b>` })}${pending || p ? '' : ` · <a href="#akaun" id="payWrong">${T('E-mel salah?')}</a>`}</p>
+    <p class="small" style="margin-top:12px"><a href="panduan.html#video" target="_blank" rel="noopener">▶ ${T('Tengok video cara guna (3 minit)')}</a></p>
     ${pending ? `<div class="abadge wait">⏳</div><h2>${T('Resit diterima')}</h2>
       <p>${T('Kami sedang menyemak bayaran anda. Akaun akan diaktifkan selepas disahkan, biasanya dalam masa 24 jam.')}</p>
       <p class="amuted small">${T('Dihantar pada {d}', { d: esc(fmtDate(p.created_at)) })} · ${T('No. rujukan')}: <b>${refCode(state.user.id)}</b></p>

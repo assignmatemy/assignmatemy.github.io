@@ -818,6 +818,12 @@ body.in-studio #saved[data-s="bad"]::before{background:#dc2626}
 .fmset .inp{width:100%}
 /* panduan bergambar */
 html[lang=en] .guide .ms,html:not([lang=en]) .guide .en{display:none}
+.gv{padding:0 0 clamp(36px,5vw,64px);scroll-margin-top:80px}
+.gv video{display:block;width:100%;aspect-ratio:16/9;background:#0f1436;border-radius:16px}
+.gv .vch{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.gv .vch button{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer}
+.gv .vch button:hover{border-color:currentColor}
+@media(max-width:700px){.gv video{aspect-ratio:9/16;max-height:78vh;object-fit:contain}}
 .gh{padding:clamp(40px,6vw,72px) 0 clamp(28px,4vw,48px)}
 .gh h1{font-size:clamp(34px,4.1vw,52px);line-height:1.1;letter-spacing:-.015em}
 .gg{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px;align-items:start}
