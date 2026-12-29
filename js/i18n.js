@@ -25,7 +25,7 @@ window.AM_DICT={
 "Disimpan":"Saved","Menyimpan…":"Saving…","Fokus":"Focus","Keluar fokus":"Exit focus","Eksport ▾":"Export ▾","Salin sebagai HTML":"Copy as HTML","Salin teks biasa":"Copy plain text","Cetak / simpan PDF":"Print / save PDF",
 "Tajuk utama":"Title","Tajuk 1":"Heading 1","Tajuk 2":"Heading 2","Kapsyen":"Caption","Margin tesis":"Thesis margins",
 "Buat asal":"Undo","Buat semula":"Redo","Gaya":"Style","Fon":"Font","Saiz":"Size","Tebal":"Bold","Condong":"Italic","Garis bawah":"Underline","Garis tengah":"Strikethrough","Superskrip":"Superscript","Subskrip":"Subscript","Warna teks":"Text colour","Serlah":"Highlight","Kiri":"Left","Tengah":"Centre","Kanan":"Right","Justifikasi":"Justify","Senarai":"Bulleted list","Senarai bernombor":"Numbered list","Kurang inden":"Decrease indent","Tambah inden":"Increase indent","Jadual kandungan":"Table of contents","Tajuk dokumen":"Document title",
-"Dokumen":"Documents","+ Baharu":"+ New","Salin":"Duplicate","Padam":"Delete","Guna templat outline…":"Use an outline template…","Tajuk baharu":"New heading","Tambah":"Add","Alat":"Tools",
+"Dokumen":"Documents","+ Baharu":"+ New","Salin":"Copy","Padam":"Delete","Guna templat outline…":"Use an outline template…","Tajuk baharu":"New heading","Tambah":"Add","Alat":"Tools",
 "Dokumen contoh untuk anda cuba setiap alat. Semak setiap rujukan dengan sumber asal sebelum hantar.":"Sample document so you can try every tool. Check each reference against the original before you submit.",
 "Rujukan":"References","Cari":"Search","Semak AI":"AI check","Cadangan":"Suggestions","Gaya sitasi":"Citation style","Chicago (pengarang-tarikh)":"Chicago (author-date)",
 "+ Tambah rujukan":"+ Add reference","Edit rujukan":"Edit reference","Jenis":"Type","Artikel jurnal":"Journal article","Buku":"Book","Laman web":"Website","Pengarang (Nama keluarga, Nama; asingkan dengan ;)":"Authors (Surname, Given name; separate with ;)","Tahun":"Year","Halaman":"Pages","Tajuk":"Title","Jurnal / penerbit / nama laman":"Journal / publisher / site name","Jilid":"Volume","Isu":"Issue","DOI atau URL":"DOI or URL","Simpan rujukan":"Save reference","Isi dari DOI":"Fill from DOI",
@@ -127,4 +127,7 @@ window.AM_DICT={
 ,"Semua alat ada di sini. Tekan satu nama untuk membukanya.":"All the tools are here. Tap a name to open it."
 ,"Pautan dalam e-mel itu sudah tamat tempoh atau sudah digunakan. Minta pautan baharu di bawah, dan tekan pautan dalam e-mel yang paling baharu.":"That email link has expired or was already used. Ask for a new link below, then tap the link in the newest email."
 ,"Jika e-mel ini berdaftar, pautan set semula telah dihantar. Buka e-mel yang paling baharu dan tekan pautannya sekali sahaja.":"If this email is registered, a reset link has been sent. Open the newest email and tap its link once only."
+,"Video tutorial":"Video tutorial"
+,"Tengok cara guna dalam 3 minit, dibuka di tab baharu":"See how it works in 3 minutes, opens in a new tab"
+,"Tengok video cara guna (3 minit)":"Watch how it works (3 minutes)"
 };
