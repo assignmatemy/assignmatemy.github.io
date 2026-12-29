@@ -4,6 +4,12 @@
 const C = window.AM_CONFIG || {};
 if (C.SUPABASE_URL && C.SUPABASE_KEY && window.supabase) {
 
+/* Pautan set semula lama kembali sebagai "#akaun#access_token=…", yang tidak dapat dibaca. Buang "#akaun" di depan. */
+{ const m = location.hash.match(/^#\w+#(.+)$/); if (m) history.replaceState(null, '', location.pathname + location.search + '#' + m[1]); }
+/* Pautan e-mel yang luput atau sudah digunakan: bawa ke borang minta pautan baharu, dengan penjelasan */
+const linkBad = /^#(.*&)?error(_code|_description)?=/.test(location.hash);
+if (linkBad) history.replaceState(null, '', location.pathname + location.search + '#akaun');
+
 const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 const $ = s => document.querySelector(s);
 const T = (s, v) => (window.AM_T ? AM_T(s, v) : s);
@@ -11,7 +17,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
 const ACC = ['#akaun', '#bayar', '#admin', '#peranti'];
 
-const state = { recovery: /type=recovery/.test(location.hash), form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: 'login', busy: false, msg: '', adminFilter: 'pending' };
+const state = { recovery: /type=recovery/.test(location.hash), form: {}, ready: false, user: null, profile: null, admin: false, payment: null, tab: linkBad ? 'forgot' : 'login', busy: false, msg: linkBad ? 'Pautan dalam e-mel itu sudah tamat tempoh atau sudah digunakan. Minta pautan baharu di bawah, dan tekan pautan dalam e-mel yang paling baharu.' : '', adminFilter: 'pending' };
 const refCode = uid => 'AM-' + String(uid || '').replace(/-/g, '').slice(0, 6).toUpperCase();
 const allowed = () => !!state.user && !state.blocked && (state.admin || state.profile?.status === 'active');
 /* ---------- peranti ---------- */
@@ -215,12 +221,12 @@ async function logout() { if (state.user) localStorage.removeItem(OKKEY(state.us
 
 /* ---------- paparan ---------- */
 function shell(inner) { $('#accBody').innerHTML = inner; }
-function msgBox() { return state.msg ? `<div class="amsg ${state.msgOk ? 'ok' : ''}" role="alert">${esc(state.msg)}</div>` : ''; }
+function msgBox() { return state.msg ? `<div class="amsg ${state.msgOk ? 'ok' : ''}" role="alert">${esc(T(state.msg))}</div>` : ''; }
 function setMsg(m, ok) { state.msg = m; state.msgOk = !!ok; }
 
 function render() {
   const h = location.hash, waiting = h === '#studio' && (!state.ready || state.neterr);
-  const show = ACC.includes(h) || waiting || (state.recovery && !!state.user);
+  const show = ACC.includes(h) || waiting || (state.recovery && (!!state.user || !state.ready));
   $('#account').hidden = !show;
   if (show) { $('#landing').hidden = true; $('#studio').hidden = true; }
   $('#accOut').hidden = !state.user;
@@ -256,8 +262,8 @@ function renderForgot() {
     e.preventDefault(); if (state.busy) return; const email = $('#fgEmail').value.trim(); state.form.email = email;
     if (!/^\S+@\S+\.\S+$/.test(email)) { setMsg(T('Sila isi e-mel yang sah.')); return renderForgot(); }
     state.busy = true; setMsg(''); renderForgot();
-    try { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '#akaun' }); if (error) throw error;
-      setMsg(T('Jika e-mel ini berdaftar, pautan set semula telah dihantar. Buka e-mel tersebut pada peranti ini.'), true);
+    try { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error;
+      setMsg(T('Jika e-mel ini berdaftar, pautan set semula telah dihantar. Buka e-mel yang paling baharu dan tekan pautannya sekali sahaja.'), true);
     } catch (err) { setMsg(/rate|security purposes|seconds/i.test(err.message || '') ? T('Terlalu banyak cubaan. Tunggu beberapa minit dan cuba lagi.') : T('Tidak dapat menghantar e-mel sekarang. Cuba lagi atau WhatsApp admin.')); }
     state.busy = false; renderForgot();
   };
