@@ -202,7 +202,7 @@ function unnest(){
  [...ed.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const p=document.createElement('p');n.before(p);p.append(n)}else if(n.nodeName==='DIV'&&!n.className&&!n.querySelector('p,div,table,ul,ol,h1,h2,h3,h4,blockquote')){const p=document.createElement('p');if(n.getAttribute('style'))p.setAttribute('style',n.getAttribute('style'));p.append(...n.childNodes);n.replaceWith(p)}});
  ed.querySelectorAll('td table,th table,h1 table,h2 table,h3 table,h1 .toc,h2 .toc,h3 .toc').forEach(t=>{let o=t;while(o.parentNode!==ed&&o.parentNode)o=o.parentNode;const cap=t.nextElementSibling?.classList.contains('cap')?t.nextElementSibling:null;o.after(t);if(cap)t.after(cap)})}
 function load(d){doc=d;fixRefs(d);hist.length=0;progT=0;olHist=[];$('#olUndo').hidden=true;ed.innerHTML=d.html;unnest();$('#docTitle').value=d.title;$('#citeStyle').value=d.style||'apa';applyLayout(d);$('#demoNote').hidden=!d.demo;if(typeof selHintShow==='function')selHintShow();natPrev=null;$('#natUndo').disabled=true;refresh();SIG.set(d,sigOf({...d,html:curHtml(),title:$('#docTitle').value.trim()||T('Tanpa tajuk')}));renderDocs();LS.set(DK+'.cur',d.id);setStat()}
-const SIG=new WeakMap(),sigOf=d=>[d.html,d.title,d.style,JSON.stringify(d.refs||[]),d.mg,d.ls,d.ps,d.pn,d.thesis,d.demo?1:0,JSON.stringify(d.script||null),d.brief||'',d.rubric||'',d.fn||'',d.fs||'',d.al||'',d.ind?1:0,JSON.stringify(d.fmt||null)].join('\u0001');
+const SIG=new WeakMap(),sigOf=d=>[d.html,d.title,d.style,JSON.stringify(d.refs||[]),d.mg,d.ls,d.ps,d.pn,d.thesis,d.demo?1:0,JSON.stringify(d.script||null),d.brief||'',d.rubric||'',d.tgt||'',(d.sqOk||[]).join('|'),d.fn||'',d.fs||'',d.al||'',d.ind?1:0,JSON.stringify(d.fmt||null)].join('\u0001');
 function demoCheck(){if(!doc.demo)return;const w=words(ed.innerText).length;if(doc.demoWc==null){doc.demoWc=w;return}if(Math.abs(w-doc.demoWc)>30||!['Teknik belajar berkesan','Effective study techniques'].includes($('#docTitle').value.trim())){delete doc.demo;delete doc.demoWc;$('#demoNote').hidden=true;if(typeof selHintShow==='function')selHintShow()}}
 const curHtml=()=>ed.innerHTML.replace(/ class="([^"]*)"/g,(m,c)=>{const k=c.split(/\s+/).filter(x=>x&&x!=='flash'&&x!=='amflash').join(' ');return k?` class="${k}"`:''});
 /* force: dokumen baharu/salinan mesti disimpan walaupun isinya belum diubah */
@@ -576,9 +576,9 @@ $('#rpApply').onclick=()=>{const b=$('#rpOut').value.trim();if(!b){$('#rpPaste')
  if(!r&&inT)r=findMulti(inT);
  if(!r&&savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer))r=savedRange.cloneRange();
  if(!r){toast(T('Pilih ayat dalam dokumen yang nak diganti, kemudian tekan Ganti sekali lagi'));return}
- const cmap=citeMap(r.cloneContents()); const s=getSelection();ed.focus();s.removeAllRanges();s.addRange(r);const ps=b.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const sc=rpScores(),cmap=citeMap(r.cloneContents()); const s=getSelection();ed.focus();s.removeAllRanges();s.addRange(r);const ps=b.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
  if(ps.length>1)document.execCommand('insertHTML',false,ps.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join(''));else document.execCommand('insertText',false,b);
- relinkCites(cmap);rpRange=null;$('#rpOut').value='';$('#rpIn').value='';buildPrompt();$('#rpCheck').textContent='';changed();toast(T('Teks diganti'))};
+ relinkCites(cmap);rpRange=null;$('#rpOut').value='';$('#rpIn').value='';buildPrompt();$('#rpCheck').textContent='';rpShow();changed();toast(T('Teks diganti')+(sc?` · ${L2('Skor gaya AI','AI-style score')} ${sc.a!=null?sc.a+' → ':''}${sc.b}`:''))};
 document.addEventListener('selectionchange',()=>{if(curTab!=='reph')return;const s=getSelection();if(!s.rangeCount||s.isCollapsed||!ed.contains(s.anchorNode))return;const t=s.toString().trim();if(!t)return;rpRange=s.getRangeAt(0).cloneRange();if($('#rpIn').value!==s.toString()){$('#rpIn').value=s.toString();buildPrompt()}});
 
 /* ---------- suggestions ---------- */
@@ -998,6 +998,7 @@ const HUB=[
  ['✏️','Natural writing','Tulis semula ayat supaya natural, dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Pilih ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
  ['🧹','Buang frasa klise','Buat tulisan lebih natural',()=>openTool('nat')],
  ['📊','Semak skor gaya AI','Tengok bahagian yang nampak macam AI',()=>openTool('ai')],
+ ['🎯','Semak soalan tugasan','Tengok apa dalam soalan yang belum ditulis',()=>openTool('soal')],
  ['📐','Semak format','Fon, jarak baris, margin dan rujukan, siap butang baiki',()=>openTool('fmt')],
  ['📄','Ringkas jurnal PDF','Muat naik PDF, dapat ringkasan',()=>openTool('jur')],
  ['🧭','Apa nak tulis seterusnya?','Idea dan rangka bila buntu',()=>openTool('idea')],
@@ -1067,8 +1068,8 @@ function applyMode(){const s=isSimple();document.body.classList.toggle('simple',
  if(!s){$('#side').classList.remove('open');$('#dbg').classList.remove('open')}}
 function setMode(m){LS.set('am.mode',m);applyMode();toast(T(m==='full'?'Mod Penuh: semua alat dan butang format ditunjuk.':'Mod Mudah: hanya alat utama ditunjuk. Alat lain dalam "+ Lagi alat".'))}
 $('#modeBtn').onclick=()=>setMode(isSimple()?'full':'simple');
-const MORE=[['jur','📄','Ringkas jurnal'],['idea','🧭','Idea seterusnya'],['kuliah','💡','Terangkan topik'],['slide','🖥️','Slide'],['data','📈','Analisis data'],['fmt','📐','Semak format']];
-{const _sM=showTab;showTab=function(t){_sM(t);const b=$(`#tabs button[data-t="${curTab}"]`);const adv=!!b&&b.classList.contains('adv');moreBtn.classList.toggle('on',adv);moreBtn.textContent=adv?(({jur:['Jurnal','Journal'],idea:['Idea','Ideas'],kuliah:['Terangkan','Explain'],slide:['Slide','Slides'],data:['Data','Data'],fmt:['Format','Format']}[curTab]||[b.textContent.trim(),b.textContent.trim()])[lang==='en'?1:0])+' ▾':T('Lagi ▾')}}
+const MORE=[['jur','📄','Ringkas jurnal'],['idea','🧭','Idea seterusnya'],['kuliah','💡','Terangkan topik'],['slide','🖥️','Slide'],['data','📈','Analisis data'],['fmt','📐','Semak format'],['soal','🎯','Semak soalan']];
+{const _sM=showTab;showTab=function(t){_sM(t);const b=$(`#tabs button[data-t="${curTab}"]`);const adv=!!b&&b.classList.contains('adv');moreBtn.classList.toggle('on',adv);moreBtn.textContent=adv?(({jur:['Jurnal','Journal'],idea:['Idea','Ideas'],kuliah:['Terangkan','Explain'],slide:['Slide','Slides'],data:['Data','Data'],fmt:['Format','Format'],soal:['Soalan','Question']}[curTab]||[b.textContent.trim(),b.textContent.trim()])[lang==='en'?1:0])+' ▾':T('Lagi ▾')}}
 moreBtn.onclick=()=>modal(`<h3>${T('Lagi alat')}</h3><div class="hub" style="grid-template-columns:1fr">${MORE.map(([t,ic,n])=>`<button type="button" class="hubi" data-mt="${t}"><span class="hic">${ic}</span><span><b>${T(n)}</b><small>${T(TABDESC[t])}</small></span></button>`).join('')}</div>
  `,b=>{
  b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{closeModal();showTab(x.dataset.mt)});});
@@ -1106,6 +1107,13 @@ tour=function(i=0){$('#panel').classList.remove('tcol');const S=TSTEPS();i=Math.
  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:10px"><button class="sbtn sm" id="tvB">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri sm" id="tvN">${T(last?'Mula menulis ✓':i?'Seterusnya →':'Mula lawatan →')}</button></div>`;
  tip.querySelector('#tvB').onclick=()=>i?tour(i-1):tourEnd();tip.querySelector('#tvN').onclick=()=>last?tourEnd():tour(i+1);
  setTimeout(()=>{tourPlace();tip.querySelector('#tvN').focus({preventScroll:true})},st.demo?200:120)};
+
+/* skor gaya AI bagi jawapan yang ditampal, berbanding teks asal */
+function rpScores(){const a=$('#rpIn').value,b=$('#rpOut').value;if(/^(proof|tr_)/.test($('#rpTone').value)||words(b).length<12)return null;return{a:words(a).length<12?null:analyze(a,1).score,b:analyze(b,1).score,f:Object.keys(analyze(b,1).found)}}
+function rpShow(){const x=rpScores(),E=$('#rpScore');if(!x){E.innerHTML='';return}
+ E.innerHTML=`<div class="rpsc"><span>${L2('Skor gaya AI','AI-style score')}</span><b>${x.a!=null?`${x.a} <i aria-hidden="true">→</i> `:''}${x.b}</b><small>${level(x.b)}</small></div>${x.f.length?`<p class="pnote">${L2('Frasa klise yang masih ada: ','Clichés still in the text: ')}${x.f.slice(0,4).map(p=>`“${esc(p.replace(/,$/,''))}”`).join(', ')}</p>`:''}${x.b>=50?`<p class="pnote">${L2('Skor masih tinggi. Minta AI tulis semula sekali lagi, atau ubah sendiri beberapa ayat.','The score is still high. Ask the AI to rewrite it again, or change a few sentences yourself.')}</p>`:''}`}
+$('#rpOut').addEventListener('input',rpShow);$('#rpTone').addEventListener('change',rpShow);$$('#rpChips [data-tn]').forEach(b=>b.addEventListener('click',rpShow));
+document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(rpShow,0)});
 
 /* ---------- proses dipendekkan ---------- */
 let lastAi=0;$$('.aibtn').forEach(a=>a.addEventListener('click',()=>{lastAi=Date.now()}));
@@ -1439,12 +1447,13 @@ async function dtRun(){await dtLibs();const S=ST(),t=dtTest;let title='',html=''
   const p=document.createElement('p');p.textContent=interp;nodes.push(p);
   let at=top;nodes.forEach(n=>{if(at)at.after(n);else ed.appendChild(n);at=n});changed();toast(T('Keputusan dimasukkan ke dokumen.'))}}
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn')&&DT)setTimeout(()=>{dtInfo();$('#dtRes').innerHTML=''},40)});
+TABDESC.soal='Tampal soalan tugasan. Lihat topik yang belum ditulis dan berapa perkataan lagi diperlukan.';
 TABDESC.fmt='Semak fon, jarak baris, margin, tajuk, kapsyen dan rujukan, kemudian baiki dengan satu tekan.';
 TABDESC.data='Analisis data soal selidik ala SPSS: deskriptif, alpha, korelasi, ujian-t, ANOVA, khi kuasa dua, regresi.';
 {const _s5=showTab;showTab=function(t){_s5(t);if(t==='data'&&(!DT||DT.__doc!==doc.id)){dtLoad();if(DT)DT.__doc=doc.id}}}
 
 /* ---------- bar alat ringkas ---------- */
-{const ICO={refs:'📌',search:'🔎',reph:'✏️',proof:'🔤',eval:'🔬',nat:'🧹',jur:'📄',idea:'🧭',kuliah:'💡',slide:'🖥️',ai:'📊',sug:'🔤',data:'📈',fmt:'📐'};let tbReady=false;setTimeout(()=>tbReady=true,1200);
+{const ICO={refs:'📌',search:'🔎',reph:'✏️',proof:'🔤',eval:'🔬',nat:'🧹',jur:'📄',idea:'🧭',kuliah:'💡',slide:'🖥️',ai:'📊',sug:'🔤',data:'📈',fmt:'📐',soal:'🎯'};let tbReady=false;setTimeout(()=>tbReady=true,1200);
  const P=$('#panel');
  function tbFill(t){const b=$(`#tabs button[data-t="${t}"]`);$('#tbIcon').textContent=ICO[t]||'🛠️';$('#tbName').textContent=b?b.textContent.trim():t;const v=LS.get('am.tabv',{});$('#tbDesc').textContent=(v[t]||0)<=2?T(TABDESC[t]||''):'';$('#tbDesc').hidden=!$('#tbDesc').textContent}
  window.AM_TBFILL=()=>tbFill(curTab);
@@ -1629,6 +1638,70 @@ function draw(){const bad=res.filter(x=>!x.ok),ok=res.filter(x=>x.ok),safe=bad.f
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>{if(curTab==='fmt'&&doc)ui();if(res&&curTab==='fmt')check()},50)});
 ['#fmGo','#fmGo2'].forEach(s=>{const b=$(s);b.onmousedown=e=>e.preventDefault();b.onclick=()=>{openTool('fmt');check()}});
 }
+
+/* ---------- semak soalan tugasan ---------- */
+{const P=$('#p-soal');let on=false,tm;
+/* kata arahan dan kata biasa: bukan topik */
+const SW=new Set(('a an the of in on to at by as or and for from with within without through during between among into onto about over under is are was were be been being it its this that these those there here he she they them their our we us you your my i his her if so not no nor than then when where while why what who whom whose which how do does did can could may might must should would will shall has have had also such each any all some most other others both either one two three four five six seven eight nine ten first second third many several various well very more less least much few own same only just per via etc eg ie '+
+'discuss explain describe include includes including evaluate analyse analyze compare contrast examine outline identify state give provide using use used answer essay assignment assessment coursework report write written writing word words page pages mark marks question questions task individual group apa harvard mla ieee chicago style format font times roman new arial calibri spacing spaced line double single minimum maximum approximately around reference references source sources journal journals article articles due date submit submission lecturer student students following based appropriate relevant support supported example examples clearly detail detailed critically briefly important importance justify illustrate demonstrate summarise summarize assess consider refer ensure suitable your structure introduction conclusion body academic citation citations effect effects affect affects affected impact impacts influence influences suggest suggests recommend towards role '+
+'yang dan untuk dengan dalam pada kepada adalah ialah oleh dari daripada akan telah boleh tidak juga lebih atau ini itu tersebut mereka kita kami saya anda di ke bagi serta antara sebagai seperti terhadap tentang mengenai secara satu dua tiga empat lima enam tujuh lapan sembilan sepuluh semua setiap pelbagai beberapa kerana supaya agar masing hendaklah perlu mesti harus sahaja iaitu yakni bahawa apakah apa bagaimana mengapa kenapa siapa bila mana sejauh manakah jika maka namun sama ada para '+
+'bincangkan jelaskan terangkan huraikan nyatakan senaraikan berikan beri bandingkan analisiskan nilaikan kenal pasti kenalpasti tulis tuliskan sediakan tugasan esei laporan soalan patah perkataan muka surat halaman markah rujukan sumber jurnal artikel sekurang kurangnya sekurangnya kurang maksimum minimum lebih gaya format fon jarak baris contoh sesuai berdasarkan gunakan menggunakan guna sertakan merangkumi termasuk kumpulan individu pensyarah pelajar serahkan hantar tarikh akhir penting kepentingan ulaskan buktikan cadangkan huraian jawapan jawab struktur pengenalan kesimpulan isi kandungan sitasi akademik kesan kesannya impak pengaruh mempengaruhi memberi peranan hubungan').split(' '));SW.delete('akademik');SW.delete('academic');
+const INTRO=/pengenalan|pendahuluan|introduction|latar belakang|background/i,CONC=/kesimpulan|conclusion|rumusan|penutup|concluding/i,ABS=/abstrak|abstract|penghargaan|acknowledge/i;
+/* bentuk asas sesuatu perkataan (imbuhan BM dan akhiran Inggeris) supaya "menulis" sepadan dengan "tulis" */
+const forms=w0=>{const w=w0.toLowerCase().replace(/['’]s?$/,''),S=new Set([w]),add=x=>{if(x.length>=4)S.add(x)};
+ const suf=x=>[x,...['nya','lah','kan','an','i','ations','ation','ions','ion','ments','ment','ings','ing','ers','er','ed','es','s','ly'].filter(e=>x.endsWith(e)).map(e=>x.slice(0,-e.length))].concat(/ies$/.test(x)?[x.slice(0,-3)+'y']:[]);
+ suf(w).forEach(x=>{add(x);[['meny','s'],['peny','s'],['meng','','k'],['peng','','k'],['men','','t'],['pen','','t'],['mem','','p'],['pem','','p'],['me',''],['pe',''],['ber',''],['bel',''],['per',''],['ter',''],['di',''],['ke',''],['se','']].forEach(([p,...q])=>{if(x.startsWith(p))q.forEach(c=>{const y=c+x.slice(p.length);if(y.length>=4){add(y);suf(y).forEach(add)}})})});return S};
+const bag=t=>{const B=new Set();new Set(words(t).flatMap(w=>[w,...w.split('-')])).forEach(w=>forms(w).forEach(f=>B.add(f)));return B};
+const hit=(w,B)=>[...forms(w)].some(f=>B.has(f));
+/* topik = rangkaian perkataan bermakna yang bersebelahan */
+function topics(q){const out=[];let run=[];const end=()=>{for(;run.length;run=run.slice(4))out.push(run.slice(0,4));run=[]};
+ for(const m of q.matchAll(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*|[^\s\p{L}\p{N}]|\n/gu)){const w=m[0];if(!/[\p{L}]/u.test(w)||/^\d/.test(w)||SW.has(w.toLowerCase())||SW.has(w.toLowerCase().split('-')[0])||(w.length<3&&w!==w.toUpperCase())||w.length<2)end();else run.push(w)}end();
+ const seen=[];out.sort((a,b)=>b.length-a.length).forEach(t=>{const B=bag(t.join(' '));if(!seen.some(x=>t.every(w=>hit(w,x.B))))seen.push({t:t.join(' '),w:t,B})});
+ return seen.map(x=>({...x,i:q.indexOf(x.w[0])})).sort((a,b)=>a.i-b.i).slice(0,20)}
+const num=x=>+x.replace(/[,. ]/g,'');
+/* "2000 patah perkataan", "1,500-2,000 words" */
+function askN(q){const m=q.match(/(\d{1,2}[,. ]\d{3}|\d{3,5})(?:\s*(?:-|–|hingga|to)\s*(\d{1,2}[,. ]\d{3}|\d{3,5}))?\s*(?:patah\s+)?(?:perkataan|words?)/i);return m?num(m[1]):0}
+const LG=t=>{const w=words(t.toLowerCase()),c=L=>w.filter(x=>L.includes(x)).length,m=c(['yang','dan','untuk','dengan','dalam','pada','adalah','ini','di','bagi','terhadap','serta','kesan']),e=c(['the','of','and','to','in','is','for','that','on','with','are','a']);return m>e?'ms':e>m?'en':''};
+const goal=()=>+doc.tgt||askN(doc.brief||'');
+function run(){const all=docSections(),hs=all.filter(s=>s.h),out=[];let ref=false;
+ /* gabung sub-bahagian ke dalam bahagian utama */
+ all.forEach(s=>{if(s.lvl!==3)ref=!!s.h&&REFSEC.test(s.h);if(ref||REFSEC.test(s.h))return;const n=wc(s),tx=s.h+'\n'+secText(s);if(s.lvl===3&&out.length&&out[out.length-1].h){const o=out[out.length-1];o.n+=n;o.tx+='\n'+tx}else out.push({h:s.h,el:s.el,n,tx})});
+ const total=out.filter(s=>!ABS.test(s.h)).reduce((a,s)=>a+s.n,0),G=goal(),body=out.filter(s=>s.h&&!ABS.test(s.h)),mid=body.filter(s=>!INTRO.test(s.h)&&!CONC.test(s.h)),todo=[];
+ const txt=out.map(s=>s.tx).join('\n'),q=(doc.brief||'').trim(),B=bag(txt),okd=new Set(doc.sqOk||[]);
+ const diff=q&&total>30&&LG(q)&&LG(txt)&&LG(q)!==LG(txt);
+ const tp=diff?[]:topics(q).map(t=>{const n=t.w.filter(w=>hit(w,B)).length;return{t:t.t,w:t.w,s:okd.has(t.t)?'me':n===t.w.length?'ok':n?'half':'no'}});
+ if(body.length){if(!body.some(s=>INTRO.test(s.h)))todo.push({m:L2('Tambah bahagian Pengenalan.','Add an Introduction.')});if(!body.some(s=>CONC.test(s.h)))todo.push({m:L2('Tambah bahagian Kesimpulan.','Add a Conclusion.')})}
+ else todo.push({m:L2('Tiada tajuk bahagian lagi. Guna Tajuk 1 untuk setiap bahagian.','There are no section headings yet. Use Heading 1 for each section.')});
+ if(G&&total<G*.9)todo.push({m:L2(`Tulis lebih kurang ${G-total} perkataan lagi untuk mencapai ${G}.`,`Write about ${G-total} more ${G-total===1?'word':'words'} to reach ${G}.`)});
+ else if(G&&total>G*1.1)todo.push({m:L2(`Dokumen melebihi sasaran sebanyak ${total-G} perkataan. Semak had yang dibenarkan.`,`You are ${total-G} words over the target. Check the limit you are allowed.`)});
+ body.forEach(s=>{const ic=INTRO.test(s.h)||CONC.test(s.h),aim=G?Math.round((ic?G*.1:G*.8/Math.max(1,mid.length))/10)*10:0;if(!s.n)todo.push({m:L2(`"${s.h}" masih kosong.`,`"${s.h}" is still empty.`),el:s.el});else if(G?s.n<aim*.6:s.n<60)todo.push({m:G?L2(`"${s.h}" agak pendek: ${s.n} perkataan, anggaran sesuai ${aim}.`,`"${s.h}" is quite short: ${s.n} words, about ${aim} would fit.`):L2(`"${s.h}" agak pendek: ${s.n} perkataan.`,`"${s.h}" is quite short: ${s.n} words.`),el:s.el})});
+ if(total>150&&!hs.some(s=>REFSEC.test(s.h))&&!$('#biblio').textContent.trim()&&!docRefLines().length)todo.push({m:L2('Tiada senarai rujukan di hujung dokumen.','There is no reference list at the end.'),go:'refs',gl:L2('Rujukan','Sources')});
+ return{total,G,todo,tp,diff,q}}
+/* cari perenggan pertama yang menyebut topik */
+const find=t=>{const L=[...ed.querySelectorAll('h2,h3,p,li,td')].filter(p=>!p.closest('.toc')&&!p.classList.contains('sub'));const n=p=>{const B=bag(p.textContent);return t.w.filter(w=>hit(w,B)).length};let b=null,m=0;L.forEach(p=>{const k=n(p);if(k>m){m=k;b=p}});return b};
+const flash=n=>{if(!n||!ed.contains(n))return draw();closeDrawers();n.scrollIntoView({behavior:'smooth',block:'center'});n.classList.add('amflash');setTimeout(()=>{n.classList.remove('amflash');if(n.getAttribute('class')==='')n.removeAttribute('class')},3300)};
+function draw(){const E=$('#sqRes');if(!E)return;if(!on){E.innerHTML='';return}const R=run(),pc=R.G?Math.min(100,Math.round(R.total/R.G*100)):0,done=R.tp.filter(t=>t.s==='ok'||t.s==='me'),left=R.tp.filter(t=>t.s==='no'||t.s==='half');
+ E.innerHTML=`<div class="fmsum"><b>${R.total}${R.G?` / ${R.G}`:''}</b><span>${L2('perkataan, tidak termasuk rujukan','words, not counting references')}</span></div>${R.G?`<div class="sqbar" role="img" aria-label="${pc}%"><i style="width:${pc}%"></i></div>`:''}
+ ${R.q?`<h4>${L2('Topik dalam soalan','Topics in the question')}</h4>${R.diff?`<p class="pnote">${L2('Soalan dan dokumen dalam bahasa yang berbeza, jadi topik tidak dapat dipadankan. Tampal soalan dalam bahasa dokumen anda.','The question and the document are in different languages, so topics cannot be matched. Paste the question in the language of your document.')}</p>`:!R.tp.length?`<p class="pnote">${L2('Tiada topik khusus dijumpai dalam soalan ini.','No specific topics were found in this question.')}</p>`:`
+ ${left.map((t,i)=>`<div class="item sqt"><b>${t.s==='no'?'✗':'◐'} ${esc(t.t)}</b><div>${t.s==='no'?L2('Belum disebut dalam dokumen','Not mentioned in the document yet'):L2('Disebut sebahagian sahaja','Only partly mentioned')}</div><div class="row">${t.s==='half'?`<button class="sbtn sm" type="button" data-qs="${i}">${L2('Tunjuk','Show')}</button>`:''}<button class="sbtn sm" type="button" data-qf="${i}">${L2('Cari sumber','Find sources')}</button><button class="sbtn sm" type="button" data-qo="${i}">${L2('Sudah ditulis','Already covered')}</button></div></div>`).join('')}
+ ${done.length?`<ul class="fmok">${done.map((t,i)=>`<li><button class="sqd" type="button" data-qd="${i}">${esc(t.t)}</button></li>`).join('')}</ul>`:''}
+ <p class="pnote">${L2('Semakan ini memadankan perkataan sahaja. Jika anda guna perkataan lain dengan maksud sama, tekan Sudah ditulis.','This only matches words. If you used a different word with the same meaning, tap Already covered.')}</p>`}`:`<p class="pnote">${L2('Tampal soalan tugasan di atas untuk melihat topik yang belum ditulis.','Paste the assignment question above to see which topics are still missing.')}</p>`}
+ <h4>${L2('Apa perlu dibuat','What to do next')}</h4>${R.todo.length?`<ol class="sqtodo">${R.todo.map((x,i)=>`<li>${esc(x.m)}${x.el?` <button class="sbtn sm" type="button" data-qt="${i}">${L2('Tunjuk','Show')}</button>`:x.go?` <button class="sbtn sm" type="button" data-qt="${i}">${x.gl}</button>`:''}</li>`).join('')}</ol>`:`<p class="pnote">${L2('Panjang dan struktur dokumen nampak baik.','The length and structure look good.')}</p>`}
+ ${R.q&&left.length?`<button class="sbtn" type="button" id="sqIdea" style="width:100%">${L2('Dapatkan idea untuk bahagian seterusnya','Get ideas for the next section')}</button>`:''}`;
+ const w=(k,f)=>E.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>f(+b.dataset[k]));
+ w('qs',i=>flash(find(left[i])));w('qd',i=>flash(find(done[i])));w('qf',i=>{openTool('search');$('#sQ').value=left[i].t;setTimeout(()=>$('#sQ').focus(),200)});
+ w('qo',i=>{doc.sqOk=[...new Set([...(doc.sqOk||[]),left[i].t])].slice(-60);dirty();draw()});w('qt',i=>{const x=R.todo[i];x.el?flash(x.el):openTool(x.go)});if($('#sqIdea'))$('#sqIdea').onclick=()=>openTool('idea')}
+function ui(){P.innerHTML=`<div class="f"><label for="sqQ">${L2('Soalan tugasan atau arahan pensyarah','Assignment question or instructions')}</label><textarea id="sqQ" rows="5" placeholder="${esc(L2('Contoh: Bincangkan kesan media sosial terhadap prestasi akademik. Sertakan faktor risiko dan cadangan. 2000 patah perkataan.','Example: Discuss the effects of social media on academic performance. Include risk factors and recommendations. 2000 words.'))}"></textarea></div>
+ <div class="f"><label for="sqN">${L2('Sasaran perkataan (pilihan)','Word target (optional)')}</label><input class="inp" id="sqN" type="number" min="0" max="100000" step="100" inputmode="numeric"></div>
+ <button class="sbtn pri" type="button" id="sqRun" style="width:100%;min-height:48px;font-size:16px">${L2('Semak sekarang','Check now')}</button><div id="sqRes" aria-live="polite"></div>`;
+ const Q=$('#sqQ'),N=$('#sqN'),ph=()=>{const n=askN(doc.brief||'');N.placeholder=n?L2(`${n} (daripada soalan)`,`${n} (from the question)`):'2000'};Q.value=doc.brief||'';N.value=doc.tgt||'';ph();
+ const later=()=>{clearTimeout(tm);tm=setTimeout(draw,500)};
+ Q.oninput=()=>{doc.brief=Q.value;dirty();ph();later()};N.oninput=()=>{doc.tgt=Math.max(0,Math.min(100000,Math.round(+N.value)||0))||undefined;dirty();later()};
+ $('#sqRun').onclick=()=>{on=true;draw();$('#sqRes').scrollIntoView({block:'nearest',behavior:'smooth'})};draw()}
+{const _s=showTab;showTab=function(t){_s(t);if(curTab==='soal'&&doc)ui()}}
+{const _l=load;load=function(d){const same=doc&&d&&doc.id===d.id;_l(d);if(!same)on=false;if(curTab==='soal')ui()}}
+ed.addEventListener('input',()=>{if(on&&curTab==='soal'){clearTimeout(tm);tm=setTimeout(draw,800)}});
+document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setTimeout(()=>{if(curTab==='soal'&&doc)ui()},50)})}
 
 /* ---------- humanize percuma (halaman utama) ---------- */
 {const inp=$('#hzIn'),out=$('#hzOut'),MAX=150,DAY=3,day=()=>new Date().toLocaleDateString('en-CA');let last=null;

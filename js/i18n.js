@@ -120,4 +120,8 @@ window.AM_DICT={
 ,"Tampal satu perenggan dahulu.":"Paste a paragraph first."
 ,"Teks terlalu pendek. Tampal sekurang-kurangnya 25 perkataan.":"The text is too short. Paste at least 25 words."
 ,"Anda sudah guna {n} cubaan hari ini. Cuba lagi esok, atau dapatkan akses tanpa had dengan RM10 sekali bayar.":"You have used your {n} tries for today. Try again tomorrow, or get unlimited access for RM10, paid once."
+,"Semak soalan":"Question check"
+,"Semak soalan tugasan":"Check the assignment question"
+,"Tengok apa dalam soalan yang belum ditulis":"See what the question asks for that you have not written"
+,"Tampal soalan tugasan. Lihat topik yang belum ditulis dan berapa perkataan lagi diperlukan.":"Paste the assignment question. See which topics are missing and how many words you still need."
 };
