@@ -31,12 +31,12 @@ function deviceInfo() {
 }
 const waNum = ph => { let d = String(ph || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0')) d = '6' + d; else if (!d.startsWith('6')) d = '60' + d; return d.length >= 10 ? d : ''; };
 const appUrl = () => (location.origin + location.pathname).replace(/index\.html$/, '');
+/* maklumkan pembeli melalui WhatsApp sahaja. Tiada nombor (akaun lama): WhatsApp dibuka dan admin pilih kenalan sendiri. */
 function buyerWa(u, uid) {
-  const n = waNum(u?.phone); if (!n && !u?.email) return '';
-  const msg = T('Hai {n}, bayaran AssignMate anda (no. rujukan {r}) sudah disahkan ✅. Akaun anda kini aktif. Log masuk di {u} dan selamat menulis! Lesen: 2 peranti.', { n: u.full_name || '', r: refCode(uid), u: appUrl() });
-  return n ? `https://wa.me/${n}?text=${encodeURIComponent(msg)}` : `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(T('Akaun AssignMate anda kini aktif'))}&body=${encodeURIComponent(msg)}`;
+  const msg = T('Hai {n}, bayaran AssignMate anda (no. rujukan {r}) sudah disahkan ✅. Akaun anda kini aktif. Log masuk di {u} dan selamat menulis! Lesen: 2 peranti.', { n: u?.full_name || '', r: refCode(uid), u: appUrl() });
+  return `https://wa.me/${waNum(u?.phone)}?text=${encodeURIComponent(msg)}`;
 }
-const buyerLbl = u => waNum(u?.phone) ? T('WhatsApp pembeli') : T('E-mel pembeli');
+const buyerLbl = u => waNum(u?.phone) ? T('WhatsApp pembeli') : T('WhatsApp (pilih kenalan)');
 /* cadangkan pembetulan bila domain e-mel nampak tersilap taip, cth gmial.com. Cadangan sahaja, tidak menghalang. */
 const MAILOK = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'yahoo.com.my', 'live.com', 'live.com.my', 'hotmail.my', 'outlook.my', 'ymail.com', 'mail.com', 'email.com', 'gmx.com', 'aol.com', 'me.com', 'msn.com', 'googlemail.com', 'rocketmail.com', 'proton.me', 'protonmail.com'];
 function editDist(a, b) {
@@ -364,7 +364,7 @@ function renderPay() {
       <div class="aqr"><img id="payQr" src="${esc(C.QR_IMAGE || '')}" alt="${T('Kod QR DuitNow')}"></div>
       ${msgBox()}
       <div class="f"><label for="pName">${T('Nama penuh')}</label><input id="pName" autocomplete="name" required value="${esc(PF.name)}"></div>
-      <div class="f"><label for="pPhone">${T('No. WhatsApp (pilihan)')}</label><input id="pPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0123456789" value="${esc(PF.phone)}"><small class="amuted">${T('Supaya kami boleh maklumkan bila akaun anda aktif.')}</small></div>
+      <div class="f"><label for="pPhone">${T('No. WhatsApp')}</label><input id="pPhone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="0123456789" value="${esc(PF.phone)}"><small class="amuted">${T('Supaya kami boleh maklumkan bila akaun anda aktif.')}</small></div>
       <div class="f"><span>${T('Resit bayaran (gambar atau PDF, maks 5 MB)')}</span>
         <label class="apick" for="payFile">${state.payFile ? `✓ ${esc(state.payFile.name)}` : T('📎 Pilih gambar resit')}</label>
         <input id="payFile" type="file" accept="image/*,application/pdf" hidden>
@@ -384,7 +384,8 @@ function renderPay() {
     if (state.busy) return;
     const f = state.payFile || $('#payFile')?.files[0], full_name = PF.name.trim(), phone = PF.phone.trim();
     if (!full_name) { setMsg(T('Sila isi nama penuh.')); return renderPay(); }
-    if (phone && !waNum(phone)) { setMsg(T('No. WhatsApp tidak sah. Contoh: 0123456789, atau biarkan kosong.')); return renderPay(); }
+    if (!phone) { setMsg(T('Sila isi no. WhatsApp supaya kami boleh maklumkan bila akaun anda aktif.')); return renderPay(); }
+    if (!waNum(phone)) { setMsg(T('No. WhatsApp tidak sah. Contoh: 0123456789.')); return renderPay(); }
     if (!f) { setMsg(T('Sila pilih gambar resit dahulu.')); return renderPay(); }
     if (!/^image\/|application\/pdf/.test(f.type)) { setMsg(T('Hanya gambar atau PDF dibenarkan.')); return renderPay(); }
     if (f.size > 5 * 1024 * 1024) { setMsg(T('Fail terlalu besar. Maksimum 5 MB.')); return renderPay(); }
@@ -493,7 +494,7 @@ async function renderAdmin() {
       <div class="amuted small">${esc(fmtDate(p.created_at))} · ${esc(C.PRICE || 'RM10')}</div>
       <div class="row" style="margin-top:8px"><button class="sbtn sm" data-rc="${esc(p.receipt_path)}">${T('Lihat resit')}</button>
       ${p.status === 'pending' ? `<button class="sbtn sm pri" data-ok="${p.id}">${T('Sahkan')}</button><button class="sbtn sm" data-no="${p.id}">${T('Tolak')}</button>` : ''}
-      ${p.status === 'approved' && buyerWa(u, p.user_id) ? `<a class="sbtn sm wa" href="${esc(buyerWa(u, p.user_id))}" target="_blank" rel="noopener">${buyerLbl(u)}</a>` : ''}</div>
+      ${p.status === 'approved' ? `<a class="sbtn sm wa" href="${esc(buyerWa(u, p.user_id))}" target="_blank" rel="noopener">${buyerLbl(u)}</a>` : ''}</div>
     </div>` }).join('') : `<p class="amuted center">${state.adminFilter === 'pending' ? T('Tiada resit yang menunggu. 🎉') : T('Belum ada bayaran.')}</p>`}
     <p style="margin-top:16px"><a class="sbtn abig" href="#studio">${T('Buka studio →')}</a></p>
   </div>`);
@@ -541,7 +542,7 @@ async function renderAdmin() {
         if (ok) {
           const wa = pay ? buyerWa(u, pay.user_id) : '';
           box.innerHTML = `<div class="center"><div class="abadge ok">✓</div><h3>${T('Bayaran disahkan. Akaun {n} kini aktif.', { n: esc(u.full_name || '') })}</h3>
-            ${wa ? `<p class="amuted">${T('Beritahu pembeli bahawa akaun mereka aktif:')}</p><a class="sbtn pri abig wa" href="${esc(wa)}" target="_blank" rel="noopener" id="waGo">${buyerLbl(u)}</a>` : `<p class="amuted">${T('Pembeli ini tiada no. telefon atau e-mel.')}</p>`}
+            ${wa ? `<p class="amuted">${waNum(u.phone) ? T('Beritahu pembeli bahawa akaun mereka aktif:') : T('Pembeli ini tidak beri no. WhatsApp. Tekan butang di bawah, kemudian pilih nama pembeli dalam WhatsApp.')}</p><a class="sbtn pri abig wa" href="${esc(wa)}" target="_blank" rel="noopener" id="waGo">${buyerLbl(u)}</a>` : ''}
             <button class="sbtn abig" id="rvX">${T('Tutup')}</button></div>`;
           $('#rvX').onclick = () => box.hidden = true; const g = $('#waGo'); if (g) g.addEventListener('click', () => setTimeout(() => box.hidden = true, 300));
         } else box.hidden = true;
