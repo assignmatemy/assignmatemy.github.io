@@ -908,3 +908,5 @@ body.in-studio #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
 body.in-studio #tabs button{display:block!important;font-size:12.5px;letter-spacing:-.01em;padding:9px 2px 8px;text-align:center}
 @media(max-width:600px){body.in-studio #tabs button{font-size:12px;padding:10px 1px 9px}}
 @media(max-width:350px){body.in-studio #tabs button{font-size:11px;letter-spacing:-.03em;padding-inline:0}}
+
+.scnote{margin:8px 0 0;font-size:13px;line-height:1.45;font-weight:600}
