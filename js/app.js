@@ -509,8 +509,9 @@ function runAI(){const a=analyze(docText());$('#aiScore').textContent=a.score??'
  $('#aiKv').innerHTML=`<div><b>${a.n}</b><span>${T('perkataan disemak')}</span></div><div><b>${a.hits} · ${a.per100.toFixed(1)}</b><span>${T('frasa klise (per 100 perkataan)')}</span></div><div><b>${a.mean.toFixed(1)}</b><span>${T('purata perkataan setiap ayat')}</span></div><div><b>${T(a.cv<.35?'Rata':a.cv<.55?'Sederhana':'Pelbagai')} · ${a.cv.toFixed(2)}</b><span>${T('ritma ayat (variasi)')}</span></div><div><b>${(a.ttr*100).toFixed(0)}%</b><span>${T('kepelbagaian kosa kata')}</span></div><div><b>${a.parts.ph}/${a.parts.rh}/${a.parts.vo}</b><span>${T('skor frasa / ritma / kosa kata')}</span></div>`;
  highlight($('#aiHi').checked);
  const ps=paras().map(p=>({p,a:analyze(p.textContent)})).filter(x=>x.a.score!=null).sort((x,y)=>y.a.score-x.a.score).slice(0,5);
- $('#aiParas').innerHTML=ps.length?ps.map((x,i)=>`<div class="item"><span class="tag">${T('Skor gaya {n}',{n:x.a.score})}</span><q>${esc(x.p.textContent.slice(0,160))}${x.p.textContent.length>160?'…':''}</q><div class="row"><button class="sbtn sm" data-pg="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-pf="${i}">${T('Baiki')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada perenggan yang cukup panjang.')}</p>`;
+ $('#aiParas').innerHTML=ps.length?ps.map((x,i)=>`<div class="item"><span class="tag">${T('Skor gaya {n}',{n:x.a.score})}</span><q>${esc(x.p.textContent.slice(0,160))}${x.p.textContent.length>160?'…':''}</q><div class="row"><button class="sbtn sm" data-pg="${i}">${T('Lihat')}</button><button class="sbtn sm pri" data-pf="${i}">${T('Baiki')}</button><button class="sbtn sm" data-pw="${i}">${T('Tulis sendiri')}</button></div></div>`).join(''):`<p class="pnote">${T('Tiada perenggan yang cukup panjang.')}</p>`;
  $$('[data-pg]').forEach(b=>b.onclick=()=>{ps[b.dataset.pg].p.scrollIntoView({behavior:'smooth',block:'center'});closeDrawers()});
+ $$('#aiParas [data-pw]').forEach(b=>b.onclick=()=>{const r=document.createRange();r.selectNodeContents(ps[b.dataset.pw].p);wsOpen(r)});
  $$('[data-pf]').forEach(b=>b.onclick=()=>{natPrev=ed.innerHTML;$('#natUndo').disabled=false;const c=naturalize(ps[b.dataset.pf].p);toast(c?T('{n} frasa dibaiki',{n:c}):T('Tiada frasa klise untuk dibaiki'));changed()})}
 $('#aiRun').onclick=runAI;$('#aiHi').onchange=()=>highlight($('#aiHi').checked);{const S=LS.get('am.aiset',{});if(S.s)$('#aiSens').value=S.s;if(S.c)$('#aiCustom').value=S.c;if(S.i)$('#aiIgnore').value=S.i;
  const sv=()=>{LS.set('am.aiset',{s:$('#aiSens').value,c:$('#aiCustom').value,i:$('#aiIgnore').value});runAI()};$('#aiSens').oninput=sv;$('#aiCustom').oninput=sv;$('#aiIgnore').oninput=sv;
@@ -1000,6 +1001,7 @@ const HUB=[
  ['📌','Masukkan sitasi','Letak (Pengarang, Tahun) dalam ayat',()=>{closeDrawers();openTool('refs');toast(T('Tekan di hujung ayat dalam dokumen, kemudian tekan Sitasi pada sumber.'))}],
  ['🔎','Cari jurnal atau buku','Cari sumber untuk topik anda',()=>{openTool('search');setTimeout(()=>$('#sQ').focus(),200)}],
  ['✏️','Natural writing','Tulis semula ayat supaya natural, dengan ChatGPT, Claude dan lain-lain',()=>{openTool('reph');toast(T('Pilih ayat dalam dokumen. Ia masuk ke kotak 1 sendiri.'))}],
+ ['✍️','Tulis semula sendiri','Tanpa AI. Satu ayat demi satu ayat, dengan bimbingan.',()=>{openTool('reph');toast(T('Pilih satu perenggan dalam dokumen, kemudian tekan Tulis semula sendiri.'))}],
  ['🧹','Buang frasa klise','Buat tulisan lebih natural',()=>openTool('nat')],
  ['📊','Semak skor gaya AI','Tengok bahagian yang nampak macam AI',()=>openTool('ai')],
  ['🎯','Semak soalan tugasan','Tengok apa dalam soalan yang belum ditulis',()=>openTool('soal')],
@@ -1105,6 +1107,66 @@ tour=function(i=0){$('#panel').classList.remove('tcol');const S=TSTEPS();i=Math.
  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:10px"><button class="sbtn sm" id="tvB">${T(i?'← Kembali':'Langkau')}</button><button class="sbtn pri sm" id="tvN">${T(last?'Mula menulis ✓':i?'Seterusnya →':'Mula lawatan →')}</button></div>`;
  tip.querySelector('#tvB').onclick=()=>i?tour(i-1):tourEnd();tip.querySelector('#tvN').onclick=()=>last?tourEnd():tour(i+1);
  setTimeout(()=>{tourPlace();tip.querySelector('#tvN').focus({preventScroll:true})},st.demo?200:120)};
+
+/* ---------- tulis semula sendiri: ayat demi ayat, tanpa AI ---------- */
+{const WSK='am.ws',nrm=s=>s.replace(/\s+/g,' ').trim(),tok=s=>(s.toLowerCase().match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)||[]);
+const ABBR=/(?:^|[\s(])(?:al|dr|prof|mr|mrs|ms|fig|eq|no|vol|pp?|vs|cth|dll|dsb|sdn|bhd|e\.g|i\.e|ed|eds|[a-z])\.$/i;
+/* pecah teks kepada ayat: [mula, akhir] */
+function split(t){const out=[];let a=0;const push=z=>{let i=a,j=z;while(i<j&&/\s/.test(t[i]))i++;while(j>i&&/\s/.test(t[j-1]))j--;if(j>i)out.push([i,j]);a=z};
+ for(const m of t.matchAll(/[.!?]+["”’')\]]*(?=\s+\S)/g)){const z=m.index+m[0].length,h=t.slice(a,z),nx=t.slice(z).trimStart();
+  if(m[0]==='.'&&ABBR.test(h))continue;if((h.match(/\(/g)||[]).length>(h.match(/\)/g)||[]).length)continue;if(/^\([^()]*\d{4}[a-z]?[^()]*\)/.test(nx)||/^\p{Ll}/u.test(nx))continue;push(z)}
+ push(t.length);return out}
+const nodesOf=b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),L=[];let n,p=0;while(n=w.nextNode()){L.push([n,p]);p+=n.data.length}return L};
+function mkRange(b,i,j){const L=nodesOf(b),r=document.createRange(),at=(o,end)=>{for(let k=0;k<L.length;k++){const[n,p]=L[k];if(end?o<=p+n.data.length:o<p+n.data.length)return[n,o-p]}const q=L[L.length-1];return[q[0],q[0].data.length]};
+ const s=at(i),e=at(j,1),cs=s[0].parentElement.closest('.cite'),ce=e[0].parentElement.closest('.cite');if(cs)r.setStartBefore(cs);else r.setStart(...s);if(ce)r.setEndAfter(ce);else r.setEnd(...e);return r}
+const offIn=(b,c,o)=>{const r=document.createRange();r.setStart(b,0);r.setEnd(c,o);return r.toString().length};
+/* ayat penuh yang disentuh oleh pilihan pengguna */
+function collect(rg){const B=[...ed.querySelectorAll('p,li,td,blockquote')].filter(b=>!b.closest('.toc,#biblio')&&!b.matches('.cap,.hint')&&!b.querySelector('p,li')&&rg.intersectsNode(b)&&b.textContent.trim());const out=[];
+ B.forEach(b=>{const t=b.textContent,s=b.contains(rg.startContainer)?offIn(b,rg.startContainer,rg.startOffset):0,e=b.contains(rg.endContainer)?offIn(b,rg.endContainer,rg.endOffset):t.length;if(s===e)return;
+  split(t).forEach(([i,j])=>{if(j<=s||i>=e)return;const r=mkRange(b,i,j),m=citeMap(r.cloneContents());const o=t.slice(i,j);(o.match(/\([^()]*\d{4}[^()]*\)|\[\d+(?:,\s*\d+)*\]/g)||[]).forEach(c=>{if(!m.has(c)&&![...m.keys()].some(k=>k.includes(c)||c.includes(k)))m.set(c,'')});out.push({b,bt:t,i,j,o,m})})});return out}
+const bare=(s,m)=>{[...m.keys()].forEach(c=>{s=s.split(c).join(' ')});return s};
+const nums=s=>[...new Set(s.match(/\d+(?:[.,]\d+)*%?/g)||[])];
+/* nisbah perkataan asal yang kekal dalam susunan sama */
+function same(a,b){if(a.length<4||!b.length)return 0;let p=new Array(b.length+1).fill(0);a.forEach(x=>{const c=[0];b.forEach((y,j)=>c.push(x===y?p[j]+1:Math.max(p[j+1],c[j])));p=c});return p[b.length]/a.length}
+/* ayat siap: sitasi yang tertinggal diletak sebelum noktah */
+function finish(x,v){v=nrm(v);if(!v)return x.o;const miss=[...x.m.keys()].filter(c=>!v.includes(c));const m=v.match(/[.!?]+["”’']*$/),end=m?m[0]:(/[.!?]["”’')\]]*$/.test(x.o)?'.':''),body=(m?v.slice(0,-m[0].length):v).trimEnd();return body+miss.map(c=>' '+c).join('')+end}
+const found=s=>{const L=[];phraseList().forEach(([p])=>{for(const m of s.matchAll(reFor(p)))L.push([m.index,m.index+m[0].length])});return L.sort((a,b)=>a[0]-b[0]||b[1]-a[1])};
+const mark=s=>{let h='',i=0;found(s).forEach(([a,z])=>{if(a<i)return;h+=esc(s.slice(i,a))+'<mark>'+esc(s.slice(a,z))+'</mark>';i=z});return h+esc(s.slice(i))};
+function keyw(x){const s=new Set();let o=bare(x.o,x.m);found(o).reverse().forEach(([a,z])=>{o=o.slice(0,a)+' '.repeat(z-a)+o.slice(z)});return tok(o).filter(w=>w.length>4&&!/\d/.test(w)&&!STOP.has(w)&&!s.has(w)&&s.add(w)).sort((a,b)=>b.length-a.length).slice(0,4)}
+function notes(x,v,prev){const L=[];if(!nrm(v))return L;const b=bare(v,x.m),a=bare(x.o,x.m);
+ const mc=[...x.m.keys()].filter(c=>!v.includes(c));if(mc.length)L.push(['i',L2(`Sitasi ${mc.join(', ')} akan dimasukkan di hujung ayat.`,`The citation ${mc.join(', ')} will be added at the end of the sentence.`)]);
+ const nb=nums(b),mn=nums(a).filter(n=>!nb.includes(n)),xn=nb.filter(n=>!nums(a).includes(n));if(mn.length)L.push(['w',L2(`Nombor tertinggal: ${mn.join(', ')}`,`Missing number: ${mn.join(', ')}`)]);if(xn.length)L.push(['w',L2(`Nombor ini tiada dalam ayat asal: ${xn.join(', ')}`,`This number is not in the original: ${xn.join(', ')}`)]);
+ const f=[...new Set(found(v).map(([i,j])=>v.slice(i,j).replace(/,$/,'')))];if(f.length)L.push(['w',L2(`Masih ada frasa klise: ${f.map(q=>`“${q}”`).join(', ')}`,`Still has a cliché: ${f.map(q=>`“${q}”`).join(', ')}`)]);
+ const r=same(tok(a),tok(b));if(r>.7)L.push(['w',L2('Masih hampir sama dengan ayat asal. Cuba mula dengan idea yang lain.','Still very close to the original. Try starting with a different idea.')]);
+ const n=words(v).length;if(prev&&n>5&&Math.abs(prev-n)<=2)L.push(['i',L2(`Ayat sebelum ini pun ${prev} perkataan. Cuba buat ayat ini lebih pendek atau lebih panjang.`,`The sentence before this also has about ${prev} words. Try making this one shorter or longer.`)]);
+ if(!L.some(q=>q[0]==='w'))L.unshift(['ok',L2('Bagus. Semak sekali lagi yang maksudnya masih sama.','Good. Check once more that the meaning is still the same.')]);return L}
+function pick(){let r=rpRange&&ed.contains(rpRange.startContainer)&&!rpRange.collapsed?rpRange:null;const t=$('#rpIn').value.trim();if(r&&t&&nrm(r.toString()).replace(/\s/g,'')!==t.replace(/\s/g,''))r=null;if(!r&&t)r=findMulti(t);if(!r&&!t&&savedRange&&!savedRange.collapsed&&ed.contains(savedRange.startContainer))r=savedRange;return r}
+window.wsOpen=function(rg){const X=rg?collect(rg):[];if(!X.length){toast(L2('Pilih satu perenggan dalam dokumen dahulu, kemudian tekan butang ini sekali lagi.','Select a paragraph in the document first, then tap this button again.'));return}
+ if(X.length>30){toast(L2('Pilih paling banyak 30 ayat. Cuba satu perenggan dahulu.','Select at most 30 sentences. Try one paragraph first.'));return}
+ const key=X.map(x=>x.o).join('\n'),S=LS.get(WSK,null),V=S&&S.k===key&&Array.isArray(S.v)?X.map((_,i)=>String(S.v[i]||'')):X.map(()=>'');const orig=analyze(key,12).score;
+ const src=(x,i)=>`<p class="wso" id="wso${i}">${mark(x.o)}</p>`;
+ modal(`<div class="wsx"><h3>${L2('Tulis semula sendiri','Rewrite it yourself')}</h3>
+  <p class="pnote">${L2('Baca satu ayat, sorokkan, kemudian tulis maksudnya seperti anda terangkan kepada kawan. Kotak yang kosong mengekalkan ayat asal.','Read one sentence, hide it, then write what it means as if explaining to a friend. An empty box keeps the original sentence.')}</p>
+  <div class="wstop"><span id="wsN"></span><span id="wsS"></span></div>
+  <ol class="wsl">${X.map((x,i)=>{const k=[...x.m.keys(),...nums(bare(x.o,x.m))],w=keyw(x);return`<li><div class="wsh"><b>${L2('Ayat','Sentence')} ${i+1}</b><button type="button" class="sbtn sm" data-wh="${i}" aria-expanded="true" aria-controls="wso${i}">${L2('Sorok ayat asal','Hide original')}</button></div>${src(x,i)}
+   ${k.length?`<div class="wsk"><span>${L2('Kekalkan:','Keep:')}</span>${k.map(c=>`<button type="button" data-wk="${i}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}${w.length?`<p class="pnote wsw">${L2('Idea penting: ','Key ideas: ')}${w.map(esc).join(', ')}</p>`:''}
+   <label class="wslb" for="wsv${i}">${L2('Ayat anda','Your sentence')}</label><textarea id="wsv${i}" class="rpta" rows="3" data-wv="${i}" aria-describedby="wsm${i}">${esc(V[i])}</textarea><ul class="wsm" id="wsm${i}"></ul></li>`}).join('')}</ol>
+  <div class="row wsf"><button class="sbtn pri" type="button" id="wsGo">${L2('Ganti dalam dokumen','Replace in document')}</button><button class="sbtn" type="button" id="wsX">${L2('Simpan dan tutup','Save and close')}</button></div></div>`,b=>{
+  const q=s=>b.querySelector(s),cnt=i=>words(nrm(V[i])?V[i]:X[i].o).length;
+  const msg=i=>{q('#wsm'+i).innerHTML=notes(X[i],V[i],i&&X[i].b===X[i-1].b?cnt(i-1):0).map(([c,t])=>`<li class="${c}">${c==='ok'?'✓ ':c==='w'?'⚠ ':''}${esc(t)}</li>`).join('')};
+  const top=()=>{const n=V.filter(v=>nrm(v)).length,s=analyze(X.map((x,i)=>finish(x,V[i])).join(' '),12).score;q('#wsN').textContent=L2(`${n} daripada ${X.length} ayat ditulis`,`${n} of ${X.length} sentences written`);q('#wsS').innerHTML=s==null||orig==null?'':`${L2('Skor gaya','Style score')} <b>${n?`${orig} → ${s}`:orig}</b>`;q('#wsGo').disabled=!n};
+  b.querySelectorAll('[data-wv]').forEach(t=>t.oninput=()=>{const i=+t.dataset.wv;V[i]=t.value;LS.set(WSK,{k:key,v:V});msg(i);if(i+1<X.length)msg(i+1);top()});
+  b.querySelectorAll('[data-wh]').forEach(h=>h.onclick=()=>{const o=q('#wso'+h.dataset.wh);o.hidden=!o.hidden;h.setAttribute('aria-expanded',!o.hidden);h.textContent=o.hidden?L2('Tunjuk ayat asal','Show original'):L2('Sorok ayat asal','Hide original');if(o.hidden)q('#wsv'+h.dataset.wh).focus()});
+  b.querySelectorAll('[data-wk]').forEach(k=>k.onclick=()=>{const t=q('#wsv'+k.dataset.wk),a=t.selectionStart,z=t.selectionEnd,pre=t.value.slice(0,a),post=t.value.slice(z);t.value=pre+(pre&&!/[\s(]$/.test(pre)?' ':'')+k.dataset.c+(post&&!/^[\s.,;!?)]/.test(post)?' ':'')+post;const p=t.value.length-post.length;t.focus();t.setSelectionRange(p,p);t.oninput()});
+  q('#wsX').onclick=()=>{closeModal();if(V.some(v=>nrm(v)))toast(L2('Draf disimpan. Pilih perenggan yang sama untuk sambung.','Draft saved. Select the same paragraph to continue.'))};
+  q('#wsGo').onclick=()=>{const P=X.map((x,i)=>({x,v:finish(x,V[i])})).filter(({x},i)=>nrm(V[i]));if(!P.length)return;
+   const alive=new Map();for(const{x}of P){if(alive.has(x.b))continue;const t=ed.contains(x.b)&&x.b.textContent===x.bt?x.b:[...ed.querySelectorAll(x.b.tagName)].find(e=>e.textContent===x.bt);if(!t){toast(L2('Perenggan ini sudah berubah dalam dokumen. Draf anda disimpan. Pilih perenggan itu semula.','This paragraph has changed in the document. Your draft is saved. Select the paragraph again.'));return}alive.set(x.b,t)}
+   closeModal();snapDocHist();beginMark(true);
+   P.reverse().forEach(({x,v})=>{const B=alive.get(x.b),r=mkRange(B,x.i,x.j),tmp=document.createElement('span');tmp.textContent=v;relinkCites(new Map([...x.m].filter(e=>e[1])),tmp);const f=document.createDocumentFragment();while(tmp.firstChild)f.append(tmp.firstChild);r.deleteContents();r.insertNode(f);B.normalize()});
+   const s=analyze(X.map((x,i)=>finish(x,V[i])).join(' '),12).score;LS.set(WSK,null);rpRange=null;$('#rpIn').value='';buildPrompt();rpShow();changed();alive.values().next().value.scrollIntoView({block:'center',behavior:'smooth'});
+   toast(L2(`${P.length} ayat diganti`,`${P.length} sentence${P.length>1?'s':''} replaced`)+(s!=null&&orig!=null?` · ${L2('Skor gaya','Style score')} ${orig} → ${s}`:''))};
+  X.forEach((_,i)=>msg(i));top()})};
+$('#wsOpen').onmousedown=e=>e.preventDefault();$('#wsOpen').onclick=()=>wsOpen(pick())}
 
 /* skor gaya AI bagi jawapan yang ditampal, berbanding teks asal */
 function rpScores(){const a=$('#rpIn').value,b=$('#rpOut').value;if(/^(proof|tr_)/.test($('#rpTone').value)||words(b).length<12)return null;return{a:words(a).length<12?null:analyze(a,1).score,b:analyze(b,1).score,f:Object.keys(analyze(b,1).found)}}

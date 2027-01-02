@@ -133,4 +133,7 @@ window.AM_DICT={
 ,"Sila isi no. WhatsApp supaya kami boleh maklumkan bila akaun anda aktif.":"Please enter your WhatsApp number so we can tell you when your account is active."
 ,"Pembeli ini tidak beri no. WhatsApp. Tekan butang di bawah, kemudian pilih nama pembeli dalam WhatsApp.":"This buyer gave no WhatsApp number. Tap the button below, then choose the buyer in WhatsApp."
 ,"Skor gaya ayat sahaja. Bukan peratus AI, dan bukan keputusan Turnitin.":"Writing-style score only. Not a percentage of AI, and not a Turnitin result."
+,"✍️ Tulis semula sendiri":"✍️ Rewrite it yourself","Tulis semula sendiri":"Rewrite it yourself","Tulis sendiri":"Rewrite myself"
+,"Tanpa AI. Satu ayat demi satu ayat, dengan bimbingan.":"No AI. One sentence at a time, with guidance."
+,"Pilih satu perenggan dalam dokumen, kemudian tekan Tulis semula sendiri.":"Select a paragraph in the document, then tap Rewrite it yourself."
 };
