@@ -910,3 +910,15 @@ body.in-studio #tabs button{display:block!important;font-size:12.5px;letter-spac
 @media(max-width:350px){body.in-studio #tabs button{font-size:11px;letter-spacing:-.03em;padding-inline:0}}
 
 .scnote{margin:8px 0 0;font-size:13px;line-height:1.45;font-weight:600}
+
+/* tulis semula sendiri */
+.modal>div:has(.wsx){max-width:680px}
+.wstop{position:sticky;top:-24px;z-index:1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:10px 0;background:var(--card);border-bottom:1px solid var(--line);font-size:14px}
+.wsl{list-style:none;margin:0;padding:0}.wsl>li{padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.wsh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wso{margin:8px 0;font-size:15px;line-height:1.55;overflow-wrap:anywhere}.wso mark{background:var(--sun,#ffcf3d);color:#101436;border-radius:3px;padding:0 2px}
+.wsk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.wsk button{font:inherit;font-weight:600;padding:5px 9px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.wsw{margin:6px 0 0}.wslb{display:block;margin:10px 0 4px;font-size:13px;font-weight:600}
+.wsm{list-style:none;margin:6px 0 0;padding:0;font-size:13.5px;line-height:1.5}.wsm .ok{color:light-dark(#0d6b43,#5fd6a0);font-weight:600}.wsm .w{font-weight:600}
+.wsl textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;line-height:1.5}
+.wsf{margin-top:16px}

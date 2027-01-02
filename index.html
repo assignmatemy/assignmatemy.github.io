@@ -23,7 +23,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/style.css?v=149">
+<link rel="stylesheet" href="css/style.css?v=150">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 </head>
@@ -398,6 +398,8 @@
       <p class="pnote" style="margin-top:0">Pilih teks dalam dokumen, kemudian tekan Guna teks dipilih.</p>
       <button class="sbtn sm usesel" id="rpGrab" type="button">📥 Guna teks dipilih</button>
       <textarea id="rpIn" rows="4" class="rpta" placeholder="Teks untuk ditulis semula. Sitasi dan nombor dikekalkan."></textarea>
+      <button class="sbtn" id="wsOpen" type="button" style="width:100%">✍️ Tulis semula sendiri</button>
+      <p class="pnote" style="margin:6px 0 14px">Tanpa AI. Satu ayat demi satu ayat, dengan bimbingan.</p>
       <label class="idlbl">Mod</label>
       <div class="chips" id="rpChips"><button type="button" data-tn="humanize" class="on">Natural</button><button type="button" data-tn="akademik">Akademik</button><button type="button" data-tn="parafrasa">Parafrasa</button><button type="button" data-tn="mudah">Lebih mudah</button><button type="button" data-tn="ringkas">Lebih ringkas</button><button type="button" data-tn="panjang">Panjangkan</button><button type="button" data-tn="tr_en">→ English</button><button type="button" data-tn="tr_ms">→ Bahasa Melayu</button></div>
       <select id="rpTone" hidden><option value="humanize">Natural</option><option value="akademik">Akademik</option><option value="parafrasa">Parafrasa</option><option value="mudah">Lebih mudah</option><option value="ringkas">Lebih ringkas</option><option value="panjang">Panjangkan</option><option value="proof">Semak ejaan</option><option value="tr_en">→ English</option><option value="tr_ms">→ Bahasa Melayu</option></select>
@@ -436,11 +438,11 @@
 
 <div class="modal" id="modal" hidden><div id="modalBox"></div></div>
 
-<script src="js/i18n.js?v=149"></script>
-<script src="js/config.js?v=149"></script>
+<script src="js/i18n.js?v=150"></script>
+<script src="js/config.js?v=150"></script>
 <script src="js/vendor/supabase-2.119.2.js"></script>
-<script src="js/account.js?v=149"></script>
-<script src="js/stats.js?v=149"></script>
-<script src="js/app.js?v=149"></script>
+<script src="js/account.js?v=150"></script>
+<script src="js/stats.js?v=150"></script>
+<script src="js/app.js?v=150"></script>
 </body>
 </html>
